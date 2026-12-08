@@ -54,13 +54,19 @@ CONF_HUB_PORT = "hub_port"  # 0.0.x only; removed by the migration to version 2
 CONF_EMAIL = "email"
 CONF_HUB_VERSION = "hub_version"  # firmware version the hub last reported, e.g. 1.14.12.20
 
+# Options (entry.options; an entry without them behaves as the defaults say)
+# Curtains whose position counts the other way round: by default 0 % lift is open and the position is 100 - lift.
+CONF_INVERT_COVERS = "invert_covers"
+
 # Platforms
 PLATFORMS = [
     "binary_sensor",
     "climate",
     "cover",
+    "event",
     "fan",
     "light",
+    "number",
     "scene",
     "sensor",
     "switch",

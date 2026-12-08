@@ -92,6 +92,7 @@ def hub_api():
         set_color_temperature=AsyncMock(), set_target_temperature=AsyncMock(), set_shutter_lift=AsyncMock(),
         set_shutter_tilt=AsyncMock(), set_ventilation=AsyncMock(), set_valve_position=AsyncMock(),
         set_color_hs=AsyncMock(), set_shutter_open=AsyncMock(), activate_scene=AsyncMock(),
+        device_command=AsyncMock(), scene_command=AsyncMock(), rule_command=AsyncMock(), set_light=AsyncMock(),
         refresh_version=AsyncMock(return_value=None),
     )
     async def poll(timestamp=0):
@@ -159,7 +160,7 @@ class HubHttp:
         for endpoint in self.answers:
             aioclient_mock.get(f"{base}/{endpoint}", side_effect=self._answer(endpoint))
         aioclient_mock.get(f"{base}/hub/poll", side_effect=self._poll)
-        for endpoint in ("devices/command", "scenes/command"):
+        for endpoint in ("devices/command", "scenes/command", "rules/command"):
             aioclient_mock.put(f"{base}/{endpoint}", side_effect=self._answer(endpoint))
 
     async def _poll(self, method, url, data):

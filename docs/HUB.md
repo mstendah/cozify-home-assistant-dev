@@ -11,15 +11,25 @@ and energy, a meter its power, energy and per-phase readings. The hub's scenes c
 
 | Platform | Devices |
 |---|---|
-| `light` | Dimmable lights, colour temperature, RGB/HS colour |
-| `switch` | Smart plugs, relays |
+| `light` | Dimmable lights, colour temperature, RGB/HS colour, transitions |
+| `switch` | Smart plugs, relays, the hub's rules (on or off), mute and signal outputs of a device |
+| `number` | Setpoints, read/write values and speaker volumes a device lets you change |
+| `event` | A doorbell (`ring`) or another device that raises an alert (`pressed`) |
 | `sensor` | Temperature, humidity, pressure, lux, CO₂, VOC, power, energy, and power, current and voltage per phase (L1–L3), water flow, battery, signal |
 | `binary_sensor` | Motion, door/contact, smoke, moisture, CO, twilight, siren |
-| `climate` | Thermostats with target temperature, HVAC modes, presets |
-| `cover` | Blinds with position and tilt |
+| `climate` | Thermostats with target temperature and on/off; air conditioners and heat pumps with modes, fan and swing (see below) |
+| `cover` | Curtains, blinds and shutters with position and tilt |
 | `fan` | Ventilation units, fan speed |
 | `valve` | Water and gas valves with position |
-| `scene` | Scene activation |
+| `scene` | The hub's scenes, switched on from Home Assistant |
+
+An **air conditioner or heat pump** controlled by the hub is supported from the hub's API documentation and has
+not been tried on a real device yet: treat it as a beta. It offers only the modes, fan settings, temperature range
+and swing its model reports, and every command carries the whole state. Please report what you see.
+
+A curtain's position is Home Assistant's 100 % open: the hub's lift 0 is open, so the position is 100 minus the
+lift. A ventilation unit's fireplace function is a preset of its fan. Every platform follows the devices, scenes
+and rules of the hub, also the ones added later, without a reload.
 
 A Cozify HAN that the hub also reads is shown once: when it is set up as a Cozify HAN too, the hub adds only its status entities to that HAN's device, hidden, and leaves the measurements to the Cozify HAN entry.
 
@@ -73,8 +83,8 @@ A Cozify HUB has no options.
 - If the hub stops answering, its entities become unavailable. The log says so once, and once more when
   the hub is back, not on every poll. A device the hub reports unreachable is unavailable on its own.
 - A command the hub does not take fails the action with an error, so automations and scripts see it.
-- A device paired with the hub later appears when the entry is reloaded; a device removed from the hub
-  stays in Home Assistant until it is deleted there.
+- A device paired with the hub later appears at once; a device removed from the hub stays in Home Assistant
+  until it is deleted there. A scene or a rule removed from the hub is removed from Home Assistant.
 
 ## Troubleshooting
 

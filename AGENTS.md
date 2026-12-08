@@ -110,8 +110,8 @@ bug; a change that completes a rule updates the file in the same pull request.
 What keeps Silver:
 
 - A rule is `done` only when every kind meets it; the comment says how each does.
-- `parallel-updates`: every top-level platform module sets `PARALLEL_UPDATES` (`0` for sensor and
-  binary_sensor, which only read; `1` for the platforms that act). A new platform sets it too; the
+- `parallel-updates`: every top-level platform module sets `PARALLEL_UPDATES` (`0` for sensor,
+  binary_sensor and event, which only report; `1` for the platforms that act). A new platform sets it too; the
   quality-scale test checks the list against the kinds' `PLATFORMS`.
 - `log-when-unavailable`: the HAN's and the hub's coordinators log the outage and the recovery once
   each; `LiveSource` logs once when the meter's power goes missing and once when it is back. Never log a

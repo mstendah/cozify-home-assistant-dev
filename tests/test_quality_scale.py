@@ -59,13 +59,13 @@ def test_silver_is_met():
 
 
 def test_every_platform_sets_parallel_updates():
-    """parallel-updates: 0 where entities only show readings or what the learning found, 1 where they act.
+    """parallel-updates: 0 where entities only show readings, events or what the learning found, 1 where they act.
     Every platform of every kind is one module here that hands the entry to its kind (kinds.py)."""
     from custom_components.cozify.energy import PLATFORMS as ENERGY
     from custom_components.cozify.han import PLATFORMS as HAN
     from custom_components.cozify.hub.const import PLATFORMS as HUB
 
-    readers = {"sensor", "binary_sensor"}
+    readers = {"sensor", "binary_sensor", "event"}
     platforms = {str(p) for p in (*HAN, *HUB, *ENERGY)}
     assert readers <= platforms
     for platform in sorted(platforms):

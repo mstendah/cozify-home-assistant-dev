@@ -10,7 +10,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util.percentage import ordered_list_item_to_percentage, percentage_to_ordered_list_item
 
 from .coordinator import CozifyHubCoordinator
-from .entity import CozifyHubEntity
+from .entity import CozifyHubEntity, setup_device_platform
 
 PARALLEL_UPDATES = 1
 
@@ -25,13 +25,10 @@ PRESET_AUTO = "auto"
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry,
                             async_add_entities: AddEntitiesCallback) -> None:
-    coordinator: CozifyHubCoordinator = entry.runtime_data
-    async_add_entities(
-        CozifyHubFan(coordinator, device_id)
-        for device_id, device in coordinator.data["devices"].items()
-        if device.get("state_type") == "STATE_VENTILATION"
-        and {"VU", "FAN_MODE"} & set(device.get("capabilities", []))
-    )
+    setup_device_platform(entry, async_add_entities, lambda c, device_id: (
+        [CozifyHubFan(c, device_id)]
+        if c.data["devices"][device_id].get("state_type") == "STATE_VENTILATION"
+        and {"VU", "FAN_MODE"} & set(c.data["devices"][device_id].get("capabilities", [])) else []))
 
 
 class CozifyHubFan(CozifyHubEntity, FanEntity):
@@ -39,6 +36,8 @@ class CozifyHubFan(CozifyHubEntity, FanEntity):
     with VU_FN_FIREPLACE, the fireplace function. With FAN_MODE it has five speeds and auto.
 
     A unit with VU cannot be stopped from here: the hub's drivers do not accept the stopped mode."""
+
+    _attr_translation_key = "ventilation"  # translates the preset modes
 
     def __init__(self, coordinator: CozifyHubCoordinator, device_id: str) -> None:
         super().__init__(coordinator, device_id)

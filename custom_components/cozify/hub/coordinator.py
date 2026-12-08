@@ -120,6 +120,9 @@ class CozifyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.hub_device_id: str | None = None
         self.hub_id: str | None = entry.data.get(CONF_HUB_ID) or entry.unique_id
         self._timestamp = 0  # what the hub's last delta covered; the next poll asks for what is newer
+        # counts the polls that changed something the hub reported: entities read the raw state (what the
+        # normalised view leaves out), so the data has to change with it or no entity would be updated
+        self._revision = 0
         self._meta_checked = time.monotonic()  # the hub's version was read at setup
         self._hub_key_fetched: float | None = None
         self._auth_failures = 0
@@ -192,6 +195,7 @@ class CozifyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def _apply_delta(self, delta: dict[str, Any]) -> None:
         """Merge the hub's delta into what is kept; a full delta replaces the kinds it holds."""
         full = bool(delta.get("full"))
+        before = {attribute: dict(getattr(self, attribute)) for _, attribute in DELTA_COLLECTIONS.values()}
         timestamp = delta.get("timestamp")
         if isinstance(timestamp, int) and not isinstance(timestamp, bool):
             self._timestamp = timestamp
@@ -214,6 +218,8 @@ class CozifyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     store[object_id] = merged
                 else:
                     store[object_id] = value
+        if any(getattr(self, attribute) != was for attribute, was in before.items()):
+            self._revision += 1
         self._detect_alerts()
         self._detect_hub_activity()
 
@@ -224,7 +230,7 @@ class CozifyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "devices": {device_id: self._normalize(device_id, device, room_names)
                         for device_id, device in self.devices.items()},
             "rooms": dict(self.rooms), "scenes": dict(self.scenes), "groups": dict(self.groups),
-            "alarms": dict(self.alarms), "rules": dict(self.rules),
+            "alarms": dict(self.alarms), "rules": dict(self.rules), "revision": self._revision,
         }
 
     def capabilities(self, device_id: str) -> list[str]:

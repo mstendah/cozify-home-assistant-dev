@@ -516,6 +516,91 @@
       "nilm_forget": {
         "name": "Poista laite"
       }
+    },
+    "number": {
+      "setpoint": {
+        "name": "Asetusarvo"
+      },
+      "value": {
+        "name": "Arvo"
+      },
+      "volume": {
+        "name": "Äänenvoimakkuus"
+      },
+      "microphone_volume": {
+        "name": "Mikrofonin äänenvoimakkuus"
+      }
+    },
+    "switch": {
+      "mute": {
+        "name": "Mykistys"
+      },
+      "microphone_mute": {
+        "name": "Mikrofonin mykistys"
+      },
+      "signal": {
+        "name": "Signaali"
+      },
+      "rule": {
+        "name": "Sääntö: {name}"
+      }
+    },
+    "event": {
+      "alert": {
+        "name": "Hälytys",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "Painettu"
+            }
+          }
+        }
+      },
+      "doorbell": {
+        "name": "Ovikello",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ring": "Soitto"
+            }
+          }
+        }
+      }
+    },
+    "fan": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "traveling": "Matkalla",
+              "away": "Poissa",
+              "home": "Kotona",
+              "boost": "Tehostus",
+              "auto": "Automaattinen",
+              "fireplace": "Takka"
+            }
+          }
+        }
+      }
+    },
+    "climate": {
+      "aircon": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "low_heat": "Vähäinen lämmitys"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "auto": "Automaattinen",
+              "min": "Pienin",
+              "norm": "Normaali",
+              "max": "Suurin"
+            }
+          }
+        }
+      }
     }
   },
   "exceptions": {
@@ -557,6 +642,12 @@
     },
     "old_still_loaded": {
       "message": "Vanhan integraation {title} on yhä käytössä; poista se käytöstä, niin tämä merkintä ottaa sen entiteetit."
+    },
+    "hub_error": {
+      "message": "Cozify HUB ei ottanut komentoa vastaan: {error}"
+    },
+    "hub_key_refused": {
+      "message": "Cozify HUB hylkasi avaimen: {error}"
     }
   },
   "issues": {

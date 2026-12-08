@@ -43,7 +43,9 @@ rules:
       its hub id, appliance learning on its meter.
 
   # Silver
-  action-exceptions: done
+  action-exceptions:
+    status: done
+    comment: A command a Cozify HUB does not take fails the action with a translated HomeAssistantError (hub_error, hub_key_refused).
   config-entry-unloading: done
   docs-configuration-parameters: done
   docs-installation-parameters: done
@@ -55,7 +57,9 @@ rules:
       readings are missing.
   integration-owner: done
   log-when-unavailable: done
-  parallel-updates: done
+  parallel-updates:
+    status: done
+    comment: 0 for the platforms that only report (sensor, binary_sensor, event), 1 for the ones that act (the rest, number included).
   reauthentication-flow:
     status: done
     comment: A Cozify HUB signs in to the Cozify cloud and has a reauthentication flow; the other kinds sign in to nothing.
@@ -87,8 +91,8 @@ rules:
     status: todo
     comment: Described for a Cozify HAN and appliance learning, not yet for a Cozify HUB.
   dynamic-devices:
-    status: todo
-    comment: A device paired with a Cozify HUB later gets its sensors and binary sensors at once; the other platforms of a Cozify HUB (light, switch, climate, cover, fan, valve) still need a reload.
+    status: done
+    comment: A device paired with a Cozify HUB later gets its entities on every platform at once, and the hub's scenes and rules likewise, without a reload; a Cozify HAN is one device and appliance learning has none.
   entity-category:
     status: todo
     comment: Done for Cozify HAN and Cozify HUB entities; appliance learning's controls are not categorised yet.

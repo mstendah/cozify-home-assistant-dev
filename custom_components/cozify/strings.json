@@ -516,6 +516,91 @@
       "nilm_forget": {
         "name": "Remove appliance"
       }
+    },
+    "number": {
+      "setpoint": {
+        "name": "Setpoint"
+      },
+      "value": {
+        "name": "Value"
+      },
+      "volume": {
+        "name": "Volume"
+      },
+      "microphone_volume": {
+        "name": "Microphone volume"
+      }
+    },
+    "switch": {
+      "mute": {
+        "name": "Mute"
+      },
+      "microphone_mute": {
+        "name": "Microphone mute"
+      },
+      "signal": {
+        "name": "Signal"
+      },
+      "rule": {
+        "name": "Rule: {name}"
+      }
+    },
+    "event": {
+      "alert": {
+        "name": "Alert",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "Pressed"
+            }
+          }
+        }
+      },
+      "doorbell": {
+        "name": "Doorbell",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ring": "Ring"
+            }
+          }
+        }
+      }
+    },
+    "fan": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "traveling": "Traveling",
+              "away": "Away",
+              "home": "Home",
+              "boost": "Boost",
+              "auto": "Auto",
+              "fireplace": "Fireplace"
+            }
+          }
+        }
+      }
+    },
+    "climate": {
+      "aircon": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "low_heat": "Low heat"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "auto": "Auto",
+              "min": "Minimum",
+              "norm": "Normal",
+              "max": "Maximum"
+            }
+          }
+        }
+      }
     }
   },
   "exceptions": {
@@ -557,6 +642,12 @@
     },
     "old_still_loaded": {
       "message": "{title} of the old integration is still in use; disable it, and this entry takes over its entities."
+    },
+    "hub_error": {
+      "message": "The Cozify HUB did not take the command: {error}"
+    },
+    "hub_key_refused": {
+      "message": "The Cozify HUB refused the key: {error}"
     }
   },
   "issues": {

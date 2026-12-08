@@ -271,41 +271,50 @@ class CozifyHubApi:
 
     # ── Device Commands ──
 
+    async def device_command(self, commands: list[dict[str, Any]]) -> None:
+        """Send commands as they are (``CMD_DEVICE`` with a partial state, ``CMD_DEVICE_ON`` ...)."""
+        await self._request("PUT", "devices/command", commands)
+
     async def turn_on(self, device_id: str) -> None:
-        await self._request("PUT", "devices/command", [{"id": device_id, "type": "CMD_DEVICE_ON"}])
+        await self.device_command([{"id": device_id, "type": "CMD_DEVICE_ON"}])
 
     async def turn_off(self, device_id: str) -> None:
-        await self._request("PUT", "devices/command", [{"id": device_id, "type": "CMD_DEVICE_OFF"}])
+        await self.device_command([{"id": device_id, "type": "CMD_DEVICE_OFF"}])
 
-    async def set_brightness(self, device_id: str, brightness: float) -> None:
+    async def set_light(self, device_id: str, *, is_on: bool | None = None, transition_ms: int | None = None,
+                        **state: Any) -> None:
+        """A light's state (``STATE_LIGHT``) in one command: brightness 0.0–1.0, colour, and how long the
+        change takes (``transitionMsec``); ``is_on`` only when it is part of the change."""
+        full: dict[str, Any] = {"type": "STATE_LIGHT", **state}
+        if is_on is not None:
+            full["isOn"] = is_on
+        if transition_ms is not None:
+            full["transitionMsec"] = transition_ms
+        await self._set_state(device_id, full)
+
+    async def set_brightness(self, device_id: str, brightness: float, transition_ms: int | None = None) -> None:
         """Set brightness 0.0–1.0."""
-        await self._request("PUT", "devices/command", [{
-            "id": device_id, "type": "CMD_DEVICE",
-            "state": {"type": "STATE_LIGHT", "brightness": brightness},
-        }])
+        await self.set_light(device_id, transition_ms=transition_ms, brightness=brightness)
 
     async def set_color_hs(self, device_id: str, hue_rad: float, saturation: float,
-                            brightness: float | None = None) -> None:
+                            brightness: float | None = None, transition_ms: int | None = None) -> None:
         """Set color. hue in radians (0–2π), saturation 0.0–1.0."""
-        state: dict[str, Any] = {
-            "type": "STATE_LIGHT", "colorMode": "hs",
-            "hue": hue_rad, "saturation": saturation,
-        }
+        state: dict[str, Any] = {"colorMode": "hs", "hue": hue_rad, "saturation": saturation}
         if brightness is not None:
             state["brightness"] = brightness
-        await self._request("PUT", "devices/command", [{"id": device_id, "type": "CMD_DEVICE", "state": state}])
+        await self.set_light(device_id, transition_ms=transition_ms, **state)
 
     async def set_color_temperature(self, device_id: str, kelvin: int,
-                                     brightness: float | None = None) -> None:
+                                     brightness: float | None = None, transition_ms: int | None = None) -> None:
         """Set color temperature in Kelvin."""
-        state: dict[str, Any] = {"type": "STATE_LIGHT", "colorMode": "ct", "temperature": kelvin}
+        state: dict[str, Any] = {"colorMode": "ct", "temperature": kelvin}
         if brightness is not None:
             state["brightness"] = brightness
-        await self._request("PUT", "devices/command", [{"id": device_id, "type": "CMD_DEVICE", "state": state}])
+        await self.set_light(device_id, transition_ms=transition_ms, **state)
 
     async def _set_state(self, device_id: str, state: dict[str, Any]) -> None:
         """CMD_DEVICE with a partial state. The hub ignores a state without its ``type``."""
-        await self._request("PUT", "devices/command", [{"id": device_id, "type": "CMD_DEVICE", "state": state}])
+        await self.device_command([{"id": device_id, "type": "CMD_DEVICE", "state": state}])
 
     async def set_target_temperature(self, device_id: str, temperature: float) -> None:
         """Thermostat setpoint in °C."""
@@ -342,8 +351,20 @@ class CozifyHubApi:
 
     # ── Scene Commands ──
 
+    async def scene_command(self, scene_id: str, on: bool = True) -> None:
+        """Switch a scene on or off in the hub."""
+        await self._request("PUT", "scenes/command",
+                            [{"id": scene_id, "type": "CMD_SCENE_ON" if on else "CMD_SCENE_OFF"}])
+
     async def activate_scene(self, scene_id: str) -> None:
-        await self._request("PUT", "scenes/command", [{"id": scene_id, "type": "CMD_SCENE_ON"}])
+        await self.scene_command(scene_id, True)
+
+    # ── Rule Commands ──
+
+    async def rule_command(self, rule_id: str, on: bool) -> None:
+        """Enable or disable a rule in the hub."""
+        await self._request("PUT", "rules/command",
+                            [{"id": rule_id, "type": "RULE_ON_COMMAND" if on else "RULE_OFF_COMMAND"}])
 
 
 class CozifyHubAuth:

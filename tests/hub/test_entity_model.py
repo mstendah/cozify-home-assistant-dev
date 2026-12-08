@@ -195,7 +195,9 @@ async def test_a_device_paired_later_gets_its_entities_without_a_reload(hass, hu
     new = set(after) - before
     assert {"hub_dev-new_open", "hub_dev-new_reachable", "hub_dev-new2_analog_value",
             "hub_dev-new_x_motionLevel"} <= new
-    assert all(uid.startswith(("hub_dev-new_", "hub_dev-new2_")) for uid in new)
+    # a device with ON_OFF gets its switch too (every platform follows the devices that appear later)
+    assert all(uid == "hub_dev-new" or uid.startswith(("hub_dev-new_", "hub_dev-new2_")) for uid in new)
+    assert after["hub_dev-new"].domain == "switch"
     assert hass.states.get(after["hub_dev-new_open"].entity_id).state == "off"
     # an existing device's entities are not made twice, and another poll adds nothing
     await _poll(hass)

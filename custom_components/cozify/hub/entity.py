@@ -1,13 +1,14 @@
 """Base entity for Cozify HUB."""
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Awaitable, Callable
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -54,14 +55,17 @@ def setup_device_platform(entry: ConfigEntry, async_add_entities: AddEntitiesCal
 async def send_command(coordinator: CozifyHubCoordinator, command: Awaitable[None]) -> None:
     """Send a command to the hub and read the result back.
 
-    A command the hub does not take is an error the user sees (the action fails), not a log line.
+    A command the hub does not take is an error the user sees (the action fails), not a log line. The
+    errors are translated (``exceptions`` in strings.json).
     """
     try:
         await command
     except CozifyHubAuthError as err:
-        raise HomeAssistantError(f"The Cozify HUB refused the key: {err}") from err
+        raise HomeAssistantError(translation_domain=DOMAIN, translation_key="hub_key_refused",
+                                 translation_placeholders={"error": str(err)}) from err
     except CozifyHubApiError as err:
-        raise HomeAssistantError(f"The Cozify HUB did not take the command: {err}") from err
+        raise HomeAssistantError(translation_domain=DOMAIN, translation_key="hub_error",
+                                 translation_placeholders={"error": str(err)}) from err
     await coordinator.async_request_refresh()
 
 
@@ -84,6 +88,16 @@ class CozifyHubEntity(CoordinatorEntity[CozifyHubCoordinator]):
         return self.coordinator.data["devices"].get(self._device_id, {})
 
     @property
+    def _state(self) -> dict:
+        """The device's state as the hub reports it (the normalised ``_device`` has only what the table
+        platforms read)."""
+        return (self.coordinator.devices.get(self._device_id) or {}).get("state") or {}
+
+    @property
+    def _caps(self) -> set[str]:
+        return set(self.coordinator.capabilities(self._device_id))
+
+    @property
     def available(self) -> bool:
         """Unavailable when the hub does not answer, when the device is gone from the hub, and when
         the hub reports the device unreachable."""
@@ -97,13 +111,13 @@ class CozifyHubEntity(CoordinatorEntity[CozifyHubCoordinator]):
     def device_info(self) -> DeviceInfo | None:
         if self._device_id in self.coordinator.han_links:
             return None  # the device entry set in __init__
-        info = DeviceInfo(
-            identifiers={(DOMAIN, hub_identifier(self._device_id))},
-            name=self._device.get("name"),
-            manufacturer=self._device.get("manufacturer", MANUFACTURER),
-            model=self._device.get("model"),
-            suggested_area=self.coordinator.suggested_area(self._device),
-        )
+        info: dict[str, Any] = {
+            "identifiers": {(DOMAIN, hub_identifier(self._device_id))},
+            "name": self._device.get("name"),
+            "manufacturer": self._device.get("manufacturer", MANUFACTURER),
+            "model": self._device.get("model"),
+            "suggested_area": self.coordinator.suggested_area(self._device),
+        }
         entry = self.coordinator.config_entry
         hub_id = entry.data.get(CONF_HUB_ID) or entry.unique_id if entry else None
         if hub_id and hub_id != self._device_id:
@@ -112,4 +126,75 @@ class CozifyHubEntity(CoordinatorEntity[CozifyHubCoordinator]):
                 info["via_device_id"] = self.coordinator.hub_device_id
             else:
                 info["via_device"] = (DOMAIN, hub_identifier(hub_id))
-        return info
+        return DeviceInfo(**info)  # a plain dict first: a device info is a dataclass from Home Assistant 2026.12
+
+
+class CozifyHubLevelEntity(CoordinatorEntity[CozifyHubCoordinator]):
+    """An entity of the hub itself (a rule, a setting), on the hub's own device. Its unique id is
+    ``hub_{hub id}_{key}``: a hub id is a uuid, so it never meets ``hub_scene_{id}`` or a device's ``hub_{id}``."""
+
+    _attr_has_entity_name = True
+
+    def __init__(self, coordinator: CozifyHubCoordinator, key: str) -> None:
+        super().__init__(coordinator)
+        self._attr_unique_id = f"hub_{coordinator.hub_id}_{key}"
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        return DeviceInfo(identifiers={(DOMAIN, hub_identifier(self.coordinator.hub_id))})
+
+
+class RuleNameMixin:
+    """Entity named "<Rule prefix>: <the user's rule name>".
+
+    The fixed prefix comes from the entity translations (the entity sets ``_attr_translation_key`` to a text
+    with the placeholder ``name``); the rule name is the user's own text from the hub and is kept as it is. The
+    name is refreshed whenever the hub renames the rule.
+    """
+
+    rule_id: str
+    coordinator: CozifyHubCoordinator
+
+    @property
+    def rule(self) -> dict[str, Any]:
+        return self.coordinator.rules.get(self.rule_id, {})
+
+    def _sync_rule_name(self) -> None:
+        label = str((self.rule.get("config") or {}).get("name") or self.rule_id)
+        if getattr(self, "_label_shown", None) == label:
+            return
+        self._label_shown = label
+        self._attr_translation_placeholders = {"name": label}
+        with contextlib.suppress(AttributeError):  # ``name`` is cached: drop it so the new rule name is used
+            del self.name  # type: ignore[attr-defined]
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        self._sync_rule_name()
+        super()._handle_coordinator_update()  # type: ignore[misc]
+
+
+def sync_hub_objects(entry: ConfigEntry, async_add_entities: AddEntitiesCallback, hass,
+                     objects: Callable[[CozifyHubCoordinator], dict[str, Any]],
+                     make: Callable[[CozifyHubCoordinator, str], Any], platform: str, unique_id: Callable[[str], str]) -> None:
+    """Add an entity for every hub object (a scene, a rule) and for each one that appears later; when one is
+    gone from the hub, remove its registry entry (the entity would stay unavailable for good)."""
+    coordinator: CozifyHubCoordinator = entry.runtime_data
+    known: set[str] = set()
+
+    @callback
+    def sync() -> None:
+        current = objects(coordinator)
+        if new := [object_id for object_id in current if object_id not in known]:
+            known.update(new)
+            async_add_entities([make(coordinator, object_id) for object_id in new])
+        gone = known - set(current)
+        if gone and coordinator.last_update_success:
+            registry = er.async_get(hass)
+            for object_id in gone:
+                if entity_id := registry.async_get_entity_id(platform, DOMAIN, unique_id(object_id)):
+                    registry.async_remove(entity_id)
+                known.discard(object_id)
+
+    sync()
+    entry.async_on_unload(coordinator.async_add_listener(sync))

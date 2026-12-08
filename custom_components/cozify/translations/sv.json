@@ -516,6 +516,91 @@
       "nilm_forget": {
         "name": "Ta bort apparat"
       }
+    },
+    "number": {
+      "setpoint": {
+        "name": "Börvärde"
+      },
+      "value": {
+        "name": "Värde"
+      },
+      "volume": {
+        "name": "Volym"
+      },
+      "microphone_volume": {
+        "name": "Mikrofonvolym"
+      }
+    },
+    "switch": {
+      "mute": {
+        "name": "Ljud av"
+      },
+      "microphone_mute": {
+        "name": "Mikrofon av"
+      },
+      "signal": {
+        "name": "Signal"
+      },
+      "rule": {
+        "name": "Regel: {name}"
+      }
+    },
+    "event": {
+      "alert": {
+        "name": "Larm",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "Tryckt"
+            }
+          }
+        }
+      },
+      "doorbell": {
+        "name": "Ringklocka",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ring": "Ringning"
+            }
+          }
+        }
+      }
+    },
+    "fan": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "traveling": "På resa",
+              "away": "Borta",
+              "home": "Hemma",
+              "boost": "Boost",
+              "auto": "Automatisk",
+              "fireplace": "Eldstad"
+            }
+          }
+        }
+      }
+    },
+    "climate": {
+      "aircon": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "low_heat": "Låg värme"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "auto": "Automatisk",
+              "min": "Lägsta",
+              "norm": "Normal",
+              "max": "Högsta"
+            }
+          }
+        }
+      }
     }
   },
   "exceptions": {
@@ -557,6 +642,12 @@
     },
     "old_still_loaded": {
       "message": "{title} i den gamla integrationen används fortfarande; inaktivera den, så tar den här posten över dess entiteter."
+    },
+    "hub_error": {
+      "message": "Cozify HUB tog inte emot kommandot: {error}"
+    },
+    "hub_key_refused": {
+      "message": "Cozify HUB nekade nyckeln: {error}"
     }
   },
   "issues": {
