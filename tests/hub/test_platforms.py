@@ -38,8 +38,8 @@ def state_cmd(device_id, **state):
 
 
 async def test_requests_go_to_the_local_api_with_the_raw_key(hass, hub_http, ids):
-    _, url, _, headers = hub_http.calls("get", "devices")[0]
-    assert str(url) == f"{HUB_URL}/devices"
+    _, url, _, headers = hub_http.calls("get", "hub/poll")[0]
+    assert (url.path, dict(url.query)) == (f"/cc/1.14/hub/poll", {"ts": "0", "cozify_uuid": "home-assistant"})
     assert headers["Authorization"] == "hub-key"  # the hub key as such, no "Bearer"
     assert "X-Hub-Key" not in headers
 
@@ -247,10 +247,10 @@ async def test_scene(hass, hub_http, ids):
 
 
 async def test_a_command_is_read_back_from_the_hub(hass, hub_http, ids):
-    polls = len(hub_http.calls("get", "devices"))
+    polls = len(hub_http.calls("get", "hub/poll"))
     await call(hass, "switch", "turn_on", ids["hub_dev-plug"])
     await hass.async_block_till_done()
-    assert len(hub_http.calls("get", "devices")) == polls + 1
+    assert len(hub_http.calls("get", "hub/poll")) == polls + 1
 
 
 async def test_colour_values_not_in_use_read_as_unknown(hass, hub_http, ids):

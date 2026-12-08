@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .api import CozifyHubApi, CozifyHubApiError
+from .api import CozifyHubApi, CozifyHubApiError, hub_mac
 from .const import (
     API_ENVIRONMENT_PRODUCTION,
     CONF_API_ENVIRONMENT,
@@ -153,9 +153,11 @@ def _register_hub_device(hass: HomeAssistant, entry: ConfigEntry, api: CozifyHub
     hub_id = entry.data.get(CONF_HUB_ID) or entry.unique_id
     if not hub_id:
         return None
+    mac = hub_mac(hub_id)  # a hub's id carries its MAC address: the device shows as that network device
     return dr.async_get(hass).async_get_or_create(
         config_entry_id=entry.entry_id,
         identifiers={(DOMAIN, hub_identifier(hub_id))},
+        connections={(dr.CONNECTION_NETWORK_MAC, dr.format_mac(mac))} if mac else set(),
         name=api.hub_info.get("name") or entry.data.get(CONF_HUB_NAME) or entry.title,
         manufacturer=MANUFACTURER,
         model="Cozify HUB",

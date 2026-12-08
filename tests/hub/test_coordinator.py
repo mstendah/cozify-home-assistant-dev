@@ -74,7 +74,7 @@ async def test_hub_lost_and_back_is_logged_once_each(hass, hub_api, entry, ids, 
 async def test_an_unexpected_answer_is_a_failed_poll_not_a_crash(hass, hub_api, entry, ids, caplog):
     caplog.set_level(logging.DEBUG, logger=LOGGER)
     caplog.clear()
-    hub_api["get_devices"].return_value = "<html>not the device list</html>"
+    hub_api["get_devices"].return_value = "<html>not the device list</html>"  # the poll's devices are not objects
     await poll(hass, 3)
     assert hass.states.get(ids["hub_dev-plug"]).state == "unavailable"
     failures = [r for r in _hub_records(caplog) if r.levelno >= logging.INFO]
@@ -96,30 +96,14 @@ async def test_hub_not_answering_at_start_retries_setup(hass, hub_api):
     assert entry.state is ConfigEntryState.SETUP_RETRY
 
 
-async def test_key_refused_while_running_starts_reauthentication(hass, hub_api, cloud, entry):
+async def test_key_refused_while_running_starts_reauthentication_after_three_polls(hass, hub_api, cloud, entry):
     hub_api["get_devices"].side_effect = CozifyHubAuthError("refused")
+    await poll(hass, 2)
+    assert hass.config_entries.flow.async_progress() == []  # one or two refusals may be a hiccup
     await poll(hass)
     flows = hass.config_entries.flow.async_progress()
     assert [f["context"]["source"] for f in flows] == ["reauth"]
     assert flows[0]["context"]["entry_id"] == entry.entry_id
-
-
-async def test_key_refused_on_a_side_list_starts_reauthentication(hass, hub_api, cloud, entry):
-    hub_api["get_scenes"].side_effect = CozifyHubAuthError("refused")
-    await poll(hass)
-    assert [f["context"]["source"] for f in hass.config_entries.flow.async_progress()] == ["reauth"]
-
-
-async def test_side_lists_keep_their_previous_value(hass, hub_api, entry, ids):
-    coordinator = entry.runtime_data
-    assert coordinator.data["rooms"]["room-1"]["name"] == "Hall"
-    hub_api["get_rooms"].side_effect = CozifyHubConnectionError("down")
-    hub_api["get_groups"].return_value = "not a dict"
-    await poll(hass)
-    assert coordinator.last_update_success
-    assert coordinator.data["rooms"]["room-1"]["name"] == "Hall"
-    assert coordinator.data["groups"] == {}
-    assert coordinator.data["devices"]["dev-plug"]["room_name"] == "Hall"
 
 
 async def test_device_unreachable_or_gone_is_unavailable(hass, hub_api, entry, ids):

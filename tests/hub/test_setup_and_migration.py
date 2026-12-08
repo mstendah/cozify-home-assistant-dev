@@ -54,11 +54,18 @@ async def test_refused_key_starts_reauthentication(hass, hub_api, cloud):
     assert any(f["context"]["source"] == "reauth" for f in hass.config_entries.flow.async_progress())
 
 
-async def test_a_failing_room_list_does_not_stop_the_hub(hass, hub_api):
-    hub_api["get_rooms"].side_effect = TimeoutError()
+async def test_a_poll_without_rooms_keeps_the_rooms(hass, hub_http):
+    """A delta holds only what changed: rooms the hub does not mention are still there."""
+    hub_http.deltas = True
     entry = MockConfigEntry(domain=DOMAIN, unique_id=HUB_ID, data=entry_data())
     await _setup(hass, entry)
     assert entry.state is ConfigEntryState.LOADED
+    coordinator = entry.runtime_data
+    hub_http.push("DEVICE_DELTA", "devices", "dev-plug", {"state": {"activePower": 99.0}})
+    await coordinator.async_refresh()
+    assert coordinator.data["rooms"]["room-1"]["name"] == "Hall"
+    assert coordinator.data["devices"]["dev-plug"]["room_name"] == "Hall"
+    assert coordinator.data["devices"]["dev-plug"]["active_power"] == 99.0
 
 
 async def test_entry_from_a_newer_release_is_refused(hass, hub_api):
@@ -76,7 +83,7 @@ async def test_cloud_connection_entry(hass, aioclient_mock):
                             data=entry_data(connection_mode="cloud", hub_host=None))
     await _setup(hass, entry)
     assert entry.state is ConfigEntryState.LOADED
-    headers = hub.calls("get", "devices")[0][3]
+    headers = hub.calls("get", "hub/poll")[0][3]
     assert (headers["Authorization"], headers["X-Hub-Key"]) == ("cloud-token", "hub-key")
 
 

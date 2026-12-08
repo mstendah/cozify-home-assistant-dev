@@ -24,8 +24,23 @@ API_ENVIRONMENT_PRODUCTION = "production"
 API_ENVIRONMENT_DEVELOPMENT = "development"
 
 # Scan intervals
-DEFAULT_SCAN_INTERVAL_CLOUD = timedelta(seconds=30)
-DEFAULT_SCAN_INTERVAL_LOCAL = timedelta(seconds=10)
+# The hub's delta poll is cheap: the documentation recommends about 2 s on the LAN and 5 s through the cloud.
+DEFAULT_SCAN_INTERVAL_CLOUD = timedelta(seconds=5)
+DEFAULT_SCAN_INTERVAL_LOCAL = timedelta(seconds=2)
+POLL_CLIENT_ID = "home-assistant"  # what the hub's delta poll calls this client
+META_REFRESH_S = 300  # how often the hub's version and features are read again
+# Cloud tokens and hub keys live four weeks; they are renewed when less than two weeks remain.
+TOKEN_REFRESH_MARGIN_S = 14 * 24 * 3600
+# A rejected hub key is first replaced with a fresh one from the cloud (at most this often)
+# before Home Assistant asks the user to sign in again.
+HUB_KEY_RETRY_S = 300
+# Consecutive rejected polls before Home Assistant asks the user to sign in again.
+AUTH_FAILURES_BEFORE_REAUTH = 3
+
+# Bus event for what happens in the hub: alerts (a doorbell), scenes switching on or off, rules enabled or not.
+EVENT_HUB = "cozify_hub_event"
+# Dispatcher signal for an alert of one device: formatted with the hub id and the device id.
+SIGNAL_ALERT = "cozify_hub_alert_{}_{}"
 
 # Configuration keys
 CONF_CONNECTION_MODE = "connection_mode"

@@ -102,7 +102,7 @@ class CozifyHubEntity(CoordinatorEntity[CozifyHubCoordinator]):
             name=self._device.get("name"),
             manufacturer=self._device.get("manufacturer", MANUFACTURER),
             model=self._device.get("model"),
-            suggested_area=self._device.get("room_name"),
+            suggested_area=self.coordinator.suggested_area(self._device),
         )
         entry = self.coordinator.config_entry
         hub_id = entry.data.get(CONF_HUB_ID) or entry.unique_id if entry else None

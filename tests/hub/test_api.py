@@ -11,9 +11,11 @@ from custom_components.cozify.hub.api import (
     api_version,
     cloud_urls,
     hub_key_claims,
+    hub_mac,
+    token_expiry,
 )
 
-from .conftest import HUB_IP, HUB_URL
+from .conftest import HUB_IP, HUB_URL, jwt
 
 CLOUD = "https://cloudapi.cozify.io/ui/0.2"
 CLOUD_LEGACY = "https://api.cozify.fi/ui/0.2"
@@ -346,3 +348,97 @@ async def test_a_malformed_key_list_tries_the_other_cloud(session, aioclient_moc
     aioclient_mock.get(f"{CLOUD}/user/hubkeys", **answer)
     aioclient_mock.get(f"{CLOUD_LEGACY}/user/hubkeys", json={"hub-1": "key-1"})
     assert await CozifyHubAuth(session).get_hub_keys("t") == {"hub-1": "key-1"}
+
+
+# ── delta poll, credentials, the hub's MAC address ──
+
+async def test_poll_asks_for_what_changed_since_a_timestamp(session, aioclient_mock):
+    aioclient_mock.get(f"{HUB_URL}/hub/poll", json={"timestamp": 5, "full": False, "polls": []})
+    assert await local(session).poll(1234) == {"timestamp": 5, "full": False, "polls": []}
+    _, url, _, headers = aioclient_mock.mock_calls[0]
+    assert url.path == "/cc/1.14/hub/poll" and dict(url.query) == {"ts": "1234", "cozify_uuid": "home-assistant"}
+    assert headers["Authorization"] == "hub-key"
+    await local(session).poll()
+    assert aioclient_mock.mock_calls[1][1].query["ts"] == "0"  # no timestamp: everything
+
+
+async def test_poll_through_the_cloud_relay(session, aioclient_mock):
+    aioclient_mock.get(f"{CLOUD}/hub/remote/cc/1.14/hub/poll", json={"polls": []})
+    api = CozifyHubApi(session, hub_token="hub-key", connection_mode="cloud", cloud_token="cloud-token")
+    assert await api.poll(7) == {"polls": []}
+    assert aioclient_mock.mock_calls[0][1].query["ts"] == "7"
+
+
+async def test_a_poll_the_hub_does_not_serve_any_more_is_read_again_with_the_new_version(session, aioclient_mock):
+    aioclient_mock.get(f"{HUB_URL}/hub/poll", status=410)
+    aioclient_mock.get(f"http://{HUB_IP}:8893/hub", json={"version": "1.15.0.1"})
+    aioclient_mock.get(f"http://{HUB_IP}:8893/cc/1.15/hub/poll", json={"polls": [], "timestamp": 2})
+    assert (await local(session).poll(1))["timestamp"] == 2
+    assert aioclient_mock.mock_calls[-1][1].query["ts"] == "1"  # the query is kept on the second try
+
+
+def test_hub_mac_comes_from_a_version_1_hub_id():
+    assert hub_mac("a1b2c3d4-0000-11ef-8000-020000000001") == "020000000001"
+    assert hub_mac("00000000-0000-4000-8000-000000000001") is None  # a version 4 id carries no address
+    assert hub_mac("not-a-uuid") is None and hub_mac(None) is None
+
+
+def test_token_expiry_is_read_from_the_claims():
+    assert token_expiry(jwt({"exp": 123, "hub_name": "X"})) == 123.0
+    assert token_expiry(jwt({"exp": "456"})) == 456.0
+    for token in (jwt({}), jwt({"exp": "soon"}), jwt({"exp": True}), "garbage", "", None):
+        assert token_expiry(token) is None
+
+
+async def test_features_and_renewed_credentials(session, aioclient_mock):
+    api = local(session)
+    assert api.features == []  # nothing read yet
+    aioclient_mock.get(f"http://{HUB_IP}:8893/hub", json={"hubId": "h", "version": "1.14.12.20", "features": [2, "x", 20]})
+    await api.refresh_version()
+    assert api.features == [2, 20]
+    api.hub_info["features"] = "none"
+    assert api.features == []
+    aioclient_mock.get(f"{HUB_URL}/devices", json={})
+    api.update_credentials(hub_token="renewed", cloud_token="ignored in local mode")
+    await api.get_devices()
+    assert aioclient_mock.mock_calls[-1][3]["Authorization"] == "renewed"
+    api.update_credentials()  # nothing to change
+    await api.get_devices()
+    assert aioclient_mock.mock_calls[-1][3]["Authorization"] == "renewed"
+
+
+async def test_cloud_token_renewal_applies_in_cloud_mode(session, aioclient_mock):
+    aioclient_mock.get(f"{CLOUD}/hub/remote/cc/1.14/devices", json={})
+    api = CozifyHubApi(session, hub_token="hub-key", connection_mode="cloud", cloud_token="old")
+    api.update_credentials(cloud_token="new")
+    await api.get_devices()
+    assert aioclient_mock.mock_calls[0][3]["Authorization"] == "new"
+
+
+async def test_the_session_is_renewed_and_the_old_token_signed_out(session, aioclient_mock):
+    aioclient_mock.get(f"{CLOUD}/user/refreshsession", text='"new-token"')
+    aioclient_mock.put(f"{CLOUD}/user/logout", text="")
+    assert await CozifyHubAuth(session).refresh_session("old-token") == "new-token"
+    assert aioclient_mock.mock_calls[0][3]["Authorization"] == "old-token"
+    assert aioclient_mock.mock_calls[1][3]["Authorization"] == "old-token"  # the old session is the one signed out
+
+
+async def test_a_new_token_is_kept_even_when_signing_the_old_one_out_fails(session, aioclient_mock):
+    aioclient_mock.get(f"{CLOUD}/user/refreshsession", text="new-token")
+    aioclient_mock.put(f"{CLOUD}/user/logout", status=500)
+    aioclient_mock.put(f"{CLOUD_LEGACY}/user/logout", status=500)
+    assert await CozifyHubAuth(session).refresh_session("old-token") == "new-token"
+
+
+@pytest.mark.parametrize("answer", ["", '""', '{"error": "no"}'])
+async def test_a_session_the_cloud_does_not_renew_is_an_authentication_error(session, aioclient_mock, answer):
+    aioclient_mock.get(f"{CLOUD}/user/refreshsession", text=answer)
+    with pytest.raises(CozifyHubAuthError):
+        await CozifyHubAuth(session).refresh_session("old-token")
+
+
+async def test_a_refused_session_renewal_is_an_authentication_error(session, aioclient_mock):
+    aioclient_mock.get(f"{CLOUD}/user/refreshsession", status=401)
+    aioclient_mock.get(f"{CLOUD_LEGACY}/user/refreshsession", status=401)
+    with pytest.raises(CozifyHubAuthError):
+        await CozifyHubAuth(session).refresh_session("old-token")

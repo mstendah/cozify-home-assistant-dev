@@ -6,6 +6,7 @@ import base64
 import ipaddress
 import json
 import logging
+import uuid
 from collections.abc import Callable
 from typing import Any
 from urllib.parse import urlencode
@@ -22,6 +23,7 @@ from .const import (
     COZIFY_LOCAL_API_PORT,
     CONNECTION_MODE_LOCAL,
     DEFAULT_API_VERSION,
+    POLL_CLIENT_ID,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -68,6 +70,28 @@ def hub_key_claims(hub_key: str) -> dict[str, Any]:
     except (IndexError, ValueError, TypeError):
         return {}
     return claims if isinstance(claims, dict) else {}
+
+
+def token_expiry(token: str | None) -> float | None:
+    """The ``exp`` claim (seconds since the epoch) of a cloud token or hub key, or None when it has none."""
+    exp = hub_key_claims(token or "").get("exp")
+    try:
+        return float(exp) if exp is not None and not isinstance(exp, bool) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def hub_mac(hub_id: str | None) -> str | None:
+    """The hub's MAC address (12 lowercase hex digits) from its id, or None.
+
+    A hub id is a version 1 UUID whose node field is the hub's network MAC address (``...-f8dc7a35d42b``),
+    so a hub seen on the network can be matched with its id.
+    """
+    try:
+        parsed = uuid.UUID(str(hub_id))
+    except ValueError:
+        return None
+    return f"{parsed.node:012x}" if parsed.version == 1 else None
 
 
 def _ipv4(value: Any) -> str | None:
@@ -118,6 +142,19 @@ class CozifyHubApi:
         self._cloud_base_url = cloud_urls(hub_version, api_environment)[0]
         self._api_version = api_version(hub_version)
 
+    @property
+    def features(self) -> list[int]:
+        """The feature codes the hub reports (``spec.feature_name``), empty until its description is read."""
+        features = self.hub_info.get("features")
+        return [f for f in features if isinstance(f, int)] if isinstance(features, list) else []
+
+    def update_credentials(self, *, hub_token: str | None = None, cloud_token: str | None = None) -> None:
+        """Use a renewed hub key and/or cloud token from now on."""
+        if hub_token:
+            self._hub_token = hub_token
+        if cloud_token and self._connection_mode != CONNECTION_MODE_LOCAL:
+            self._cloud_token = cloud_token
+
     def _set_hub_version(self, hub_version: str | None) -> None:
         self.hub_version = hub_version
         self._api_version = api_version(hub_version)
@@ -167,21 +204,23 @@ class CozifyHubApi:
             self._set_hub_version(version)
         return self.hub_version
 
-    async def _request(self, method: str, endpoint: str, data: Any = None) -> Any:
+    async def _request(self, method: str, endpoint: str, data: Any = None, params: dict | None = None) -> Any:
         try:
-            return await self._request_once(method, endpoint, data)
+            return await self._request_once(method, endpoint, data, params)
         except _ApiVersionGone:
             # The hub was updated and no longer serves this prefix: read its version and try once more.
             await self.refresh_version()
             try:
-                return await self._request_once(method, endpoint, data)
+                return await self._request_once(method, endpoint, data, params)
             except _ApiVersionGone as err:
                 raise CozifyHubConnectionError(f"The hub does not serve API {self._api_version} (410)") from err
 
-    async def _request_once(self, method: str, endpoint: str, data: Any = None) -> Any:
+    async def _request_once(self, method: str, endpoint: str, data: Any = None, params: dict | None = None) -> Any:
         url = self._build_url(endpoint)
         # Local mode uses HTTP — no SSL needed. Cloud uses HTTPS with SSL.
         kwargs: dict = {"headers": self._headers, "json": data}
+        if params:
+            kwargs["params"] = params
         if self._connection_mode != CONNECTION_MODE_LOCAL:
             kwargs["ssl"] = True
         try:
@@ -207,7 +246,13 @@ class CozifyHubApi:
         except aiohttp.ClientError as err:
             raise CozifyHubConnectionError(f"{method} {endpoint}: {type(err).__name__}") from err
 
-    # ── Devices ──
+    # ── Reading the hub ──
+
+    async def poll(self, timestamp: int = 0) -> dict[str, Any]:
+        """What changed on the hub since ``timestamp`` (0: everything), as the hub's delta: ``timestamp`` to
+        poll with next, ``full`` when it is the whole state, and ``polls``, a list of objects like
+        ``{"type": "DEVICE_DELTA", "devices": {id: device}}``; an object that is None was removed."""
+        return await self._request("GET", "hub/poll", params={"ts": timestamp, "cozify_uuid": POLL_CLIENT_ID})
 
     async def get_devices(self) -> dict[str, Any]:
         return await self._request("GET", "devices")
@@ -361,6 +406,18 @@ class CozifyHubAuth:
             headers={"Content-Type": "application/x-www-form-urlencoded"},
         )
         return token.strip().strip('"')
+
+    async def refresh_session(self, cloud_token: str) -> str:
+        """A new cloud token for a session that is about to expire; the old token is signed out."""
+        answer = await self._call("GET", "/user/refreshsession", headers={"Authorization": cloud_token})
+        token = answer.strip().strip('"')
+        if not token or token.startswith("{"):
+            raise CozifyHubAuthError("The Cozify cloud did not renew the session")
+        try:
+            await self._call("PUT", "/user/logout", headers={"Authorization": cloud_token})
+        except CozifyHubApiError as err:  # the new token is already valid
+            _LOGGER.debug("The old cloud token could not be signed out: %s", err)
+        return token
 
     async def get_hub_keys(self, cloud_token: str) -> dict[str, str]:
         """The account's hubs: hub id → hub key."""

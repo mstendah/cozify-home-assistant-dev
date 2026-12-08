@@ -67,9 +67,21 @@ DEVICES.update({
 ROOMS = {"room-1": {"id": "room-1", "name": "Hall"}}
 
 
+def full_delta(timestamp, **kinds):
+    """The hub's answer to a poll that holds everything: one change per kind (devices, rooms, scenes ...)."""
+    names = {"devices": "DEVICE_DELTA", "rooms": "ROOM_DELTA", "scenes": "SCENE_DELTA", "groups": "GROUP_DELTA",
+             "alarms": "ALARM_DELTA", "rules": "RULE_DELTA"}
+    return {"type": "POLL_DELTA", "timestamp": timestamp, "full": True,
+            "polls": [{"type": names[kind], kind: value} for kind, value in kinds.items()]}
+
+
 @pytest.fixture
 def hub_api():
-    """The hub's local API, answering with the placeholder devices."""
+    """The hub's local API, answering with the placeholder devices.
+
+    ``poll`` reports the whole state each time, from what ``get_devices``, ``get_rooms`` ... answer, so a test
+    steers the hub through those mocks (the delta handling has its own tests, at the HTTP level).
+    """
     mocks = dict(
         get_devices=AsyncMock(return_value=DEVICES),
         get_rooms=AsyncMock(return_value=ROOMS),
@@ -82,6 +94,12 @@ def hub_api():
         set_color_hs=AsyncMock(), set_shutter_open=AsyncMock(), activate_scene=AsyncMock(),
         refresh_version=AsyncMock(return_value=None),
     )
+    async def poll(timestamp=0):
+        return full_delta(timestamp + 1, devices=await mocks["get_devices"](), rooms=await mocks["get_rooms"](),
+                          scenes=await mocks["get_scenes"](), groups=await mocks["get_groups"](),
+                          alarms=await mocks["get_alarms"]())
+
+    mocks["poll"] = AsyncMock(side_effect=poll)
     with patch.multiple("custom_components.cozify.hub.api.CozifyHubApi", **mocks):
         yield mocks
 
@@ -110,6 +128,15 @@ def entry_data(**over):
     return data
 
 
+def jwt(claims):
+    """A token in the shape of the cloud's (header.payload.signature) with these claims, not signed."""
+    import base64
+    import json
+
+    body = base64.urlsafe_b64encode(json.dumps(claims).encode()).decode().rstrip("=")
+    return f"eyJhbGciOiJub25lIn0.{body}.signature"
+
+
 HUB_URL = f"http://{HUB_IP}:8893/cc/1.14"
 SCENES = {"scene-1": {"id": "scene-1", "name": "Evening"}}
 
@@ -126,10 +153,34 @@ class HubHttp:
         self.answers = {"devices": DEVICES, "rooms": ROOMS, "scenes": SCENES, "groups": {}, "alarms": {}}
         self.status = {}  # endpoint -> HTTP status to answer with
         self.exc = {}  # endpoint -> exception to raise instead of answering
+        self.timestamp = 1000
+        self.deltas = False  # True: a poll after the first answers with the queued changes, not the whole state
+        self.pending = []  # the changes the next poll reports in that case: kinds of delta
         for endpoint in self.answers:
             aioclient_mock.get(f"{base}/{endpoint}", side_effect=self._answer(endpoint))
+        aioclient_mock.get(f"{base}/hub/poll", side_effect=self._poll)
         for endpoint in ("devices/command", "scenes/command"):
             aioclient_mock.put(f"{base}/{endpoint}", side_effect=self._answer(endpoint))
+
+    async def _poll(self, method, url, data):
+        """The delta poll: the whole state (always, or for the first poll only when ``deltas`` is set; then
+        what a test queued with ``push``)."""
+        from ..common import AiohttpClientMockResponse
+
+        if "hub/poll" in self.exc:
+            raise self.exc["hub/poll"]
+        status = self.status.get("hub/poll", 200)
+        self.timestamp += 1
+        if not self.deltas or str(url.query.get("ts")) == "0":
+            body = full_delta(self.timestamp, **self.answers)
+        else:
+            body, self.pending = {"type": "POLL_DELTA", "timestamp": self.timestamp, "full": False,
+                                  "polls": self.pending}, []
+        return AiohttpClientMockResponse(method, url, status=status, json=body)
+
+    def push(self, kind, key, object_id, value):
+        """Queue one change for the next poll, for example ``push("DEVICE_DELTA", "devices", id, {"state": {...}})``."""
+        self.pending.append({"type": kind, key: {object_id: value}})
 
     def _answer(self, endpoint):
         from ..common import AiohttpClientMockResponse
@@ -142,7 +193,7 @@ class HubHttp:
         return answer
 
     def calls(self, method, endpoint):
-        return [c for c in self.mock.mock_calls if c[0].lower() == method and str(c[1]) == f"{self.base}/{endpoint}"]
+        return [c for c in self.mock.mock_calls if c[0].lower() == method and str(c[1]).split("?")[0] == f"{self.base}/{endpoint}"]
 
     def commands(self, endpoint="devices/command"):
         """The bodies of the commands sent, oldest first."""

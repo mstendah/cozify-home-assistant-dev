@@ -59,7 +59,13 @@ A Cozify HUB has no options.
 - The hub is a device of its own in Home Assistant (name and firmware version from the hub); the devices
   connected to it are shown as connected via the hub.
 - The hub is polled over its local API, `http://<hub-ip>:8893/cc/<api version>/`, on the local network, every
-  10 seconds. A change made from Home Assistant is read back right away.
+  2 seconds (every 5 seconds through the cloud). A poll asks only for what changed since the last one
+  (`GET /hub/poll?ts=...`), and a change made from Home Assistant is read back right away. Scenes switching on
+  or off, rules being enabled or disabled and alerts (a doorbell) are announced on the event bus as
+  `cozify_hub_event`.
+- The cloud session and the hub key last four weeks. The integration renews them when less than two weeks
+  remain, and fetches a new hub key when the hub refuses the one it has. Home Assistant asks you to sign in
+  again only after three polls in a row were refused.
 - The hub's firmware version picks the API version (`1.14.12.20` → `1.14`) and the Cozify cloud the hub uses
   (`api.cozify.fi` before 1.14.15, `cloudapi.cozify.io` from 1.14.15). When the hub is updated, the integration
   notices, reads the new version and carries on.
