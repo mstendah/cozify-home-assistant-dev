@@ -96,6 +96,7 @@ The sensors must be power sensors in W or kW (export and import the same), react
 | **Devices that give hints (switches, plugs, sensors)** | none | Entities whose changes help to name the events that happen at the same time. |
 | **Use devices around the house automatically (switches, plugs, chargers, heat pumps, temperatures)** | on | Power sensors are subtracted from the readings and name events directly; switches, heat pumps and temperatures become hints. The meter's own sensors are never used. |
 | **Devices to leave out** | none | Entities the automatic hints must not use, for example a second whole-house meter. |
+| **Your own AI service (optional)** | off | An AI Task of Home Assistant that helps to understand the appliances you describe under *Tell about an appliance*. Only what you write about an appliance (name, brand and model, description) is sent to it, once, when you save the description; the answer (the kind, the time of day and how long it runs) is checked and only fills what the word list did not understand. Nothing else is sent: no readings, no room names, no addresses. With a cloud service the words leave your home. Clear the field to switch it off. |
 
 **House and rooms**
 
@@ -107,7 +108,7 @@ The sensors must be power sensors in W or kW (export and import the same), react
 
 **Household**: **How the home is heated**, **What the home has** and **Brand and model**, the same questions as at setup.
 
-**Tell about an appliance**: **Name**, **Brand and model** and **Description** in your own words. The learning uses what it understands to name the appliance. Writing the same name again changes the description; only the name removes it.
+**Tell about an appliance**: **Name**, **Brand and model** and **Description** in your own words. The learning uses what it understands to name the appliance. Writing the same name again changes the description; only the name removes it. With **Your own AI service (optional)** set under *Devices that help*, the words are also sent to that AI Task once when you save (see there); without it nothing leaves Home Assistant.
 
 **Report a problem**: **What is it about?**, **When did it happen?**, **What happened?** and **Include the names of my appliances**. The next page gives a finished mail to Cozify support and a report file; nothing is sent from Home Assistant.
 
@@ -187,7 +188,7 @@ data:
 2. An on-step is paired with the off-step that undoes it. A three-phase load that starts one phase at a time is recognised as one cycle.
 3. The cycle (power per phase, reactive power if the meter has it, duration) is compared with the signature library. Personal signatures (learned from your labels) beat the generic seed.
 4. A confident match is labelled automatically, otherwise the event goes to the unknown list.
-5. Everything is stored in a local SQLite file in the Home Assistant `.storage` folder. Nothing leaves the machine.
+5. Everything is stored in a local SQLite file in the Home Assistant `.storage` folder. Nothing leaves the machine, except the words of a description when you have picked an AI Task of your own (see *Your own AI service*).
 
 The seed library (`nilm/library/seed.json`) is **generic starting points, not measured data**.
 

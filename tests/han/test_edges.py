@@ -233,3 +233,17 @@ async def test_firmware_without_sse_is_asked_again_after_the_long_wait():
     with patch.object(stream_mod.asyncio, "sleep", fake_sleep):
         await hs.run()
     assert sleeps == [stream_mod.UNSUPPORTED_RETRY_S, stream_mod.UNSUPPORTED_RETRY_S]
+
+
+async def test_another_han_at_the_address_at_setup_waits_and_the_coordinator_is_shut_down(hass, aioclient_mock):
+    from homeassistant.config_entries import ConfigEntryState
+
+    from custom_components.cozify.han.identity import AnotherHan
+
+    _mock(aioclient_mock)
+    entry = MockConfigEntry(domain=DOMAIN, data={KIND: KIND_HAN, CONF_HOST: HOST}, options={"prefer_sse": False},
+                            entry_id="other_han")
+    entry.add_to_hass(hass)
+    with patch.object(coordinator_mod, "_async_setup_identity", side_effect=AnotherHan("a different HAN")):
+        assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_RETRY

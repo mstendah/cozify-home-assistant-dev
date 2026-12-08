@@ -349,7 +349,7 @@
       },
       "describe": {
         "title": "Berätta om en apparat",
-        "description": "Skriv fritt, med egna ord: vad det är och hur och när den används. Allt är frivilligt och inget tekniskt behövs. Exempel: namn \"Torktumlare\", märke och modell \"Miele TWE720 WP\", beskrivning \"Går oftast en timme på eftermiddagen efter tvätten.\" Integrationen använder det den förstår för att gissa bättre, under det namn du ger, och sparar resten som det står.\n\nVill du ändra en beskrivning skriver du samma namn igen. Vill du ta bort en skriver du bara namnet.\n\nRedan beskrivna:\n{list}",
+        "description": "Skriv fritt, med egna ord: vad det är och hur och när den används. Allt är frivilligt och inget tekniskt behövs. Exempel: namn \"Torktumlare\", märke och modell \"Miele TWE720 WP\", beskrivning \"Går oftast en timme på eftermiddagen efter tvätten.\" Integrationen använder det den förstår för att gissa bättre, under det namn du ger, och sparar resten som det står.\n\nVill du ändra en beskrivning skriver du samma namn igen. Vill du ta bort en skriver du bara namnet.\n\nOm du har valt en AI Task under Enheter som hjälper skickas orden du skriver här till den en gång när du sparar.\n\nRedan beskrivna:\n{list}",
         "data": {
           "appliance_name": "Namn",
           "appliance_model": "Märke och modell",
@@ -397,11 +397,13 @@
           "appliance_mask_entities": "Kända laster att maska (t.ex. laddarens status)",
           "appliance_context_entities": "Enheter som ger ledtrådar (brytare, uttag, sensorer)",
           "appliance_auto_hints": "Använd husets enheter automatiskt (brytare, uttag, laddare, värmepumpar, temperaturer)",
-          "appliance_exclude_entities": "Enheter att utesluta"
+          "appliance_exclude_entities": "Enheter att utesluta",
+          "ai_task_entity": "Din egen AI-tjänst (valfritt)"
         },
         "data_description": {
           "appliance_auto_hints": "Effektsensorer dras av från mätarens värden när det är klart vilka faser de använder, och namnger cykler direkt. Brytare, värmepumpar och temperaturtrender blir ledtrådar och namnger cykler själva när de har sammanfallit med samma slags cykel tillräckligt ofta. Allt stannar lokalt.",
-          "appliance_exclude_entities": "Till exempel en andra mätare för hela huset, som annars skulle dölja allt."
+          "appliance_exclude_entities": "Till exempel en andra mätare för hela huset, som annars skulle dölja allt.",
+          "ai_task_entity": "Välj en AI Task från Home Assistant som hjälper till att förstå apparaterna du beskriver. Bara orden du skriver om en apparat (namn, märke, modell, text) skickas till tjänsten, en gång när du sparar beskrivningen, inget annat. Med en molntjänst lämnar de ditt hem. Lämna tomt för att hålla allt lokalt."
         }
       },
       "report": {

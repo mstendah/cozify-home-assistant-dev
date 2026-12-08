@@ -13,6 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import selector
 
 from . import takeover
+from .ai import AI_ENTITY, async_understand
 from .const import (
     ENERGY, ENTITY_NAMES, EXPORT, KIND, KIND_ENERGY, METER_DEVICE, METER_ENTRY, NAME, NAMES_ENGLISH, NAMES_LANGUAGE,
     POWER, PRICE, REACTIVE, SOURCE, SOURCE_ENTITIES, SOURCE_HAN, SOURCE_HUB, TAKEOVER, TOTAL_POWER,
@@ -418,7 +419,12 @@ class EnergyOptionsFlow(config_entries.OptionsFlow):
             if name:
                 saved = [d for d in saved if (d.get("name") or "").strip().lower() != name.lower()]
                 if text or model:           # nothing but the name removes the appliance
-                    saved.append({"name": name, "model": model, "text": text})
+                    item = {"name": name, "model": model, "text": text}
+                    # the words go to the user's own AI Task only when one is picked under Devices that help
+                    got = await async_understand(self.hass, self.config_entry.options.get(AI_ENTITY), name, model, text)
+                    if got:
+                        item["ai"] = got        # what the AI Task made of the words (checked)
+                    saved.append(item)
             return self._save({DESCRIBED: saved})
         listed = "\n".join(
             f"- **{d['name']}**" + (f" ({d['model']})" if d.get("model") else "") + (f": {d['text']}" if d.get("text") else "")
@@ -456,7 +462,7 @@ class EnergyOptionsFlow(config_entries.OptionsFlow):
     async def async_step_learning(self, user_input=None):
         """Which devices around the house help the learning, and which are left out."""
         if user_input is not None:
-            return self._save(user_input)
+            return self._save({AI_ENTITY: "", **user_input})        # a cleared AI Task field is off
         opts = self.config_entry.options
         many = selector.EntitySelector(selector.EntitySelectorConfig(multiple=True))
         return self.async_show_form(step_id="learning", data_schema=vol.Schema({
@@ -464,4 +470,6 @@ class EnergyOptionsFlow(config_entries.OptionsFlow):
             vol.Optional("appliance_context_entities", default=opts.get("appliance_context_entities", [])): many,
             vol.Optional("appliance_auto_hints", default=opts.get("appliance_auto_hints", True)): bool,
             vol.Optional("appliance_exclude_entities", default=opts.get("appliance_exclude_entities", [])): many,
+            vol.Optional(AI_ENTITY, description={"suggested_value": opts.get(AI_ENTITY) or None}):
+                selector.EntitySelector(selector.EntitySelectorConfig(domain="ai_task")),
         }))

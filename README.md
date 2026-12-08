@@ -71,7 +71,10 @@ your house meter: a Cozify HAN, a meter behind a Cozify HUB, or any meter whose 
 Each appliance you name gets its own entity, and today's consumption is split per appliance, with cost.
 
 Plugs, chargers, switches and temperatures around the house help it name what it sees, and it can learn from the
-history Home Assistant has already recorded. Everything happens locally, inside Home Assistant.
+history Home Assistant has already recorded. Everything happens locally, inside Home Assistant, with one optional
+exception that is off by default: if you pick an AI Task of your own under *Configure → Devices that help*, the words
+you write about an appliance (its name, brand and model, and your description) are sent to it, once, when you save
+the description. No readings, room names or addresses are sent. With a cloud AI service those words leave your home.
 **[More about appliance learning →](docs/APPLIANCE_LEARNING.md)**
 
 ## Requirements

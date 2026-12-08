@@ -1159,7 +1159,7 @@ class NilmRuntime:
                 if make and model.lower().startswith(make.lower()):
                     model = model[len(make):].strip()
                 return {"make": make, "model": model, "type": kind}
-            known = describe.understand(item.get("name") or "", describe._all(item))["model"]
+            known = describe.understand(item.get("name") or "", describe._all(item), item.get("ai"))["model"]
             if known:
                 return {"make": known["brand"], "model": known["model"], "type": KIND_TYPE.get(known.get("kind"))}
             return {"make": "", "model": "", "type": None}
