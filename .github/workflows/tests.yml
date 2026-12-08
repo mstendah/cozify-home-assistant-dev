@@ -61,3 +61,6 @@ jobs:
 
       - name: "Run every button-card template of the appliance learning dashboard"
         run: node tests/js/run-energy-templates.mjs
+
+      - name: "Run every button-card template of the Cozify HUB dashboard"
+        run: node tests/js/run-hub-templates.mjs

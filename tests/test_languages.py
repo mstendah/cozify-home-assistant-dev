@@ -9,7 +9,7 @@ import pytest
 BASE = Path(__file__).parent.parent / "custom_components" / "cozify"
 SUPPORT = {"en": "Cozify supports this integration on a best-effort basis", "sv": "Cozify stöder den här integrationen i mån av möjlighet",
            "fi": "Cozify tukee tätä integraatiota mahdollisuuksien mukaan"}
-STRATEGIES = {"cozify-han-strategy.js": 200, "cozify-energy-strategy.js": 60}
+STRATEGIES = {"cozify-han-strategy.js": 200, "cozify-energy-strategy.js": 60, "cozify-hub-strategy.js": 80}
 
 
 def _flat(d, prefix=""):

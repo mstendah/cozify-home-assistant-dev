@@ -25,6 +25,7 @@ from .const import (
     MANUFACTURER,
 )
 from .coordinator import CozifyHubCoordinator
+from .dashboard import async_setup_dashboard
 from ..common import release_device
 from ..takeover import async_take_over
 from .han_link import HAN_READER, find_han_device, hub_device, hub_identifier
@@ -64,6 +65,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozifyHubConfigEntry) ->
     if api.hub_version and api.hub_version != entry.data.get(CONF_HUB_VERSION):
         hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_HUB_VERSION: api.hub_version})
     entry.runtime_data = coordinator
+    await async_setup_dashboard(hass)    # the dashboard strategy, served once whatever the number of hubs
     from .report import async_setup_report
     async_setup_report(hass)    # report a problem: the mail and file are prepared here, sent by the user
     coordinator.loaded_platforms = platforms_for(entry)  # what was loaded is what is unloaded, whatever the mode is then
