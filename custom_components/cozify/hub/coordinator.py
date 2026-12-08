@@ -61,6 +61,14 @@ class CozifyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._entry = entry
         # hub device id -> the Cozify HAN integration's device id, for HAN readers set up there too
         self.han_links: dict[str, str] = {}
+        # what the hub reported last, as it reports it (``data`` has the devices normalised)
+        self.devices: dict[str, Any] = {}
+        self.rooms: dict[str, Any] = {}
+        self.scenes: dict[str, Any] = {}
+        self.groups: dict[str, Any] = {}
+        self.alarms: dict[str, Any] = {}
+        # the registry id of the hub's own device, the parent of the devices behind it (set at setup)
+        self.hub_device_id: str | None = None
         interval = (DEFAULT_SCAN_INTERVAL_LOCAL
                     if connection_mode == CONNECTION_MODE_LOCAL
                     else DEFAULT_SCAN_INTERVAL_CLOUD)
@@ -105,7 +113,13 @@ class CozifyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             device_id: self._normalize(device_id, device_data, room_names)
             for device_id, device_data in devices.items()
         }
+        self.devices = devices
+        self.rooms, self.scenes, self.groups, self.alarms = (extra[k] for k in ("rooms", "scenes", "groups", "alarms"))
         return {"devices": normalized, **extra}
+
+    def capabilities(self, device_id: str) -> list[str]:
+        """The capabilities the hub lists for a device (empty for an unknown device)."""
+        return list((self.data or {}).get("devices", {}).get(device_id, {}).get("capabilities", []))
 
     def _normalize(self, device_id: str, d: dict[str, Any],
                    room_names: dict[str, str]) -> dict[str, Any]:
@@ -162,6 +176,7 @@ class CozifyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "co2_ppm": state.get("co2Ppm"),
             "voc_ppm": state.get("vocPpm"),
             "rssi": state.get("rssi"),
+            "last_seen": state.get("lastSeen"),  # milliseconds since the epoch
             # binary sensors
             "motion": state.get("motion"),
             "open": state.get("open"),
@@ -174,8 +189,12 @@ class CozifyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             # power (W) and energy (kWh)
             "power": state.get("power"),
             "active_power": state.get("activePower"),
+            "active_current": state.get("activeCurrent"),
             "total_power": state.get("totalPower"),
             "power_today": state.get("powerToday"),
+            "power_yesterday": state.get("powerYesterday"),
+            # a generic analog value (ANALOG_VALUE), for example a valve position
+            "analog_value": state.get("value") if "ANALOG_VALUE" in caps else None,
             # per phase (PHASE_P W, PHASE_I A, PHASE_U V): index 0 is L1, e.g. a HAN reader or a 3-phase meter
             **{f"phase_{kind}_{i + 1}": _phase(state.get(key), i)
                for kind, key in (("power", "phaseP"), ("current", "phaseI"), ("voltage", "phaseU")) for i in range(3)},

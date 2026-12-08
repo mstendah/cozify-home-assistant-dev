@@ -88,7 +88,7 @@ rules:
     comment: Described for a Cozify HAN and appliance learning, not yet for a Cozify HUB.
   dynamic-devices:
     status: todo
-    comment: A device paired with a Cozify HUB later appears when the entry is reloaded.
+    comment: A device paired with a Cozify HUB later gets its sensors and binary sensors at once; the other platforms of a Cozify HUB (light, switch, climate, cover, fan, valve) still need a reload.
   entity-category:
     status: todo
     comment: Done for Cozify HAN and Cozify HUB entities; appliance learning's controls are not categorised yet.

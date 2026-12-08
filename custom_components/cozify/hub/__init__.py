@@ -63,7 +63,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozifyHubConfigEntry) ->
     if api.hub_version and api.hub_version != entry.data.get(CONF_HUB_VERSION):
         hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_HUB_VERSION: api.hub_version})
     entry.runtime_data = coordinator
-    _register_hub_device(hass, entry, api)  # before the platforms: their devices are connected via the hub
+    coordinator.hub_device_id = _register_hub_device(hass, entry, api)  # before the platforms: their devices are connected via the hub
     _link_han_readers(hass, coordinator)
     was_on = _entity_devices(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -147,26 +147,27 @@ def _han_change_listener(hass: HomeAssistant, entry: ConfigEntry, coordinator: C
 
 
 @callback
-def _register_hub_device(hass: HomeAssistant, entry: ConfigEntry, api: CozifyHubApi) -> None:
-    """The hub itself as a device, identified by its hub id; the devices connected to it point to it."""
+def _register_hub_device(hass: HomeAssistant, entry: ConfigEntry, api: CozifyHubApi) -> str | None:
+    """The hub itself as a device, identified by its hub id; the devices connected to it point to it.
+    Returns the device's registry id (None without a hub id)."""
     hub_id = entry.data.get(CONF_HUB_ID) or entry.unique_id
     if not hub_id:
-        return
-    dr.async_get(hass).async_get_or_create(
+        return None
+    return dr.async_get(hass).async_get_or_create(
         config_entry_id=entry.entry_id,
         identifiers={(DOMAIN, hub_identifier(hub_id))},
         name=api.hub_info.get("name") or entry.data.get(CONF_HUB_NAME) or entry.title,
         manufacturer=MANUFACTURER,
         model="Cozify HUB",
         sw_version=api.hub_version,
-    )
+    ).id
 
 
 @callback
 def _remove_entities_no_longer_made(hass: HomeAssistant, entry: ConfigEntry, coordinator: CozifyHubCoordinator) -> None:
     """Remove the entities an older release made that this one does not (a light's colour temperature read as a
     temperature sensor, a thermostat's separate switch), for devices the hub still has. A device the hub does not
-    list right now keeps its entities."""
+    list right now keeps its entities. Generic entities (``hub_{device id}_x_{attribute}``) are never removed here."""
     ent_reg, dev_reg = er.async_get(hass), dr.async_get(hass)
     present = set(coordinator.data["devices"])
     for entity in er.async_entries_for_config_entry(ent_reg, entry.entry_id):
@@ -177,6 +178,8 @@ def _remove_entities_no_longer_made(hass: HomeAssistant, entry: ConfigEntry, coo
             continue  # made in this setup
         device = dev_reg.async_get(entity.device_id) if entity.device_id else None
         hub_ids = {ident for domain, ident in (device.identifiers if device else ()) if domain == DOMAIN}
+        if any(entity.unique_id.startswith(f"{ident}_x_") for ident in hub_ids):
+            continue  # a generic entity of an attribute the hub documents: it exists only while the hub reports it
         if hub_ids & {hub_identifier(d) for d in present}:
             _LOGGER.info("Removing %s: this release no longer provides it", entity.entity_id)
             ent_reg.async_remove(entity.entity_id)
