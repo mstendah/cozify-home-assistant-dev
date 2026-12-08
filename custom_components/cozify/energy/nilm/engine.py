@@ -21,6 +21,9 @@ UNRELIABLE_MIN = 30      # a device that changed this often ...
 UNRELIABLE_SHARE = 0.08  # ... with a power event next to fewer than this share of changes is not on this meter
 AUTO_HINT_N = 5         # a discovered hint names cycles itself after this many co-occurrences
 AUTO_HINT_SHARE = 0.8   # ... and when it accounts for at least this share of them
+SHORT_S = 15.0          # an on/off blip this short is easy to mix up (a kettle, a coffee machine, a toaster)
+SHORT_EXAMPLES = 3      # so it is named automatically only from a signature the user has named this often
+ONE_EXAMPLE_SCORE = 0.65    # a signature from one single example needs a clearer fit than a borderline one
 MAX_OPEN_S = 12 * 3600  # an unmatched on-step older than this is dropped
 STAGGER_S = 60          # on-steps this close together may belong to one 3-phase load
 PARTIAL_S = 1200        # a heater that ended a cycle this recently is still running (between thermostat pulses)
@@ -288,6 +291,15 @@ class NilmEngine:
         self.refresh_personal()
         self.reclassify()
 
+    @staticmethod
+    def too_weak(sig, score: float, cyc) -> bool:
+        """A guess from a thin personal signature is not enough to name an event by itself: a blip shorter than
+        SHORT_S needs a signature of SHORT_EXAMPLES examples, and a signature of one example a clear fit."""
+        n = getattr(sig, "n", 0) or 0
+        if cyc.duration is not None and cyc.duration < SHORT_S and n < SHORT_EXAMPLES:
+            return True
+        return n <= 1 and score < ONE_EXAMPLE_SCORE
+
     def reclassify(self) -> int:
         """Name earlier unknown cycles that now match one of the user's own signatures.
 
@@ -305,6 +317,8 @@ class NilmEngine:
                 sig, sc = personal[0]
                 if self.judge and self.judge(sig, cyc) is not None:
                     continue
+                if self.too_weak(sig, sc, cyc):
+                    continue            # left for the user to name: a wrong guess would teach itself
                 self.store.set_auto_label(cid, sig.id, sc, sig.name, "auto:personal")
                 named += 1
         return named
