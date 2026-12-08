@@ -153,7 +153,7 @@ class NilmEngine:
             cid = self.store.add_cycle(cyc, part.id, CONFIDENT, part.name, "auto:" + part.source, "auto")
             self.last_end[part.name] = cyc.end or cyc.start
             return Result(cid, cyc, part, CONFIDENT, part.name, top, "auto", "auto:" + part.source)
-        if sig is not None and sig.source == "seed":
+        if sig is not None and sig.source in ("seed", "community"):
             mine = self.library.same_load(cyc)
             if mine is not None:                # the user's own appliance at this power: never a starter name
                 sig, sc = mine[0], max(mine[1], CONFIDENT)

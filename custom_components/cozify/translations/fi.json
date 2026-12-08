@@ -398,12 +398,14 @@
           "appliance_context_entities": "Vihjeitä antavat laitteet (kytkimet, pistorasiat, anturit)",
           "appliance_auto_hints": "Käytä talon laitteita automaattisesti (kytkimet, pistorasiat, latauslaitteet, lämpöpumput, lämpötilat)",
           "appliance_exclude_entities": "Pois jätettävät laitteet",
-          "ai_task_entity": "Oma tekoälypalvelusi (valinnainen)"
+          "ai_task_entity": "Oma tekoälypalvelusi (valinnainen)",
+          "appliance_shared_library": "Käytä jaettua laitekirjastoa (valinnainen)"
         },
         "data_description": {
           "appliance_auto_hints": "Tehoanturit vähennetään mittarin lukemista, kun niiden vaiheet ovat selvillä, ja ne nimeävät tapahtumat suoraan. Kytkimet, lämpöpumput ja lämpötilan muutokset toimivat vihjeinä ja nimeävät tapahtumat itse, kun ne ovat osuneet samanlaiseen tapahtumaan tarpeeksi usein. Kaikki pysyy paikallisena.",
           "appliance_exclude_entities": "Esimerkiksi toinen koko talon mittari, joka peittäisi kaiken.",
-          "ai_task_entity": "Valitse Home Assistantin AI Task, joka auttaa ymmärtämään kuvaamasi laitteet. Palvelulle lähtee vain laitteesta kirjoittamasi teksti (nimi, merkki, malli, teksti), kerran, kun tallennat kuvauksen, ei muuta. Pilvipalvelun kanssa ne lähtevät kodistasi. Jätä tyhjäksi, niin kaikki pysyy paikallisena."
+          "ai_task_entity": "Valitse Home Assistantin AI Task, joka auttaa ymmärtämään kuvaamasi laitteet. Palvelulle lähtee vain laitteesta kirjoittamasi teksti (nimi, merkki, malli, teksti), kerran, kun tallennat kuvauksen, ei muuta. Pilvipalvelun kanssa ne lähtevät kodistasi. Jätä tyhjäksi, niin kaikki pysyy paikallisena.",
+          "appliance_shared_library": "Kun tämä on päällä ja Cozify on julkaissut jaetun kirjaston, muiden kotien laitteiden tunnisteiden tiedosto luetaan Cozifyn GitHub-arkistosta noin kerran vuorokaudessa. Kotisi tietoja ei lähetetä, vain tiedosto haetaan. Tietoja käytetään sisäänrakennetun kirjaston jälkeen eikä ne koskaan korvaa sitä. Pois päältä kaikki pysyy paikallisena."
         }
       },
       "report": {

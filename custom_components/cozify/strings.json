@@ -398,12 +398,14 @@
           "appliance_context_entities": "Devices that give hints (switches, plugs, sensors)",
           "appliance_auto_hints": "Use devices around the house automatically (switches, plugs, chargers, heat pumps, temperatures)",
           "appliance_exclude_entities": "Devices to leave out",
-          "ai_task_entity": "Your own AI service (optional)"
+          "ai_task_entity": "Your own AI service (optional)",
+          "appliance_shared_library": "Use the shared appliance library (optional)"
         },
         "data_description": {
           "appliance_auto_hints": "Power sensors are subtracted from the meter readings once it is clear which phases they use, and name cycles directly. Switches, heat pumps and temperature trends become hints, and name cycles automatically once they have matched the same kind of cycle often enough. Everything stays local.",
           "appliance_exclude_entities": "For example a second whole-house meter, which would hide everything.",
-          "ai_task_entity": "Pick an AI Task from Home Assistant to help understand the appliances you describe. Only the words you write about an appliance (name, brand, model, text) are sent to that service, once, when you save the description; nothing else is sent. With a cloud service they leave your home. Leave empty to keep everything local."
+          "ai_task_entity": "Pick an AI Task from Home Assistant to help understand the appliances you describe. Only the words you write about an appliance (name, brand, model, text) are sent to that service, once, when you save the description; nothing else is sent. With a cloud service they leave your home. Leave empty to keep everything local.",
+          "appliance_shared_library": "When switched on, and once Cozify has published a shared library, a file of appliance signatures from other homes is read from the Cozify repository on GitHub about once a day. Nothing about your home is sent, only the file is requested. Its entries are used after the built-in library and never replace it. Off keeps everything local."
         }
       },
       "report": {

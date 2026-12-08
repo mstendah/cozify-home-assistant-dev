@@ -68,6 +68,7 @@ class Signature:
     elements: bool = False             # equal elements, one per phase, switched one at a time by a thermostat
     hours: dict | None = None          # added to the score by the time of day, e.g. {"night": 0.12}
     model: str = ""                    # brand and model, when the signature is of a known model
+    sorted_split: bool = False         # the split is compared without the phase names (a shared signature)
 
 
 def bucket_of(phases: int, total_w: float) -> str:
@@ -100,6 +101,29 @@ def find_model(kind: str, text: str) -> dict | None:
         if any(_norm(n) and (_norm(n) == typed or _norm(n) in typed) for n in names if len(_norm(n)) >= 4):
             return entry
     return None
+
+
+BUILT_IN_GUESSES = ("seed", "community")     # starting guesses, never the user's own
+COMMUNITY_YIELD = 0.55    # a shared signature is only offered when nothing built in fits at least this well
+
+
+def community_signature(item: dict, seeds: list["Signature"]) -> "Signature":
+    """A signature from an entry of the shared library (already checked by library_core.validate_item).
+    It borrows the name and group of the starter signature of the same kind, else the type in plain words."""
+    from ..appliance_types import TYPE_KIND, TYPES
+    kind = TYPE_KIND.get(item["type"], "")
+    base = next((s for s in seeds if kind and s.kind == kind and s.source == "seed" and not s.id.startswith(("model:", "desc:"))), None)
+    watts = item["power_w"]
+    total = float(sum(watts))
+    lo, hi = item["duration_min"]
+    who = " ".join(x for x in (item.get("brand"), item.get("model")) if x)
+    key = _norm(f"{item['type']}{who}{int(total)}{item['phases']}{item['meter']}")
+    return Signature(
+        id=f"community:{key}", name=base.name if base else item["type"].replace("_", " ").capitalize(),
+        category=base.category if base else TYPES[item["type"]], phases=item["phases"], power_w=total,
+        power_tol=0.2, dur_min_s=lo * 30.0, dur_max_s=max(hi * 120.0, lo * 180.0, 600.0), source="community",
+        confidence=0.4, n=item["n"], split=[w / total for w in watts] if len(watts) == 3 else None,
+        q_ratio=item.get("reactive_ratio"), kind=kind, model=who, sorted_split=len(watts) == 3)
 
 
 STRICT_NAMES = ("cooling", "sauna", "ev")   # names whose power is known well enough to rule a cycle out
@@ -165,7 +189,8 @@ def shape(sig: Signature, cyc: Cycle, blind: bool = False) -> float:
     """0.03..1: how well the shape of the on-step fits (phase split, rise time, reactive power)."""
     f = 1.0
     if sig.split is not None and not blind:
-        dist = sum(abs(a - b) for a, b in zip(sig.split, cyc.split)) / 2.0
+        mine, theirs = (sorted(sig.split), sorted(cyc.split)) if sig.sorted_split else (sig.split, cyc.split)
+        dist = sum(abs(a - b) for a, b in zip(mine, theirs)) / 2.0
         f *= max(SHAPE_FLOOR, _gauss(dist, SPLIT_TOL))
     if sig.rise_s is not None:
         f *= max(SHAPE_FLOOR, _gauss(abs(cyc.rise_s - sig.rise_s), max(6.0, sig.rise_s)))
@@ -236,15 +261,25 @@ class Library:
                 best = (s, rel)
         return (best[0], score(best[0], cyc, self.blind)) if best else None
 
+    def set_community(self, items: list[dict]) -> None:
+        """Replace the shared signatures. They go after everything built in and never take its place."""
+        seeds = [s for s in self.sigs if s.source == "seed"]
+        keep = [s for s in self.sigs if s.source != "community"]
+        self.sigs = keep + [community_signature(i, seeds) for i in items or []]
+
     def add(self, sig: Signature) -> None:
         self.sigs = [s for s in self.sigs if s.id != sig.id] + [sig]
 
     def match(self, cyc: Cycle, top: int = 3, hour: int | None = None) -> list[tuple[Signature, float]]:
         kind = bucket_of(cyc.n_phases, cyc.total_w)
         r = [(s, score(s, cyc, self.blind)) for s in self.sigs
-             if not (s.source == "seed" and (s.id in self.skip or (s.id, kind) in self.wrong))]
+             if not (s.source in BUILT_IN_GUESSES and (s.id in self.skip or (s.id, kind) in self.wrong))]
         part = None if hour is None else "night" if (hour >= 22 or hour < 6) else "day"
         r = [(s, v * (1.25 if s.source == "personal" else 1.0) + ((s.hours or {}).get(part, 0.0) if part else 0.0))
              for s, v in r if v > 0.05]
         r.sort(key=lambda x: -x[1])
+        if any(s.source != "community" and v >= COMMUNITY_YIELD for s, v in r):
+            r = [(s, v) for s, v in r if s.source != "community"]       # what is built in decides
+        else:
+            r = [x for x in r if x[0].source != "community"] + [x for x in r if x[0].source == "community"]
         return [(s, min(v, 1.0)) for s, v in r[:top]]

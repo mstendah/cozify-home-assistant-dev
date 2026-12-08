@@ -33,6 +33,7 @@ from .nilm import series as series_mod
 from .nilm.meters import LATE_WINDOW_S, Meters, TrendTracker, cycle_bucket
 from .nilm.signatures import name_fits
 from .nilm.store import signature_id
+from .library_sync import community_entries
 from .source import Meter, Price, kwh as to_kwh, watts as to_watts
 
 _LOGGER = logging.getLogger(__name__)
@@ -207,6 +208,7 @@ class NilmRuntime:
         self.engine.library.wrong = store.wrong_pairs()
         self.engine.library.add_models(entry.options.get(household.MODELS))     # models the household named
         describe.apply(self.engine.library, entry.options.get(describe.DESCRIBED))  # what the user described
+        self.engine.library.set_community(community_entries(hass))      # the shared library, after all of that
         self.engine.local_hour = lambda ts: dt_util.as_local(dt_util.utc_from_timestamp(ts)).hour
         self.engine.hint_name = lambda e: self._names.get(e, e)
         self.engine.trusted_hints = set(entry.options.get("appliance_context_entities") or [])
@@ -744,7 +746,7 @@ class NilmRuntime:
                 continue
             if longest is not None and now - ev.ts > max(longest, 600.0):
                 continue                      # it never runs this long: something else started
-            if sig.source == "seed" and now - ev.ts > sig.dur_max_s:
+            if sig.source in ("seed", "community") and now - ev.ts > sig.dur_max_s:
                 continue                      # nor does this kind of appliance (its off-step was missed)
             if sc >= (0.45 if recent else 0.55):
                 return True

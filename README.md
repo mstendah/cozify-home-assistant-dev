@@ -75,6 +75,9 @@ history Home Assistant has already recorded. Everything happens locally, inside 
 exception that is off by default: if you pick an AI Task of your own under *Configure → Devices that help*, the words
 you write about an appliance (its name, brand and model, and your description) are sent to it, once, when you save
 the description. No readings, room names or addresses are sent. With a cloud AI service those words leave your home.
+The other optional exception is also off by default: **Use the shared appliance library (optional)** reads a file of
+appliance signatures from the Cozify repository on GitHub, about once a day, once Cozify has published one. Nothing
+about your home is sent, the file is only downloaded.
 **[More about appliance learning →](docs/APPLIANCE_LEARNING.md)**
 
 ## Requirements

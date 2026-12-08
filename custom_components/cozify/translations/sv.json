@@ -398,12 +398,14 @@
           "appliance_context_entities": "Enheter som ger ledtrådar (brytare, uttag, sensorer)",
           "appliance_auto_hints": "Använd husets enheter automatiskt (brytare, uttag, laddare, värmepumpar, temperaturer)",
           "appliance_exclude_entities": "Enheter att utesluta",
-          "ai_task_entity": "Din egen AI-tjänst (valfritt)"
+          "ai_task_entity": "Din egen AI-tjänst (valfritt)",
+          "appliance_shared_library": "Använd det delade apparatbiblioteket (valfritt)"
         },
         "data_description": {
           "appliance_auto_hints": "Effektsensorer dras av från mätarens värden när det är klart vilka faser de använder, och namnger cykler direkt. Brytare, värmepumpar och temperaturtrender blir ledtrådar och namnger cykler själva när de har sammanfallit med samma slags cykel tillräckligt ofta. Allt stannar lokalt.",
           "appliance_exclude_entities": "Till exempel en andra mätare för hela huset, som annars skulle dölja allt.",
-          "ai_task_entity": "Välj en AI Task från Home Assistant som hjälper till att förstå apparaterna du beskriver. Bara orden du skriver om en apparat (namn, märke, modell, text) skickas till tjänsten, en gång när du sparar beskrivningen, inget annat. Med en molntjänst lämnar de ditt hem. Lämna tomt för att hålla allt lokalt."
+          "ai_task_entity": "Välj en AI Task från Home Assistant som hjälper till att förstå apparaterna du beskriver. Bara orden du skriver om en apparat (namn, märke, modell, text) skickas till tjänsten, en gång när du sparar beskrivningen, inget annat. Med en molntjänst lämnar de ditt hem. Lämna tomt för att hålla allt lokalt.",
+          "appliance_shared_library": "När det är påslaget, och så snart Cozify har publicerat ett delat bibliotek, läser integrationen en fil med apparatsignaturer från andra hem från Cozifys arkiv på GitHub ungefär en gång per dygn. Inget om ditt hem skickas, filen hämtas bara. Posterna används efter det inbyggda biblioteket och ersätter det aldrig. Av håller allt lokalt."
         }
       },
       "report": {

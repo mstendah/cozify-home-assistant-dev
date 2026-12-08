@@ -14,6 +14,7 @@ from homeassistant.helpers import selector
 
 from . import takeover
 from .ai import AI_ENTITY, async_understand
+from .library_sync import SHARED_LIBRARY
 from .const import (
     ENERGY, ENTITY_NAMES, EXPORT, KIND, KIND_ENERGY, METER_DEVICE, METER_ENTRY, NAME, NAMES_ENGLISH, NAMES_LANGUAGE,
     POWER, PRICE, REACTIVE, SOURCE, SOURCE_ENTITIES, SOURCE_HAN, SOURCE_HUB, TAKEOVER, TOTAL_POWER,
@@ -470,6 +471,7 @@ class EnergyOptionsFlow(config_entries.OptionsFlow):
             vol.Optional("appliance_context_entities", default=opts.get("appliance_context_entities", [])): many,
             vol.Optional("appliance_auto_hints", default=opts.get("appliance_auto_hints", True)): bool,
             vol.Optional("appliance_exclude_entities", default=opts.get("appliance_exclude_entities", [])): many,
+            vol.Optional(SHARED_LIBRARY, default=opts.get(SHARED_LIBRARY, False)): bool,
             vol.Optional(AI_ENTITY, description={"suggested_value": opts.get(AI_ENTITY) or None}):
                 selector.EntitySelector(selector.EntitySelectorConfig(domain="ai_task")),
         }))

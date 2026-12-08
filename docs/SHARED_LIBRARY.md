@@ -1,11 +1,36 @@
-# Sharing learned signatures (design, not implemented)
+# Sharing learned signatures
 
 The starter library (`nilm/library/seed.json`) gives a new installation a first guess from published
 figures. The homes that already use Cozify Energy know much more: what a given sauna heater, heat pump
 or charger really looks like on a meter. This is a design for letting users give that back, **features
 only**, so that the next home recognises the appliance from day one.
 
-Nothing here is built yet. It is written down so that the privacy limits are decided before the code.
+**What is built:** reading the shared library into the learning (next section). **Not built yet:** the export
+and the pull request process below, which stay a design until their own change.
+
+## Reading the library (built)
+
+`nilm/library/community.json` holds the combined profiles. It has the `schema` and a list of `signatures`, each
+entry with the fields of the table below that are not private: `type` (one of the fixed appliance types),
+optional `brand` and `model`, `phases`, `power_w` (one number per phase, sorted, 50 W steps), optional
+`reactive_ratio`, `duration_min` (low and high, 5 minute steps), `n` (at least 5) and `meter`. Anything else makes
+the whole file refused: a file is taken as it is or not at all (`energy/library_core.py`, which a maintainer's tool
+can import as well).
+
+- **Shipped:** the file that comes with a release is always read. It is empty until the first profiles are
+  published.
+- **Pulled:** a newer copy of the same file is read from the Cozify repository on GitHub about once a day, but only
+  when the user switches on *Use the shared appliance library (optional)* under *Configure → Devices that help*
+  (off by default), and only once the location of the repository is set in `library_core.LIBRARY_REPO`. That
+  constant is empty in the code, so nothing is requested from the network today. The request sends nothing about
+  the home; it is a plain download. A copy that is too big, not JSON or not valid is ignored and the earlier copy
+  stays; being offline is quiet.
+- **Merged, never overriding:** entries become signatures with the source `community`, with a lower confidence,
+  a wide tolerance and the phase split compared without the phase names. They come after the starter library, the
+  model catalogue and the user's own appliances: when any of those fits at 0.55 or better, no shared entry is
+  offered at all, and a guess the user has marked wrong stays wrong. Events named from a shared entry are marked
+  `auto:community`.
+- The model catalogue (`models.json`) keeps its rule: manufacturer figures with a source, never measurements.
 
 ## What is shared
 

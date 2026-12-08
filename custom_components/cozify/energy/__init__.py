@@ -16,6 +16,7 @@ from homeassistant.exceptions import ConfigEntryNotReady
 
 from .const import DOMAIN
 from .dashboard import async_setup_dashboard
+from .library_sync import async_setup_library, release_library
 from .nilm_runtime import async_setup_nilm, release_nilm
 from .source import LiveSource, Meter, resolve
 from .takeover import async_take_over
@@ -55,6 +56,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: EnergyConfigEntry) -> bo
     await hass.async_add_executor_job(describe._words)
     async_setup_report(hass)    # report a problem: the mail and file are prepared here, sent by the user
 
+    await async_setup_library(hass)     # the shared appliance library, read into the learning below
     rt = await async_setup_nilm(hass, entry, meter)
     if rt is not None:
         live = LiveSource(hass, meter, rt.async_feed)
@@ -111,4 +113,5 @@ async def async_unload_entry(hass: HomeAssistant, entry: EnergyConfigEntry) -> b
         await data.nilm.async_stop()
         data.nilm = None
     release_nilm(hass, entry.entry_id)
+    release_library(hass, entry.entry_id)
     return True
