@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Cozify",
-        "description": "Mitä haluat lisätä?\n\nCozify tukee tätä integraatiota mahdollisuuksien mukaan. Se on Cozifyn panos ekosysteemiin ja avoin yhteisön jatkokehitykselle.",
+        "description": "Mitä haluat lisätä?",
         "menu_options": {
           "move": "Siirrä Cozify HAN- tai Cozify HUB -integraatiosta",
           "han": "Cozify HAN",
@@ -21,7 +21,7 @@
       },
       "han": {
         "title": "Cozify HAN",
-        "description": "Syötä Cozify HAN -laitteesi IP-osoite. Yleensä tätä ei tarvita: Home Assistant löytää laitteen verkosta itse.\n\nCozify tukee tätä integraatiota mahdollisuuksien mukaan. Se on Cozifyn panos ekosysteemiin ja avoin yhteisön jatkokehitykselle.",
+        "description": "Syötä Cozify HAN -laitteesi IP-osoite. Yleensä tätä ei tarvita: Home Assistant löytää laitteen verkosta itse.",
         "data": {
           "host": "IP-osoite",
           "name": "Paikan nimi (valinnainen)"
@@ -34,10 +34,6 @@
           "name": "Paikan nimi (valinnainen)"
         }
       },
-      "hub_discovery_confirm": {
-        "title": "Cozify HUB",
-        "description": "Löytyi {name} osoitteesta {host}. Otetaanko se käyttöön? Seuraavaksi kirjaudut Cozify-tililläsi."
-      },
       "han_reconfigure": {
         "title": "Cozify HAN",
         "description": "Tämän Cozify HANin uusi IP-osoite. Osoitteessa vastaavan HANin pitää olla sama.",
@@ -47,9 +43,38 @@
       },
       "hub": {
         "title": "Yhdistä Cozify HUB",
-        "description": "Anna Cozify-tilisi sähköpostiosoite. Saat kirjautumiskoodin sähköpostiisi.\n\nCozify tukee tätä integraatiota mahdollisuuksien mukaan. Se on Cozifyn panos ekosysteemiin ja avoin yhteisön jatkokehitykselle.",
+        "description": "Anna Cozify-tilisi sähköpostiosoite. Saat kirjautumiskoodin sähköpostiisi.",
         "data": {
           "email": "Sähköpostiosoite"
+        }
+      },
+      "hub_account": {
+        "title": "Yhdistä Cozify HUB",
+        "description": "Valitse Cozify-tili, jolle Home Assistant on jo kirjautunut (kirjautumiskoodia ei tarvita), tai anna toisen tilin sähköpostiosoite.",
+        "data": {
+          "account": "Kirjautunut tili",
+          "email": "Tai toisen tilin sähköpostiosoite"
+        },
+        "data_description": {
+          "email": "Kirjautumiskoodi lähetetään siihen."
+        }
+      },
+      "hub_discovery": {
+        "title": "Cozify HUB löytyi",
+        "description": "Cozify HUB {hub_name} löytyi osoitteesta {host}. Anna sen Cozify-tilin sähköpostiosoite, jolle HUB kuuluu. Saat kirjautumiskoodin sähköpostiisi.",
+        "data": {
+          "email": "Sähköpostiosoite"
+        }
+      },
+      "hub_discovery_account": {
+        "title": "Cozify HUB löytyi",
+        "description": "Cozify HUB {hub_name} löytyi osoitteesta {host}. Valitse Cozify-tili, jolle HUB kuuluu, jos Home Assistant on jo kirjautunut sille (kirjautumiskoodia ei tarvita), tai anna toisen tilin sähköpostiosoite.",
+        "data": {
+          "account": "Kirjautunut tili",
+          "email": "Tai toisen tilin sähköpostiosoite"
+        },
+        "data_description": {
+          "email": "Kirjautumiskoodi lähetetään siihen."
         }
       },
       "otp": {
@@ -66,6 +91,14 @@
           "hub_ip": "HUB:n IP-osoite (esim. 192.0.2.75)"
         }
       },
+      "hub_remote": {
+        "title": "HUBia ei löytynyt tästä verkosta",
+        "description": "{hub_name} ei vastannut siinä verkossa, jossa Home Assistant on, mutta Cozify-pilvi tavoittaa sen. Käytä etäyhteyttä Cozify-pilven kautta tai anna HUBin paikallinen IP-osoite.",
+        "menu_options": {
+          "hub_remote_use": "Etäyhteys Cozify-pilven kautta (HUBin maksullinen ominaisuus; hitaampi; vaihtuu paikalliseen itsestään heti, kun HUB löytyy verkosta)",
+          "hub_ip": "Anna HUBin IP-osoite"
+        }
+      },
       "reauth_confirm": {
         "title": "Kirjaudu Cozifyyn uudelleen",
         "description": "HUB hylkäsi tallennetun avaimen. Anna Cozify-tilisi sähköpostiosoite, niin saat uuden kirjautumiskoodin.",
@@ -75,7 +108,7 @@
       },
       "pick_hub": {
         "title": "Valitse HUB",
-        "description": "Nämä Cozify-tilisi HUBit eivät ole vielä käytössä Home Assistantissa. Näkyvä osoite on se, josta HUB löytyi verkostasi; jos osoitetta ei ole, se kysytään seuraavaksi.",
+        "description": "Nämä Cozify-tilisi HUBit eivät ole vielä käytössä Home Assistantissa. Näkyvä osoite on se, josta HUB löytyi verkostasi; jos osoitetta ei ole, seuraavaksi kysytään etäyhteyttä Cozify-pilven kautta tai osoitetta.",
         "data": {
           "hub_id": "HUB",
           "hub_ip": "Tai HUBin IP-osoite"
@@ -86,7 +119,7 @@
       },
       "energy": {
         "title": "Laitteiden tunnistus",
-        "description": "Laitteiden tunnistus oppii talon mittarin lukemista, mitkä laitteet kuluttavat sähköä, kokonaan Home Assistantin sisällä. Mistä lukemat tulevat?\n\nCozify tukee tätä integraatiota mahdollisuuksien mukaan. Se on Cozifyn panos ekosysteemiin ja avoin yhteisön jatkokehitykselle.",
+        "description": "Laitteiden tunnistus oppii talon mittarin lukemista, mitkä laitteet kuluttavat sähköä, kokonaan Home Assistantin sisällä. Mistä lukemat tulevat?",
         "menu_options": {
           "energy_takeover": "Siirrä Cozify HAN -merkinnän laitteiden oppiminen tänne",
           "energy_han": "Cozify HAN",
@@ -206,10 +239,14 @@
       "no_hubs": "Tililtä ei löytynyt HUB-laitteita.",
       "unknown": "Odottamaton virhe. Tarkista lokit.",
       "invalid_email": "Cozify-pilvi ei hyväksynyt tätä sähköpostiosoitetta.",
+      "account_signed_out": "Tämän tilin kirjautuminen on vanhentunut. Kirjautumiskoodi lähetetään alla olevaan osoitteeseen.",
       "hub_not_on_account": "Osoitteessa vastaa HUB, mutta se ei ole Cozify-tilillä, jolla kirjauduit.",
       "hub_not_found": "Osoitteessa ei vastaa mikään. Tarkista IP-osoite ja että HUB on samassa verkossa kuin Home Assistant.",
       "not_a_hub": "Osoitteessa vastaa jokin laite, mutta se ei ole Cozify HUB.",
       "wrong_hub": "Osoitteessa vastaa eri HUB. Anna valitsemasi HUB:n osoite.",
+      "remote_not_allowed": "HUBia ei löytynyt tästä verkosta, eikä etäkäyttö Cozify-pilven kautta ole käytettävissä tälle HUBille (maksullinen ominaisuus). Anna HUBin paikallinen IP-osoite.",
+      "remote_refused": "HUBia ei löytynyt tästä verkosta, ja Cozify-pilvi kieltäytyi sen etäkäytöstä (ei oikeuksia HUBiin, tai HUB ei ole aktiivinen). Anna HUBin paikallinen IP-osoite.",
+      "hub_offline": "HUBia ei löytynyt tästä verkosta, eikä se ole yhteydessä Cozify-pilveenkään (offline). Tarkista, että HUB on päällä, tai anna sen paikallinen IP-osoite.",
       "cloud_incomplete": "Cozify-pilvi ei listannut kaikkia tilin HUBeja. Yritä hetken päästä uudelleen.",
       "no_choice": "Valitse HUB tai anna IP-osoite.",
       "no_identity": "Laite vastasi, mutta ei kertonut, mikä Cozify HAN se on.",
@@ -230,14 +267,13 @@
       "nothing_to_move": "Siirrettävää Cozify HAN- tai Cozify HUB -merkintää ei ole.",
       "hub_reconfigure": "Vaihda Cozify HUBin osoite lisäämällä HUB uudelleen: sen merkintä saa uuden osoitteen.",
       "han_cannot_connect": "Cozify HAN löytyi, mutta siihen ei saatu yhteyttä.",
-      "not_a_hub": "Tämä laite ei ole Cozify HUB."
+      "not_a_hub": "Ilmoitetussa osoitteessa ei vastaa Cozify HUB."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Cozify",
-        "description": "Cozify tukee tätä integraatiota mahdollisuuksien mukaan. Se on Cozifyn panos ekosysteemiin ja avoin yhteisön jatkokehitykselle.",
         "menu_options": {
           "general": "Integraatio: päivitysväli, livevirta, entiteettien nimet",
           "pricing": "Hinta ja tariffit: marginaali, siirto, vero, maksut",
@@ -337,7 +373,7 @@
       },
       "han_report": {
         "title": "Ilmoita viasta",
-        "description": "Kerro omin sanoin, mikä on vialla. Seuraava sivu antaa valmiin sähköpostin osoitteeseen {address} ja mukana ovat tiedot, joita vian löytämiseen tarvitaan. Täältä ei lähetetä mitään: oma sähköpostisovelluksesi lähettää viestin, ja näet kaiken ensin.\n\nMukaan ei koskaan tule: sarjanumero, verkko-osoitteet, Wi-Fi-verkon nimi, salasanat tai avaimet, sähköpostiosoitteet eikä huoneiden ja muiden laitteiden nimiä.\n\nCozify tukee tätä integraatiota mahdollisuuksien mukaan. Se on Cozifyn panos ekosysteemiin ja avoin yhteisön jatkokehitykselle.",
+        "description": "Kerro omin sanoin, mikä on vialla. Seuraava sivu antaa valmiin sähköpostin osoitteeseen {address} ja mukana ovat tiedot, joita vian löytämiseen tarvitaan. Täältä ei lähetetä mitään: oma sähköpostisovelluksesi lähettää viestin, ja näet kaiken ensin.\n\nMukaan ei koskaan tule: sarjanumero, verkko-osoitteet, Wi-Fi-verkon nimi, salasanat tai avaimet, sähköpostiosoitteet eikä huoneiden ja muiden laitteiden nimiä.",
         "data": {
           "report_area": "Mitä asia koskee?",
           "report_when": "Milloin se tapahtui?",
@@ -410,7 +446,7 @@
       },
       "report": {
         "title": "Ilmoita viasta",
-        "description": "Kerro omin sanoin, mikä on vialla. Seuraava sivu antaa valmiin sähköpostin osoitteeseen {address} ja mukana ovat tiedot, joita vian löytämiseen tarvitaan. Täältä ei lähetetä mitään: oma sähköpostisovelluksesi lähettää viestin, ja näet kaiken ensin.\n\nMukaan ei koskaan tule: sarjanumero, verkko-osoitteet, Wi-Fi-verkon nimi, salasanat tai avaimet, sähköpostiosoitteet eikä huoneiden ja muiden laitteiden nimiä.\n\nCozify tukee tätä integraatiota mahdollisuuksien mukaan. Se on Cozifyn panos ekosysteemiin ja avoin yhteisön jatkokehitykselle.",
+        "description": "Kerro omin sanoin, mikä on vialla. Seuraava sivu antaa valmiin sähköpostin osoitteeseen {address} ja mukana ovat tiedot, joita vian löytämiseen tarvitaan. Täältä ei lähetetä mitään: oma sähköpostisovelluksesi lähettää viestin, ja näet kaiken ensin.\n\nMukaan ei koskaan tule: sarjanumero, verkko-osoitteet, Wi-Fi-verkon nimi, salasanat tai avaimet, sähköpostiosoitteet eikä huoneiden ja muiden laitteiden nimiä.",
         "data": {
           "report_area": "Mitä asia koskee?",
           "report_when": "Milloin se tapahtui?",
@@ -424,7 +460,7 @@
       },
       "hub_report": {
         "title": "Ilmoita ongelmasta",
-        "description": "Kerro omin sanoin, mikä on vialla. Seuraavalla sivulla on valmis sähköposti osoitteeseen {address} ja vian löytämiseen tarvittavat tiedot. Täältä ei lähetetä mitään: oma sähköpostisovelluksesi lähettää sen, ja näet kaiken ensin.\n\nLähetetään tarkoituksella: tämän HUBin tunnus, jotta tuki löytää sen. Ei koskaan mukana: muut sarjanumerot, verkkoosoitteet, MAC-osoitteet, Wi-Fi-verkon nimi, salasanat tai avaimet, sähköpostiosoitteet, entiteettien tunnukset sekä huoneiden, laitteiden, sääntöjen ja tilanteiden nimet (ne kirjoitetaan muodossa device 1, rule 1 ja niin edelleen).\n\nCozify tukee tätä integraatiota parhaan kyvyn mukaan. Se on Cozifyn panos ekosysteemiin ja avoin yhteisön jatkokehitykselle.",
+        "description": "Kerro omin sanoin, mikä on vialla. Seuraavalla sivulla on valmis sähköposti osoitteeseen {address} ja vian löytämiseen tarvittavat tiedot. Täältä ei lähetetä mitään: oma sähköpostisovelluksesi lähettää sen, ja näet kaiken ensin.\n\nLähetetään tarkoituksella: tämän HUBin tunnus, jotta tuki löytää sen. Ei koskaan mukana: muut sarjanumerot, verkkoosoitteet, MAC-osoitteet, Wi-Fi-verkon nimi, salasanat tai avaimet, sähköpostiosoitteet, entiteettien tunnukset sekä huoneiden, laitteiden, sääntöjen ja tilanteiden nimet (ne kirjoitetaan muodossa device 1, rule 1 ja niin edelleen).",
         "data": {
           "report_area": "Mitä asia koskee?",
           "report_when": "Milloin se tapahtui?",
@@ -657,6 +693,14 @@
       },
       "hub_microphone_volume": {
         "name": "Mikrofonin äänenvoimakkuus"
+      },
+      "connection": {
+        "name": "Yhteys",
+        "state": {
+          "local": "Paikallinen",
+          "remote": "Etä (Cozify-pilvi)",
+          "offline": "Ei yhteyttä"
+        }
       }
     },
     "select": {
@@ -1045,6 +1089,14 @@
     "same_appliance": {
       "title": "Onko {device} sama kuin {appliance}?",
       "description": "Mitattu laite {device} kytkeytyy samaan aikaan ja samalla teholla kuin {appliance}. Jos se on pistorasia tämän laitteen edessä: avaa Cozify Energy -kojelaudan laitesivu, valitse {device}, kirjoita uudeksi nimeksi {appliance} ja paina Nimeä uudelleen. Niistä tulee yksi, tarkasti mitattu. Jos ne ovat eri asioita, ohita tämä."
+    },
+    "remote_not_allowed": {
+      "title": "Etäkäyttö ei ole käytettävissä: {hub_name}",
+      "description": "{hub_name} on asetettu käyttämään etäyhteyttä Cozify-pilven kautta, mutta etäkäyttö ei ole käytettävissä tälle HUBille (HUBin maksullinen ominaisuus). Home Assistant yrittää uudelleen harvemmin ja vaihtaa paikalliseen yhteyteen itsestään heti, kun HUB löytyy verkosta. Ota HUBin etäkäyttö käyttöön tai liitä HUB samaan verkkoon Home Assistantin kanssa."
+    },
+    "remote_refused": {
+      "title": "Cozify-pilvi kieltäytyi etäkäytöstä: {hub_name}",
+      "description": "{hub_name} on asetettu käyttämään etäyhteyttä Cozify-pilven kautta, mutta pilvi kieltäytyi: tilillä ei ole oikeuksia HUBiin, tai HUB ei ole aktiivinen. Home Assistant yrittää uudelleen harvemmin ja vaihtaa paikalliseen yhteyteen itsestään heti, kun HUB löytyy verkosta."
     }
   },
   "selector": {

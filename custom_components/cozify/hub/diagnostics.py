@@ -7,7 +7,6 @@ every download of the same installation (numbered by the sorted ids of the hub).
 """
 from __future__ import annotations
 
-from datetime import UTC, datetime
 import re
 from typing import Any
 
@@ -80,7 +79,7 @@ def expiry(token: str | None) -> str | None:
     if not token:
         return None
     exp = token_expiry(token)
-    return datetime.fromtimestamp(exp, UTC).isoformat() if exp else "no expiry claim"
+    return exp.isoformat() if exp else "no expiry claim"
 
 
 def new_family_devices(c, anon: Anonymizer) -> list[dict[str, Any]]:

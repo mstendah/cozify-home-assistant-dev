@@ -78,6 +78,8 @@ async def test_cloud_connection_entry(hass, aioclient_mock):
     """An entry with the cloud connection reads the hub through the cloud's remote path."""
     from .conftest import HubHttp
 
+    for cloud in ("https://cloudapi.cozify.io", "https://api.cozify.fi"):
+        aioclient_mock.get(f"{cloud}/ui/0.2/hub/lan_ip", json=[])  # not found on the local network
     hub = HubHttp(aioclient_mock, base="https://cloudapi.cozify.io/ui/0.2/hub/remote/cc/1.14", version="1.14.15.3")
     entry = MockConfigEntry(domain=DOMAIN, unique_id=HUB_ID,
                             data=entry_data(connection_mode="cloud", hub_host=None))

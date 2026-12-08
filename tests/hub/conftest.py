@@ -3,6 +3,8 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
+from custom_components.cozify.hub.api import CozifyHubConnectionError
+
 
 HUB_ID = "00000000-0000-0000-0000-000000000001"
 HUB_IP = "192.0.2.75"
@@ -116,6 +118,9 @@ def cloud():
         get_lan_addresses=AsyncMock(return_value=[]),  # nothing found on the network unless a test says so
         get_hub_info_local=AsyncMock(return_value={"reachable": True, "online": True, "hubId": HUB_ID,
                                                    "name": "Cozify HUB", "version": HUB_VERSION}),
+        # the cloud relay does not reach the hub unless a test says so
+        get_hub_info_remote=AsyncMock(side_effect=CozifyHubConnectionError("no relay")),
+        refresh_session=AsyncMock(return_value="renewed-token"),
     )
     with patch.multiple("custom_components.cozify.hub.api.CozifyHubAuth", **mocks):
         yield mocks
@@ -214,7 +219,8 @@ async def hub_form(hass):
 
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "hub"})
-    assert result["step_id"] == "hub"
+    # with a hub set up already, its account is offered first; the form takes another e-mail address too
+    assert result["step_id"] in ("hub", "hub_account")
     return result
 
 

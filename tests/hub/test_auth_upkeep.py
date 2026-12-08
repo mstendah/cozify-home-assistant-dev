@@ -1,18 +1,16 @@
-"""Credential upkeep: a refused key is renewed from the cloud before the user is asked to sign in again, and
-the cloud session and the hub key are renewed before they expire."""
-import time
+"""Credential upkeep in the coordinator: a refused key is fetched again from the cloud before the user is asked to
+sign in again. Renewing the cloud token and the hub key before they expire is connection.py's (test_session.py)."""
 from datetime import timedelta
-from unittest.mock import AsyncMock, patch
 
 import pytest
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.util import dt as dt_util
 
-from custom_components.cozify.hub.api import CozifyHubApiError, CozifyHubAuthError, CozifyHubConnectionError
+from custom_components.cozify.hub.api import CozifyHubAuthError, CozifyHubConnectionError
 from custom_components.cozify.hub.const import HUB_KEY_RETRY_S
 
 from ..common import MockConfigEntry, async_fire_time_changed
-from .conftest import HUB_ID, entry_data, full_delta, jwt
+from .conftest import HUB_ID, entry_data, full_delta
 
 DOMAIN = "cozify"
 
@@ -153,73 +151,3 @@ async def test_a_cloud_that_does_not_answer_renews_nothing(hass, hub_api, cloud)
     hub_api["poll"].side_effect = CozifyHubAuthError("refused")
     await _poll(hass)
     assert entry.runtime_data._auth_failures == 1
-
-
-async def test_the_cloud_session_is_renewed_before_it_expires_and_the_hub_key_with_it(hass, hub_api, cloud, api_of):
-    entry = await _setup(hass, connection_mode="cloud", hub_host=None, cloud_token="plain-token")
-    _change(hass, entry, cloud_token=jwt({"exp": time.time() + 3600}))
-    cloud["get_hub_keys"].return_value = {HUB_ID: "hub-key-3"}
-    with patch("custom_components.cozify.hub.api.CozifyHubAuth.refresh_session",
-               AsyncMock(return_value="new-cloud-token")) as refresh:
-        await _poll(hass, 6)  # through the cloud the hub is polled every five seconds
-    refresh.assert_awaited_once()
-    cloud["get_hub_keys"].assert_awaited_with("new-cloud-token")
-    assert entry.data["cloud_token"] == "new-cloud-token" and entry.data["hub_token"] == "hub-key-3"
-    assert api_of[0]._cloud_token == "new-cloud-token" and api_of[0]._hub_token == "hub-key-3"
-
-
-async def test_a_session_with_plenty_of_time_left_is_not_renewed(hass, hub_api, cloud):
-    entry = await _setup(hass)
-    _change(hass, entry, cloud_token=jwt({"exp": time.time() + 28 * 86400}))
-    with patch("custom_components.cozify.hub.api.CozifyHubAuth.refresh_session", AsyncMock()) as refresh:
-        await _poll(hass)
-    refresh.assert_not_awaited()
-
-
-@pytest.mark.parametrize("error", [CozifyHubApiError("odd"), CozifyHubConnectionError("down")])
-async def test_a_failed_renewal_is_tried_again_later(hass, hub_api, cloud, error):
-    entry = await _setup(hass)
-    expiring = jwt({"exp": time.time() + 3600})
-    _change(hass, entry, cloud_token=expiring)
-    with patch("custom_components.cozify.hub.api.CozifyHubAuth.refresh_session", AsyncMock(side_effect=error)) as refresh:
-        await _poll(hass, 3)
-        await _poll(hass, 6)
-    assert refresh.await_count == 2  # on every poll until it works
-    assert entry.runtime_data.last_update_success and entry.data["cloud_token"] == expiring and not _reauth(hass)
-
-
-async def test_an_expired_session_does_not_matter_while_the_hub_is_read_locally(hass, hub_api, cloud):
-    entry = await _setup(hass)
-    _change(hass, entry, cloud_token=jwt({"exp": time.time() - 10}))
-    with patch("custom_components.cozify.hub.api.CozifyHubAuth.refresh_session",
-               AsyncMock(side_effect=CozifyHubAuthError("expired"))):
-        await _poll(hass)
-    assert entry.runtime_data.last_update_success and not _reauth(hass)
-
-
-async def test_an_expired_session_asks_to_sign_in_when_the_hub_is_read_through_the_cloud(hass, hub_api, cloud):
-    entry = await _setup(hass, connection_mode="cloud", hub_host=None)
-    _change(hass, entry, cloud_token=jwt({"exp": time.time() - 10}))
-    with patch("custom_components.cozify.hub.api.CozifyHubAuth.refresh_session",
-               AsyncMock(side_effect=CozifyHubAuthError("expired"))):
-        await _poll(hass, 6)
-    assert _reauth(hass)
-
-
-async def test_the_hub_key_is_renewed_before_it_expires(hass, hub_api, cloud, api_of):
-    entry = await _setup(hass)
-    fresh = jwt({"exp": time.time() + 28 * 86400})
-    _change(hass, entry, hub_token=jwt({"exp": time.time() + 13 * 86400}),
-            cloud_token=jwt({"exp": time.time() + 28 * 86400}))
-    cloud["get_hub_keys"].return_value = {HUB_ID: fresh}
-    await _poll(hass, 3)
-    await _poll(hass, 6)  # renewed once, not on every poll
-    cloud["get_hub_keys"].assert_awaited_once()
-    assert entry.data["hub_token"] == fresh and api_of[0]._hub_token == fresh
-
-
-async def test_a_hub_key_with_time_left_is_left_alone(hass, hub_api, cloud):
-    entry = await _setup(hass)
-    _change(hass, entry, hub_token=jwt({"exp": time.time() + 28 * 86400}))
-    await _poll(hass)
-    cloud["get_hub_keys"].assert_not_awaited()

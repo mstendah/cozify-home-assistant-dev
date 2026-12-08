@@ -123,7 +123,7 @@ def _options(options: Mapping[str, Any]) -> dict[str, Any]:
 
 def _days_left(token: str | None) -> int | None:
     exp = token_expiry(token or "")
-    return None if exp is None else round((exp - time.time()) / 86400)
+    return None if exp is None else round((exp.timestamp() - time.time()) / 86400)
 
 
 def _iso(ms: Any) -> str | None:

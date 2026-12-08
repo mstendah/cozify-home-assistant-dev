@@ -42,7 +42,8 @@ async def test_websocket_lists_devices_by_area_with_their_roles(hass, hub_http, 
     assert hub["hub_id"] == HUB_ID and hub["host"] == "192.0.2.75" and hub["invert_covers"] is False
     assert hub["version"] == "1.14.12.20"
     # the hub's own entities, by role
-    assert set(hub["hub"]) == {"read_only"}                       # the hub makes no other entity of its own yet
+    assert set(hub["hub"]) == {"read_only", "connection"}         # the hub's own entities
+    assert hub["hub"]["connection"].startswith("sensor.")
     assert hub["hub"]["read_only"].startswith("switch.")
     assert [r.split(".")[0] for r in hub["rules"]] == ["switch"]
     assert [s.split(".")[0] for s in hub["scenes"]] == ["scene"]

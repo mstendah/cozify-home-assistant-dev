@@ -1,7 +1,8 @@
 """The integration's one config flow: the first step asks what to add, and each kind has its own steps.
 
 - Cozify HAN (han/config_flow.py): found over mDNS or DHCP, or added by its address.
-- Cozify HUB (hub/config_flow.py): the Cozify account's sign-in, then the hub on the local network.
+- Cozify HUB (hub/config_flow.py): found over mDNS or added from the menu; the Cozify account's sign-in, then the
+  hub on the local network.
 - Appliance learning (energy/config_flow.py): which house meter it learns from.
 - Moving from the Cozify HAN or Cozify HUB integration (takeover.py): an old entry is imported.
 
@@ -16,6 +17,7 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import selector
+from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from homeassistant.loader import IntegrationNotFound, async_get_integration
 
 from . import takeover
@@ -23,6 +25,14 @@ from .const import DOMAIN, KIND, KIND_ENERGY, KIND_HAN, KIND_HUB
 from .energy.config_flow import EnergyFlow, EnergyOptionsFlow
 from .han.config_flow import HanFlow, HanOptionsFlow
 from .hub.config_flow import HubFlow, HubOptionsFlow
+
+def _txt(discovery_info: ZeroconfServiceInfo, key: str):
+    """A TXT property by its key, in any letter case (HA's matcher compares keys exactly)."""
+    for name, value in discovery_info.properties.items():
+        if str(name).lower() == key:
+            return value
+    return None
+
 
 OLD_NAMES = {"cozify_han": "Cozify HAN", "cozify_hub": "Cozify HUB"}
 
@@ -66,6 +76,20 @@ class CozifyConfigFlow(HanFlow, HubFlow, EnergyFlow, config_entries.ConfigFlow, 
         if takeover.candidates(self.hass):
             menu.insert(0, "move")
         return self.async_show_menu(step_id="user", menu_options=menu)
+
+    async def async_step_zeroconf(self, discovery_info: ZeroconfServiceInfo):
+        """A ``_cozify._tcp`` announcement: a Cozify HAN or a Cozify HUB.
+
+        The manifest matches three styles: a HAN (vendor=Cozify, model=HAN), a hub in the HAN's style
+        (vendor=Cozify, model=HUB) and, by the service type alone, a hub of today's firmware, whose only TXT
+        record is the key ``Cozify Hub`` (with or without ``=<hub id>``). A HAN announcement so matches twice;
+        the second flow aborts as already in progress once the first has set the HAN's unique id.
+        A HAN goes to the HAN's steps. Anything else is a hub candidate: the TXT records are only a hint, and
+        the hub is identified by its own ``GET /hub`` in every case."""
+        model = str(_txt(discovery_info, "model") or "").lower()
+        if model.startswith("han"):
+            return await self._async_han_zeroconf(discovery_info)
+        return await self._async_hub_zeroconf(discovery_info)
 
     async def async_step_move(self, user_input: dict[str, Any] | None = None):
         """Import an entry of the Cozify HAN or Cozify HUB integration, with its entities and their history."""

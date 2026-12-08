@@ -105,8 +105,10 @@ class HanFlow:
         return self.async_create_entry(title=title, data={KIND: KIND_HAN, CONF_HOST: host},
                                          options={ENTITY_NAMES: NAMES_ENGLISH})
 
-    async def async_step_zeroconf(self, discovery_info):
-        """Found over mDNS (the HAN announces itself as Cozify-HAN-*)."""
+    async def _async_han_zeroconf(self, discovery_info):
+        """Found over mDNS (the HAN announces itself as Cozify-HAN-*, vendor=Cozify, model=HAN).
+
+        The integration's config flow (../config_flow.py) sends a HAN's announcement here."""
         name = discovery_info.name.split(".")[0] or discovery_info.hostname.split(".")[0]
         return await self._async_discovered(discovery_info.host, name)
 

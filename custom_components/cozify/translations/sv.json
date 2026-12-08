@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Cozify",
-        "description": "Vad vill du lägga till?\n\nCozify stöder den här integrationen i mån av möjlighet. Den är ett bidrag till ekosystemet från Cozify och är öppen för gemenskapen att utveckla vidare.",
+        "description": "Vad vill du lägga till?",
         "menu_options": {
           "move": "Flytta från integrationen Cozify HAN eller Cozify HUB",
           "han": "Cozify HAN",
@@ -21,7 +21,7 @@
       },
       "han": {
         "title": "Cozify HAN",
-        "description": "Ange IP-adressen till din Cozify HAN. Oftast behövs det inte: Home Assistant hittar mätaren i nätverket själv.\n\nCozify stöder den här integrationen i mån av möjlighet. Den är ett bidrag till ekosystemet från Cozify och är öppen för gemenskapen att utveckla vidare.",
+        "description": "Ange IP-adressen till din Cozify HAN. Oftast behövs det inte: Home Assistant hittar mätaren i nätverket själv.",
         "data": {
           "host": "IP-adress",
           "name": "Ställets namn (valfritt)"
@@ -34,10 +34,6 @@
           "name": "Ställets namn (valfritt)"
         }
       },
-      "hub_discovery_confirm": {
-        "title": "Cozify HUB",
-        "description": "Hittade {name} på {host}. Vill du ställa in den? Därefter loggar du in med ditt Cozify-konto."
-      },
       "han_reconfigure": {
         "title": "Cozify HAN",
         "description": "En ny IP-adress för den här Cozify HAN. Den HAN som svarar där måste vara densamma.",
@@ -47,9 +43,38 @@
       },
       "hub": {
         "title": "Anslut en Cozify HUB",
-        "description": "Ange e-postadressen till ditt Cozify-konto. En inloggningskod skickas dit.\n\nCozify stöder den här integrationen i mån av möjlighet. Den är Cozifys bidrag till ekosystemet och öppen för vidareutveckling av communityn.",
+        "description": "Ange e-postadressen till ditt Cozify-konto. En inloggningskod skickas dit.",
         "data": {
           "email": "E-postadress"
+        }
+      },
+      "hub_account": {
+        "title": "Anslut en Cozify HUB",
+        "description": "Välj ett Cozify-konto som Home Assistant redan är inloggad på (ingen inloggningskod behövs), eller ange e-postadressen till ett annat konto.",
+        "data": {
+          "account": "Inloggat konto",
+          "email": "Eller ett annat kontos e-postadress"
+        },
+        "data_description": {
+          "email": "En inloggningskod skickas dit."
+        }
+      },
+      "hub_discovery": {
+        "title": "Cozify HUB hittades",
+        "description": "Cozify HUB {hub_name} hittades på {host}. Ange e-postadressen till det Cozify-konto som HUB:en hör till. En inloggningskod skickas dit.",
+        "data": {
+          "email": "E-postadress"
+        }
+      },
+      "hub_discovery_account": {
+        "title": "Cozify HUB hittades",
+        "description": "Cozify HUB {hub_name} hittades på {host}. Välj det Cozify-konto som HUB:en hör till, om Home Assistant redan är inloggad på det (ingen inloggningskod behövs), eller ange e-postadressen till ett annat konto.",
+        "data": {
+          "account": "Inloggat konto",
+          "email": "Eller ett annat kontos e-postadress"
+        },
+        "data_description": {
+          "email": "En inloggningskod skickas dit."
         }
       },
       "otp": {
@@ -66,6 +91,14 @@
           "hub_ip": "HUB:ens IP-adress (t.ex. 192.0.2.75)"
         }
       },
+      "hub_remote": {
+        "title": "HUB:en hittades inte i det här nätverket",
+        "description": "{hub_name} svarade inte i nätverket där Home Assistant finns, men Cozify-molnet når den. Använd fjärranslutningen via Cozify-molnet, eller ange HUB:ens lokala IP-adress.",
+        "menu_options": {
+          "hub_remote_use": "Fjärranslutning via Cozify-molnet (en betalfunktion i HUB:en; långsammare; byter automatiskt till lokal så snart HUB:en hittas i nätverket)",
+          "hub_ip": "Ange HUB:ens IP-adress"
+        }
+      },
       "reauth_confirm": {
         "title": "Logga in på Cozify igen",
         "description": "HUB:en avvisade den sparade nyckeln. Ange e-postadressen till ditt Cozify-konto för att få en ny inloggningskod.",
@@ -75,7 +108,7 @@
       },
       "pick_hub": {
         "title": "Välj HUB",
-        "description": "Dessa HUB:ar på ditt Cozify-konto är inte konfigurerade ännu. Adressen som visas är där HUB:en hittades i ditt nätverk; för en HUB utan adress frågas den härnäst.",
+        "description": "Dessa HUB:ar på ditt Cozify-konto är inte konfigurerade ännu. Adressen som visas är där HUB:en hittades i ditt nätverk; för en HUB utan adress frågas härnäst om fjärranslutning via Cozify-molnet eller om adressen.",
         "data": {
           "hub_id": "HUB",
           "hub_ip": "Eller HUB:ens IP-adress"
@@ -86,7 +119,7 @@
       },
       "energy": {
         "title": "Apparatinlärning",
-        "description": "Apparatinlärningen lär sig av husets mätare vilka apparater som drar el, helt inne i Home Assistant. Varifrån kommer mätvärdena?\n\nCozify stöder den här integrationen i mån av möjlighet. Den är ett bidrag till ekosystemet från Cozify och är öppen för gemenskapen att utveckla vidare.",
+        "description": "Apparatinlärningen lär sig av husets mätare vilka apparater som drar el, helt inne i Home Assistant. Varifrån kommer mätvärdena?",
         "menu_options": {
           "energy_takeover": "Ta över apparatinlärningen från en Cozify HAN-post",
           "energy_han": "En Cozify HAN",
@@ -206,10 +239,14 @@
       "no_hubs": "Inga HUB-enheter hittades på kontot.",
       "unknown": "Oväntat fel. Se loggarna.",
       "invalid_email": "Cozify-molnet godkände inte den här e-postadressen.",
+      "account_signed_out": "Inloggningen för det här kontot har gått ut. En inloggningskod skickas till adressen nedan.",
       "hub_not_on_account": "En HUB svarar på den här adressen, men den finns inte på det Cozify-konto du loggade in med.",
       "hub_not_found": "Ingenting svarar på den här adressen. Kontrollera IP-adressen och att HUB:en finns i samma nätverk som Home Assistant.",
       "not_a_hub": "Något svarar på den här adressen, men det är inte en Cozify HUB.",
       "wrong_hub": "En annan HUB svarar på den här adressen. Ange adressen till den HUB du valde.",
+      "remote_not_allowed": "HUB:en hittades inte i det här nätverket, och fjärranvändning via Cozify-molnet är inte tillgänglig för den här HUB:en (en betalfunktion). Ange HUB:ens lokala IP-adress.",
+      "remote_refused": "HUB:en hittades inte i det här nätverket, och Cozify-molnet nekade fjärranvändning av den (inga rättigheter till HUB:en, eller HUB:en är inaktiv). Ange HUB:ens lokala IP-adress.",
+      "hub_offline": "HUB:en hittades inte i det här nätverket, och den är inte heller ansluten till Cozify-molnet (offline). Kontrollera att HUB:en är på, eller ange dess lokala IP-adress.",
       "cloud_incomplete": "Cozify-molnet listade inte alla kontots HUB:ar. Försök igen om en stund.",
       "no_choice": "Välj en HUB eller ange en IP-adress.",
       "no_identity": "Enheten svarade men berättade inte vilken Cozify HAN den är.",
@@ -230,14 +267,13 @@
       "nothing_to_move": "Det finns ingen Cozify HAN- eller Cozify HUB-post att flytta.",
       "hub_reconfigure": "Ändra adressen till en Cozify HUB genom att lägga till HUB:en igen: dess post får den nya adressen.",
       "han_cannot_connect": "Hittade en Cozify HAN men kunde inte ansluta till den.",
-      "not_a_hub": "Den här enheten är inte en Cozify HUB."
+      "not_a_hub": "Ingen Cozify HUB svarar på den annonserade adressen."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Cozify",
-        "description": "Cozify stöder den här integrationen i mån av möjlighet. Den är ett bidrag till ekosystemet från Cozify och är öppen för gemenskapen att utveckla vidare.",
         "menu_options": {
           "general": "Integrationen: uppdateringsintervall, liveström, entitetsnamn",
           "pricing": "Pris och tariffer: marginal, överföring, skatt, avgifter",
@@ -337,7 +373,7 @@
       },
       "han_report": {
         "title": "Rapportera ett fel",
-        "description": "Berätta med egna ord vad som är fel. Nästa sida ger dig ett färdigt mejl till {address} med de data som behövs för att hitta felet. Inget skickas härifrån: din egen mejlapp skickar det, och du ser allt först.\n\nTas aldrig med: serienummer, nätverksadresser, Wi-Fi-namn, lösenord eller nycklar, e-postadresser samt namn på rum och andra enheter.\n\nCozify stöder den här integrationen i mån av möjlighet. Den är ett bidrag till ekosystemet från Cozify och är öppen för gemenskapen att utveckla vidare.",
+        "description": "Berätta med egna ord vad som är fel. Nästa sida ger dig ett färdigt mejl till {address} med de data som behövs för att hitta felet. Inget skickas härifrån: din egen mejlapp skickar det, och du ser allt först.\n\nTas aldrig med: serienummer, nätverksadresser, Wi-Fi-namn, lösenord eller nycklar, e-postadresser samt namn på rum och andra enheter.",
         "data": {
           "report_area": "Vad gäller det?",
           "report_when": "När hände det?",
@@ -410,7 +446,7 @@
       },
       "report": {
         "title": "Rapportera ett fel",
-        "description": "Berätta med egna ord vad som är fel. Nästa sida ger dig ett färdigt mejl till {address} med de data som behövs för att hitta felet. Inget skickas härifrån: din egen mejlapp skickar det, och du ser allt först.\n\nTas aldrig med: serienummer, nätverksadresser, Wi-Fi-namn, lösenord eller nycklar, e-postadresser samt namn på rum och andra enheter.\n\nCozify stöder den här integrationen i mån av möjlighet. Den är ett bidrag till ekosystemet från Cozify och är öppen för gemenskapen att utveckla vidare.",
+        "description": "Berätta med egna ord vad som är fel. Nästa sida ger dig ett färdigt mejl till {address} med de data som behövs för att hitta felet. Inget skickas härifrån: din egen mejlapp skickar det, och du ser allt först.\n\nTas aldrig med: serienummer, nätverksadresser, Wi-Fi-namn, lösenord eller nycklar, e-postadresser samt namn på rum och andra enheter.",
         "data": {
           "report_area": "Vad gäller det?",
           "report_when": "När hände det?",
@@ -424,7 +460,7 @@
       },
       "hub_report": {
         "title": "Rapportera ett problem",
-        "description": "Beskriv vad som är fel med egna ord. Nästa sida ger ett färdigt e-postmeddelande till {address} med de uppgifter som behövs för att hitta felet. Inget skickas härifrån: din egen e-postapp skickar det, och du ser allt först.\n\nSkickas med avsikt: den här HUB:ens ID, så att supporten kan hitta den. Ingår aldrig: andra serienummer, nätverksadresser, MAC-adresser, Wi-Fi-namn, lösenord eller nycklar, e-postadresser, entitets-id och namn på rum, enheter, regler och scener (de skrivs som device 1, rule 1 och så vidare).\n\nCozify stöder den här integrationen så gott det går. Den är ett bidrag till ekosystemet från Cozify och öppen för gemenskapen att utveckla vidare.",
+        "description": "Beskriv vad som är fel med egna ord. Nästa sida ger ett färdigt e-postmeddelande till {address} med de uppgifter som behövs för att hitta felet. Inget skickas härifrån: din egen e-postapp skickar det, och du ser allt först.\n\nSkickas med avsikt: den här HUB:ens ID, så att supporten kan hitta den. Ingår aldrig: andra serienummer, nätverksadresser, MAC-adresser, Wi-Fi-namn, lösenord eller nycklar, e-postadresser, entitets-id och namn på rum, enheter, regler och scener (de skrivs som device 1, rule 1 och så vidare).",
         "data": {
           "report_area": "Vad gäller det?",
           "report_when": "När hände det?",
@@ -657,6 +693,14 @@
       },
       "hub_microphone_volume": {
         "name": "Mikrofonvolym"
+      },
+      "connection": {
+        "name": "Anslutning",
+        "state": {
+          "local": "Lokal",
+          "remote": "Fjärr (Cozify-molnet)",
+          "offline": "Offline"
+        }
       }
     },
     "select": {
@@ -1045,6 +1089,14 @@
     "same_appliance": {
       "title": "Är {device} samma som {appliance}?",
       "description": "Den mätta enheten {device} slår till och från samtidigt och med samma effekt som {appliance}. Om det är en plugg framför den apparaten: öppna apparatsidan i Cozify Energy-dashboarden, välj {device}, skriv {appliance} som nytt namn och tryck Byt namn. De två blir en, exakt mätt. Är det olika saker kan du ignorera detta."
+    },
+    "remote_not_allowed": {
+      "title": "Fjärranvändning är inte tillgänglig för {hub_name}",
+      "description": "{hub_name} är konfigurerad att nås på distans via Cozify-molnet, men fjärranvändning är inte tillgänglig för den här HUB:en (en betalfunktion i HUB:en). Home Assistant försöker igen mer sällan och byter själv till den lokala anslutningen så snart HUB:en hittas i nätverket. Slå på fjärranvändning för HUB:en, eller anslut den till samma nätverk som Home Assistant."
+    },
+    "remote_refused": {
+      "title": "Cozify-molnet nekade fjärranvändning av {hub_name}",
+      "description": "{hub_name} är konfigurerad att nås på distans via Cozify-molnet, men molnet nekade: kontot har inga rättigheter till HUB:en, eller HUB:en är inaktiv. Home Assistant försöker igen mer sällan och byter själv till den lokala anslutningen så snart HUB:en hittas i nätverket."
     }
   },
   "selector": {

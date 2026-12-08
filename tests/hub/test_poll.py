@@ -143,6 +143,8 @@ async def test_the_poll_interval_is_short_on_the_lan_and_a_little_longer_through
     from .conftest import HubHttp
 
     HubHttp(aioclient_mock, base="https://cloudapi.cozify.io/ui/0.2/hub/remote/cc/1.14", version="1.14.15.3")
+    for address in ("https://cloudapi.cozify.io", "https://api.cozify.fi"):
+        aioclient_mock.get(f"{address}/ui/0.2/hub/lan_ip", json=[])  # not found on the local network
     cloud = MockConfigEntry(domain=DOMAIN, unique_id="00000000-0000-0000-0000-000000000002",
                             data=entry_data(connection_mode="cloud", hub_host=None,
                                             hub_id="00000000-0000-0000-0000-000000000002"))

@@ -55,7 +55,7 @@ async def async_setup_dashboard(hass: HomeAssistant) -> None:
 
 def _expires(token: str | None) -> int | None:
     exp = token_expiry(token)
-    return int(exp) if exp else None
+    return int(exp.timestamp()) if exp else None
 
 
 def _role(key: str, domain: str) -> str:

@@ -1,18 +1,22 @@
 """A Cozify HUB entry (kind "hub"): an ION, ZEN or DIN hub on the local network and the devices behind it."""
 from __future__ import annotations
 
+import asyncio
+from datetime import datetime
 import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, entity_registry as er, translation
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_track_time_interval
 
 from .api import CozifyHubApi, CozifyHubApiError, hub_mac
 from .const import (
     API_ENVIRONMENT_PRODUCTION,
     CONF_API_ENVIRONMENT,
     CONF_CLOUD_TOKEN,
+    CONF_CLOUD_URL,
     CONF_CONNECTION_MODE,
     CONF_HUB_HOST,
     CONF_HUB_ID,
@@ -23,6 +27,23 @@ from .const import (
     CONNECTION_MODE_LOCAL,
     DOMAIN,
     MANUFACTURER,
+)
+from homeassistant.exceptions import ConfigEntryNotReady
+
+from .connection import (
+    LOCAL_SEARCH_INTERVAL,
+    RETRY_AFTER_HONOURED,
+    SESSION_CHECK_INTERVAL,
+    FAILED,
+    SESSION_SETUP_CLOUD_TIMEOUT,
+    SESSION_SETUP_TIMEOUT_S,
+    async_keep_session,
+    hub_key_expired,
+    async_clear_refusal,
+    async_find_local,
+    async_refusal,
+    async_use_local,
+    remote_not_ready,
 )
 from .coordinator import CozifyHubCoordinator
 from .dashboard import async_setup_dashboard
@@ -39,8 +60,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozifyHubConfigEntry) ->
     """Set up a Cozify HUB."""
     # the registry entries of an imported Cozify HUB move here before anything creates entities
     await async_take_over(hass, entry)
+    await _renew_session_first(hass, entry)  # an expired key renewed before the hub is asked with it
     session = async_get_clientsession(hass)
     connection_mode = entry.data.get(CONF_CONNECTION_MODE, CONNECTION_MODE_LOCAL)
+    if connection_mode == CONNECTION_MODE_CLOUD and (found := await async_find_local(hass, entry)):
+        # local first: a remote entry whose hub is now on this network starts local (every setup retry looks too)
+        async_use_local(hass, entry, *found)
+        connection_mode = CONNECTION_MODE_LOCAL
+    if connection_mode == CONNECTION_MODE_CLOUD and not RETRY_AFTER_HONOURED and (refusal := async_refusal(hass, entry)):
+        # before Home Assistant 2026.12 setup retries come every 10 min at most: the relay that refused is not asked
+        # again before its wait is over (from 2026.12 the retry itself waits, and a reload by the user asks at once)
+        raise remote_not_ready(refusal)
     api = CozifyHubApi(
         session=session,
         hub_token=entry.data[CONF_HUB_TOKEN],
@@ -49,6 +79,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozifyHubConfigEntry) ->
         cloud_token=entry.data.get(CONF_CLOUD_TOKEN) if connection_mode == CONNECTION_MODE_CLOUD else None,
         api_environment=entry.data.get(CONF_API_ENVIRONMENT, API_ENVIRONMENT_PRODUCTION),
         hub_version=entry.data.get(CONF_HUB_VERSION),
+        cloud_url=entry.data.get(CONF_CLOUD_URL),
         read_only=is_read_only(entry),
     )
     coordinator = CozifyHubCoordinator(
@@ -61,7 +92,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozifyHubConfigEntry) ->
         await api.refresh_version()  # the hub may have been updated since the last start
     except CozifyHubApiError as err:
         _LOGGER.debug("Reading the hub's version failed: %s", err)  # the first refresh reports an unreachable hub
-    await coordinator.async_config_entry_first_refresh()
+    try:
+        await coordinator.async_config_entry_first_refresh()
+    except ConfigEntryNotReady as err:
+        if coordinator.remote_refused and (refusal := async_refusal(hass, entry)):
+            raise remote_not_ready(refusal) from err
+        raise
+    async_clear_refusal(hass, entry)  # the hub answers: a refusal raised by an earlier setup is over
+    # another entry of the account may have renewed the sign-in while this one was setting up
+    api.set_tokens(entry.data.get(CONF_CLOUD_TOKEN), entry.data.get(CONF_HUB_TOKEN))
     if api.hub_version and api.hub_version != entry.data.get(CONF_HUB_VERSION):
         hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_HUB_VERSION: api.hub_version})
     entry.runtime_data = coordinator
@@ -81,24 +120,74 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozifyHubConfigEntry) ->
     changed = _han_change_listener(hass, entry, coordinator)
     entry.async_on_unload(hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, changed))
     changed(None)  # a change while the platforms were set up, before the listener
+    if connection_mode == CONNECTION_MODE_CLOUD:
+        _search_local_periodically(hass, entry)
+    _keep_session_periodically(hass, entry)
     entry.async_on_unload(entry.add_update_listener(_settings_changed(entry)))
     return True
 
 
-def _settings(entry: ConfigEntry) -> tuple[dict, str | None]:
-    return dict(entry.options), entry.data.get(CONF_HUB_HOST)
+async def _renew_session_first(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """At setup, renew the sign-in if due (connection.async_keep_session), waiting at most SESSION_SETUP_TIMEOUT_S
+    with a short timeout per cloud: a cloud that does not answer must not hold a local hub up, and the periodic
+    check tries again later. What was renewed before the deadline is kept.
+
+    When the renewal did not finish (no answer, or the deadline) and the stored hub key has expired, setup is
+    retried rather than asking the hub with a dead key, which would start a reauthentication. A cloud that refuses
+    the token goes on: the hub decides, and reauthentication follows if it refuses the key too.
+    """
+    try:
+        async with asyncio.timeout(SESSION_SETUP_TIMEOUT_S):
+            result = await async_keep_session(hass, entry, timeout=SESSION_SETUP_CLOUD_TIMEOUT)
+    except TimeoutError:
+        _LOGGER.debug("Renewing the Cozify sign-in did not finish at setup; trying again later")
+        result = FAILED
+    except Exception:  # best effort: setup goes on with the stored sign-in
+        _LOGGER.exception("Unexpected error renewing the Cozify sign-in at setup")
+        result = FAILED
+    if result == FAILED and hub_key_expired(entry):
+        raise ConfigEntryNotReady("The hub key has expired and the Cozify cloud did not renew it yet")
 
 
 def _settings_changed(entry: ConfigEntry):
-    """Reload when a setting changes (the options, the hub's address); not for the credentials and the
-    firmware version the coordinator keeps in the entry's data."""
-    seen = _settings(entry)
+    """Reload when an option changes; not for the entry's data, which the coordinator and the session upkeep keep
+    up to date (credentials, firmware version, cloud address). A changed address or connection mode reloads the
+    entry where it is changed (the options flow, discovery, connection.py)."""
+    seen = dict(entry.options)
 
     async def listener(hass: HomeAssistant, updated: ConfigEntry) -> None:
-        if _settings(updated) != seen:
+        if dict(updated.options) != seen:
             await hass.config_entries.async_reload(updated.entry_id)
 
     return listener
+
+
+@callback
+def _keep_session_periodically(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Renew the cloud token and hub key before they expire, every SESSION_CHECK_INTERVAL (and at setup, above)."""
+    async def check(now: datetime) -> None:
+        await async_keep_session(hass, entry)
+
+    entry.async_on_unload(async_track_time_interval(
+        hass, check, SESSION_CHECK_INTERVAL, name="Cozify HUB sign-in renewal", cancel_on_shutdown=True))
+
+
+@callback
+def _search_local_periodically(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """While remote, look for the hub on the local network every LOCAL_SEARCH_INTERVAL; found, turn local."""
+    switching = False
+
+    async def search(now: datetime) -> None:
+        nonlocal switching
+        if switching:
+            return
+        if found := await async_find_local(hass, entry):
+            switching = True
+            async_use_local(hass, entry, *found)
+            hass.config_entries.async_schedule_reload(entry.entry_id)
+
+    entry.async_on_unload(async_track_time_interval(
+        hass, search, LOCAL_SEARCH_INTERVAL, name="Cozify HUB local search", cancel_on_shutdown=True))
 
 
 @callback
@@ -214,6 +303,12 @@ def _remove_entities_no_longer_made(hass: HomeAssistant, entry: ConfigEntry, coo
             ent_reg.async_remove(entity.entity_id)
 
 
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """A removed hub leaves no relay issue behind (an entry waiting to set up is removed without unloading)."""
+    async_clear_refusal(hass, entry)
+
+
 async def async_unload_entry(hass: HomeAssistant, entry: CozifyHubConfigEntry) -> bool:
-    """Unload a Cozify HUB."""
+    """Unload a Cozify HUB. Its relay refusals are forgotten: the next setup (a reload) asks the relay at once."""
+    async_clear_refusal(hass, entry)
     return await hass.config_entries.async_unload_platforms(entry, entry.runtime_data.loaded_platforms)

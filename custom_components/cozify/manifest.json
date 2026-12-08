@@ -28,7 +28,7 @@
     }
   ],
   "documentation": "https://github.com/cozify/cozify-home-assistant",
-  "integration_type": "hub",
+  "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/cozify/cozify-home-assistant/issues",
   "version": "1.0.0-rc1",
@@ -39,6 +39,14 @@
         "vendor": "cozify*",
         "model": "han*"
       }
-    }
+    },
+    {
+      "type": "_cozify._tcp.local.",
+      "properties": {
+        "vendor": "cozify*",
+        "model": "hub*"
+      }
+    },
+    "_cozify._tcp.local."
   ]
 }

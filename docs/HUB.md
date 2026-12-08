@@ -31,10 +31,22 @@ A curtain's position is Home Assistant's 100 % open: the hub's lift 0 is open, s
 lift. A ventilation unit's fireplace function is a preset of its fan. Every platform follows the devices, scenes
 and rules of the hub, also the ones added later, without a reload.
 
+The hub itself gets a diagnostic sensor, **Connection**: *Local* (read on the local network), *Remote (Cozify cloud)*
+(read through the Cozify cloud) or *Offline* (not answering).
+
 A Cozify HAN that the hub also reads is shown once: when it is set up as a Cozify HAN too, the hub adds only its status entities to that HAN's device, hidden, and leaves the measurements to the Cozify HAN entry.
 
 ## Setting it up
 
+A hub on the same network as Home Assistant is found by itself: it shows up under **Settings → Devices &
+services** → *Discovered* as **Cozify HUB (hub name)**. Click **Add**, then sign in with the e-mail address and
+code below; the hub and its address are already chosen, so the hub list and the address field are skipped. To add
+a hub that is not found, select **Add integration**, search for **Cozify** and choose **Cozify HUB**.
+
+- **Signed-in account**: shown when another Cozify HUB is set up already. Pick the Cozify account it is signed in
+  with (by its e-mail address) to add the hub without a new sign-in code, or fill in
+  **Or another account's e-mail address**. If that account's sign-in has expired, a sign-in code is sent to its
+  address instead.
 - **E-mail address**: the address you sign in to the Cozify app with. The Cozify cloud mails a sign-in
   code to it.
 - **Sign-in code**: the one-time code in that e-mail. It is single-use and expires quickly; if it has
@@ -44,21 +56,32 @@ A Cozify HAN that the hub also reads is shown once: when it is set up as a Cozif
   there are several, or when a hub is set up already. The list also has an address field,
   **Or the HUB's IP address**: enter the new address of a hub set up already there to update it. To add
   another hub of the same account later, add it again: only the hubs not yet set up are offered.
+- **HUB not found on this network**: when the hub does not answer on the local network but the Cozify cloud
+  reaches it, you choose between the **remote connection through the Cozify cloud** and entering its IP address.
+  Remote use is a paid feature of the hub, and slower than the local connection; Home Assistant keeps looking for
+  the hub on the local network and switches to the local connection by itself as soon as it is found. When the
+  cloud does not reach the hub either, the IP address is asked for and the form says why: remote use is not
+  available for this hub, the cloud refused it (no rights to the hub, or the hub is inactive), or the hub is
+  offline.
 - **The HUB's IP address (e.g. 192.0.2.75)**: asked only when the hub was not found on the local network
   (for example when it is at another location, or Home Assistant reaches the internet through a
   different connection than the hub). Find it in your router's list of connected devices or in the Cozify
-  app. Give it a fixed address (a DHCP reservation in the router) so it does not change; if it does
-  change, add the hub again and enter the new address: the existing hub takes it.
+  app. When the address of a hub set up already changes, Home Assistant takes the new one from the hub's
+  announcement on the network. Where the announcement does not reach Home Assistant (another network
+  segment, mDNS filtered), give the hub a fixed address (a DHCP reservation in the router), or add the hub
+  again and enter the new address: the existing hub takes it.
 
-**Found by itself.** A hub that shows up on the network (its host name starts with `Cozify`) is offered as a
-discovered device; after you confirm and sign in, the hub that was seen is used without a list. A hub that is set up
-already follows its new address by itself: the hub's id carries its MAC address, which is how it is matched.
+**Found by itself.** A hub that announces itself over mDNS or shows up over DHCP (its host name starts with
+`Cozify`) is asked who it is at its address and offered once as a discovered device, whichever way it was seen;
+after you sign in, that hub is used without a list. A hub that is set up already follows its new address by itself
+(over DHCP the hub's id carries its MAC address, which is how it is matched), and a hub used through the cloud
+switches to the local connection.
 
 Before anything is saved, Home Assistant checks that the hub you chose answers at the address. The errors
 say what went wrong: nothing answers at the address, something that is not a Cozify HUB answers, a
 different hub answers, the hub is not on the account you signed in with, or the Cozify cloud did not list
 all of the account's hubs (try again). The integration gets the hub's key through the Cozify cloud and then
-talks to the hub directly on the local network.
+talks to the hub directly on the local network, or through the Cozify cloud if you chose the remote connection.
 
 ## Options
 
@@ -181,7 +204,11 @@ can change it.
 
 - Sign-in: e-mail and one-time code → a Cozify cloud token → the hubs' own keys, from both Cozify clouds
   (one account and one sign-in serve both). The hubs are shown by the name in their key.
-- Finding the hub: the Cozify cloud lists the local addresses of the hubs behind the same public internet
+- Discovery: the hub announces itself over mDNS as `_cozify._tcp` on port 8893. Today's firmware sends a single
+  TXT record, `Cozify Hub`, with or without a value (`Cozify Hub=<hub id>`); a hub that announces `vendor=Cozify` and
+  `model=HUB` like the Cozify HAN is recognised too. The announcement is only a hint: the hub is identified by its
+  own `http://<address>:8893/hub`, and a hub set up already takes the announced address.
+- Finding the hub when it was not discovered: the Cozify cloud lists the local addresses of the hubs behind the same public internet
   address as Home Assistant (`GET /ui/0.2/hub/lan_ip`). Each address is asked who it is
   (`http://<address>:8893/hub`, no key needed), and only the hubs on your account are used. The hub id
   from that answer is the hub's identity in Home Assistant.
@@ -192,13 +219,38 @@ can change it.
   (`GET /hub/poll?ts=...`), and a change made from Home Assistant is read back right away. Scenes switching on
   or off, rules being enabled or disabled and alerts (a doorbell) are announced on the event bus as
   `cozify_hub_event`.
-- The cloud session and the hub key last four weeks. The integration renews them when less than two weeks
-  remain, and fetches a new hub key when the hub refuses the one it has. Home Assistant asks you to sign in
-  again only after three polls in a row were refused.
+- **Local first, the cloud as a fallback.** The Cozify cloud is needed for signing in. A hub used remotely is read
+  through the cloud's relay, `https://<cloud>/ui/0.2/hub/remote/cc/<api version>/`, with the same delta poll every 5 seconds. While it
+  is, Home Assistant looks for the hub on the local network at every start, every 10 minutes (the cloud's LAN
+  addresses, each asked who it is) and whenever the hub shows up over mDNS or DHCP; as soon as a local address
+  answers as the hub, the entry switches to the local connection and reloads. Behind a shared public address the
+  cloud may list hundreds of addresses, oldest first: they are asked newest first, all at once (up to 256), 2 seconds
+  each at most, and a search stops when the hub answers or after 5 seconds. A search that runs out of time leaves
+  the addresses it did not reach for the next one to start with.
+- The relay goes to the Cozify cloud that answered for the hub when it was added, kept with the entry. When that
+  cloud answers that the hub is not connected to it (a hub moves to the newer cloud with its firmware), the other
+  cloud is tried and kept if it answers.
+- **A local hub that stops answering stays local.** Its entities become unavailable and Home Assistant tries again;
+  it does not move to the cloud by itself, because a short break on the local network would otherwise move it to a
+  slower, paid connection that may not be there. A changed address is taken from the hub's mDNS announcement or its DHCP request, or
+  given by adding the hub again with the new address. To use the hub remotely instead, delete the entry and add the
+  hub again from a network where it is not found.
+- If the Cozify cloud refuses remote use of the hub (remote use not available for the hub, or no rights to it / an
+  inactive hub), a repair notice says so under Settings → Repairs, and Home Assistant asks again after 10 minutes,
+  then 20 and 40, and then once an hour, also while the entry waits to be set up; the notice goes away when the hub
+  answers again or is found locally. Reloading the entry asks at once (on Home Assistant 2026.12 and later; before,
+  a waiting entry keeps its wait).
 - The hub's firmware version picks the API version (`1.14.12.20` → `1.14`) and the Cozify cloud the hub uses
   (`api.cozify.fi` before 1.14.15, `cloudapi.cozify.io` from 1.14.15). When the hub is updated, the integration
   notices, reads the new version and carries on.
-- If the hub refuses the key, Home Assistant asks you to sign in again (Settings → Devices & services).
+- The Cozify cloud's sign-in and the hub's key are valid for 28 days. While the hub is set up, Home Assistant renews
+  both when either has less than 7 days left (checked at start and every 12 hours), for every hub of the same
+  account at once. A failed renewal is tried again later and does not stop the hub; local use needs the cloud only
+  for this. At start Home Assistant waits up to 10 seconds for it; if the hub's key has already expired and the
+  cloud did not renew it in that time, the start is retried later instead of asking you to sign in again.
+- If the hub refuses the key, Home Assistant first fetches the hub's current key from the cloud (at most every
+  5 minutes) and asks you to sign in again (Settings → Devices & services) only after three polls in a row were
+  refused.
 - If the hub stops answering, its entities become unavailable. The log says so once, and once more when
   the hub is back, not on every poll. A device the hub reports unreachable is unavailable on its own.
 - A command the hub does not take fails the action with an error, so automations and scripts see it.
@@ -208,6 +260,9 @@ can change it.
 ## Troubleshooting
 
 - **Could not connect to the Cozify cloud** (Cozify HUB): check Home Assistant's internet connection and try again.
+- **Remote use is not available for the HUB:** remote use through the Cozify cloud is a paid feature of the hub.
+  Turn it on for the hub, or bring the hub to the same network as Home Assistant: it is then used locally.
+- **The HUB is offline:** the hub is not connected to the Cozify cloud either. Check its power and network.
 - **Nothing answers at the hub's address:** check that the hub answers at `http://<hub-ip>:8893/hub` in a
   browser on the same network as Home Assistant.
 - **Invalid code** (Cozify HUB): one-time codes are single-use and expire quickly; request a new one.

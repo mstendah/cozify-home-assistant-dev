@@ -21,13 +21,19 @@ def _zeroconf(host=HOST, name="Cozify-HAN-A01-0000"):
         name=f"{name}._cozify._tcp.local.", properties={"vendor": "Cozify", "model": "HAN"})
 
 
-def test_mdns_is_matched_by_vendor_and_model_only():
-    """The announcement only says what kind of device answers; who it is comes from its /han."""
+def test_mdns_matchers():
+    """The announcement only says what kind of device answers; who it is comes from its /han or /hub.
+
+    A HAN by vendor and model, a hub in the HAN's style by vendor and model, and a hub of today's firmware by
+    the service type alone: its only TXT record, the key "Cozify Hub", cannot be matched (HA's matcher compares
+    keys exactly and never matches a key without a value)."""
     import json
     from pathlib import Path
     manifest = json.loads((Path(__file__).parents[2] / "custom_components/cozify/manifest.json").read_text())
     assert manifest["zeroconf"] == [
-        {"type": "_cozify._tcp.local.", "properties": {"vendor": "cozify*", "model": "han*"}}]
+        {"type": "_cozify._tcp.local.", "properties": {"vendor": "cozify*", "model": "han*"}},
+        {"type": "_cozify._tcp.local.", "properties": {"vendor": "cozify*", "model": "hub*"}},
+        "_cozify._tcp.local."]
 
 
 async def test_user_step_validates_and_sets_unique_id(hass, mock_han):

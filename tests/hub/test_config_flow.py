@@ -154,6 +154,8 @@ async def test_hub_listed_only_by_the_older_cloud(hass, aioclient_mock, hub_api)
     aioclient_mock.get(f"{old}/user/hubkeys", json={HUB_ID: "hub-key"})
     aioclient_mock.get(f"{new}/hub/lan_ip", json=[])
     aioclient_mock.get(f"{old}/hub/lan_ip", status=500)
+    aioclient_mock.get(f"{new}/hub/remote/hub", status=500)
+    aioclient_mock.get(f"{old}/hub/remote/hub", status=500)
     aioclient_mock.get(f"http://{HUB_IP}:8893/hub", json={"hubId": HUB_ID, "name": "Cozify HUB",
                                                           "version": HUB_VERSION})
     result = await _to_hub_ip(hass)
@@ -181,9 +183,12 @@ def hub_key(hub_id, hub_name=None):
 NEW, OLD = "https://cloudapi.cozify.io/ui/0.2", "https://api.cozify.fi/ui/0.2"
 
 
-def account(aioclient_mock, keys, lan_new=(), lan_old=(), hubs=None):
+def account(aioclient_mock, keys, lan_new=(), lan_old=(), hubs=None, relay_new=None, relay_old=None):
     """The cloud at the HTTP level: sign-in on cloudapi.cozify.io, the account's keys there, candidate LAN addresses
-    from both clouds, and each hub's local /hub (address → its answer)."""
+    from both clouds, each hub's local /hub (address → its answer), and the relay's /hub/remote/hub on each cloud
+    (failing unless given)."""
+    aioclient_mock.get(f"{NEW}/hub/remote/hub", **(relay_new or {"status": 500}))
+    aioclient_mock.get(f"{OLD}/hub/remote/hub", **(relay_old or {"status": 500}))
     aioclient_mock.post(f"{NEW}/user/requestlogin", text="")
     aioclient_mock.post(f"{NEW}/user/emaillogin", text="cloud-token")
     aioclient_mock.get(f"{NEW}/user/hubkeys", json=keys)
@@ -200,7 +205,7 @@ def hub(hub_id, name="Cozify HUB"):
 
 
 async def test_two_hubs_offered_by_name_with_the_address_found(hass, aioclient_mock, hub_api):
-    keys = {HUB_ID: hub_key(HUB_ID, "Home"), OTHER_ID: hub_key(OTHER_ID, "Cabin")}
+    keys = {OTHER_ID: hub_key(OTHER_ID, "Cabin"), HUB_ID: hub_key(HUB_ID, "Home")}  # the hub found comes first anyway
     account(aioclient_mock, keys, lan_new=[HUB_IP, None, "not-an-address", STRANGER_IP, OTHER_IP], lan_old=[HUB_IP],
             hubs={HUB_IP: hub(HUB_ID, "Home"), STRANGER_IP: hub(STRANGER_ID, "Neighbour"),
                   OTHER_IP: {"json": {"hubId": {"not": "an id"}}}})  # another service answers there
@@ -239,7 +244,7 @@ async def test_hubs_of_the_same_name_are_told_apart_by_their_id(hass, aioclient_
 
 async def test_the_only_new_hub_found_is_set_up_without_questions(hass, cloud, hub_api):
     cloud["get_lan_addresses"].return_value = [STRANGER_IP, HUB_IP]
-    cloud["get_hub_info_local"].side_effect = lambda address: (
+    cloud["get_hub_info_local"].side_effect = lambda address, **kw: (
         {"reachable": True, "hubId": STRANGER_ID} if address == STRANGER_IP
         else {"reachable": True, "hubId": HUB_ID, "name": "Cozify HUB", "version": HUB_VERSION})
     result = await _to_hub_ip(hass)

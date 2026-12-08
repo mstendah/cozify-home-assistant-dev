@@ -52,7 +52,9 @@ cost of today and this month, and when electricity is cheap. A ready-made dashbo
 
 The lights, plugs, relays, thermostats, blinds, ventilation, valves, sensors and scenes of a Cozify HUB (ION, ZEN or
 DIN), controlled over the hub's local API. You sign in once with your Cozify account; after that Home Assistant talks
-to the hub directly on your network. Meters behind the hub show their power, energy and per-phase readings.
+to the hub directly on your network, where Home Assistant finds the hub by itself. Local comes first: a hub that is
+not found on the network can be used through the Cozify cloud instead (remote use, a paid feature of the hub), and
+switches to the local connection by itself as soon as it is found. Meters behind the hub show their power, energy and per-phase readings.
 
 A Cozify HAN that the hub also reads is one device: when it is set up as a Cozify HAN too, the hub leaves the readings
 to it. A ready-made dashboard shows the rooms, scenes, sensors and rules of the hub.
@@ -86,7 +88,7 @@ addresses) that you can read and attach to a pull request; nothing is sent from 
 
 - Home Assistant 2026.7 or later; the two latest releases are supported.
 - For a Cozify HAN: the HAN on the same network as Home Assistant. No Cozify account is needed: the integration talks to the HAN directly.
-- For a Cozify HUB: the hub (ION, ZEN or DIN) on the same network as Home Assistant, and a Cozify account.
+- For a Cozify HUB: the hub (ION, ZEN or DIN) on the same network as Home Assistant, and a Cozify account. The Cozify cloud is needed for signing in; after that the hub is used locally. A hub on another network can be used remotely through the Cozify cloud if remote use (a paid feature) is on for the hub.
 - For appliance learning: a house meter in Home Assistant (a Cozify HAN, a meter behind a Cozify HUB, or any integration that shows the meter's power as sensors in W or kW), and the recorder (on by default) for learning from history and for the past days' consumption.
 
 ## Installation
@@ -107,7 +109,7 @@ To try a release candidate before it is released, enable the **Pre-release** swi
 
 ### Step 2: Add the integration
 
-Go to **Settings → Devices & services**. A Cozify HAN on your network shows up under *Discovered*: click **Add** on it and confirm. Otherwise select **Add integration**, search for **Cozify** and choose what to add:
+Go to **Settings → Devices & services**. A Cozify HAN or a Cozify HUB on your network shows up under *Discovered*: click **Add** on it and confirm (a hub then asks for your Cozify account's sign-in). Otherwise select **Add integration**, search for **Cozify** and choose what to add:
 
 - **Cozify HAN**: a HAN, by its IP address.
 - **Cozify HUB**: a hub, through your Cozify account.

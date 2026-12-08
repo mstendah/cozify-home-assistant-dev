@@ -73,8 +73,15 @@ making a release. Contributors' guidelines are in `.github/CONTRIBUTING.md`.
 - **A Cozify HAN** is recognised by the uuid it reports at `/han` on every path (zeroconf, DHCP, a
   manual address; `han/identity.py`), read over server-sent events with polling as the fallback
   (`han/stream.py`, `han/coordinator.py`).
+- **A Cozify HUB** is local first (`hub/connection.py`): a hub not found on the network may be used through the
+  cloud relay (remote use, a paid feature; 402/403 are a repair issue with a backoff), and a remote entry turns local
+  as soon as mDNS or the cloud's LAN candidates find the hub. A local entry never turns remote by itself. The cloud
+  token and hub key (28 days) are renewed while loaded, for every entry of the account; adding another hub offers
+  the accounts already signed in.
 - **A Cozify HUB** signs in through the Cozify cloud (e-mail and one-time code), finds the hub on the
-  local network and then polls its local API (`hub/api.py`, `hub/coordinator.py`).
+  local network (mDNS, DHCP or the cloud's LAN candidates, each identified by the hub's own `/hub`) and then
+  asks it only for what changed (`hub/poll`, every 2 s locally and 5 s through the relay; `hub/api.py`,
+  `hub/coordinator.py`).
 - **Three dashboards**, all served by the integration (`web.py`): `custom:cozify-han` (the meter,
   `frontend/cozify-han-strategy.js`, websocket `cozify/han_dashboard`), `custom:cozify-hub` (a hub,
   `frontend/cozify-hub-strategy.js`, websocket `cozify/hub_dashboard`, `hub/dashboard.py`) and

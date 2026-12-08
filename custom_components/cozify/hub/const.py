@@ -29,8 +29,6 @@ DEFAULT_SCAN_INTERVAL_CLOUD = timedelta(seconds=5)
 DEFAULT_SCAN_INTERVAL_LOCAL = timedelta(seconds=2)
 POLL_CLIENT_ID = "home-assistant"  # what the hub's delta poll calls this client
 META_REFRESH_S = 300  # how often the hub's version and features are read again
-# Cloud tokens and hub keys live four weeks; they are renewed when less than two weeks remain.
-TOKEN_REFRESH_MARGIN_S = 14 * 24 * 3600
 # A rejected hub key is first replaced with a fresh one from the cloud (at most this often)
 # before Home Assistant asks the user to sign in again.
 HUB_KEY_RETRY_S = 300
@@ -68,6 +66,7 @@ CONF_HUB_NAME = "hub_name"
 CONF_HUB_HOST = "hub_host"
 CONF_HUB_PORT = "hub_port"  # 0.0.x only; removed by the migration to version 2
 CONF_EMAIL = "email"
+CONF_CLOUD_URL = "cloud_url"  # the cloud whose relay last answered for a remote hub
 CONF_HUB_VERSION = "hub_version"  # firmware version the hub last reported, e.g. 1.14.12.20
 
 # Options (entry.options; an entry without them behaves as the defaults say)

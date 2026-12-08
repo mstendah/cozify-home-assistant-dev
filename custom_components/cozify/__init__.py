@@ -46,6 +46,12 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return await KINDS[entry.data[KIND]].async_unload_entry(hass, entry)
 
 
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """An entry removed: its kind cleans up what outlives it, if anything (an ignored entry has no kind)."""
+    if (remove := getattr(KINDS.get(entry.data.get(KIND)), "async_remove_entry", None)) is not None:
+        await remove(hass, entry)
+
+
 async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Version 1 is the first; an entry of a newer release is refused rather than guessed."""
     return entry.version == 1

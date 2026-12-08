@@ -1,5 +1,5 @@
 """Every text in English, Swedish and Finnish, in the integration and in both dashboards; the note about
-support where people look."""
+support in the README and dashboards, not in the dialogs."""
 import json
 import re
 from pathlib import Path
@@ -48,13 +48,10 @@ def test_the_product_names_are_never_translated():
         assert "cozify han reader" not in json.dumps(d, ensure_ascii=False).lower(), lang
 
 
-def test_the_note_about_support_is_shown_where_people_look():
+def test_the_note_about_support_is_in_the_readme_and_dashboards_not_in_the_dialogs():
     for lang, words in SUPPORT.items():
         d = json.loads((BASE / "translations" / f"{lang}.json").read_text(encoding="utf-8"))
-        steps = d["options"]["step"]
-        for text in (d["config"]["step"]["user"]["description"], steps["init"]["description"],
-                     steps["report"]["description"], steps["han_report"]["description"]):
-            assert words in text and "'" not in text, lang
+        assert words not in json.dumps(d, ensure_ascii=False), lang
     for name in STRATEGIES:
         js = (BASE / "frontend" / name).read_text(encoding="utf-8")
         assert all(words in js for words in SUPPORT.values()) and 'T(l, "disclaimer")' in js, name

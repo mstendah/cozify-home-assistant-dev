@@ -9,9 +9,10 @@ rules:
     status: done
     comment: >-
       A Cozify HAN is read every 5 s by default (the user's choice in the options), with the HAN's event stream
-      in between; a Cozify HUB every 2 s on the local network and 5 s through the cloud, asking the hub only for what changed; appliance learning
-      polls nothing and follows the meter's state changes (the optional shared appliance library is read at most once a day, only when the
-      user has switched it on and only once a repository is set).
+      in between; a Cozify HUB every 2 s on the local network and 5 s through the cloud, asking the hub only for what changed
+      (10 min up to 1 h after the cloud refuses remote use, and a search for the hub on the local network every 10 min);
+      appliance learning polls nothing and follows the meter's state changes (the optional shared appliance library is read
+      at most once a day, only when the user has switched it on and only once a repository is set).
   brands: done
   common-modules: done
   config-flow: done
@@ -72,13 +73,16 @@ rules:
   discovery:
     status: done
     comment: >-
-      A Cozify HAN is found over mDNS (_cozify._tcp with its vendor and model TXT records) and DHCP
-      (cozify-han-*). A Cozify HUB is found over DHCP (host name Cozify*, the vendor's MAC prefix, and the MAC
-      addresses of its registered devices); its announcement over mDNS carries nothing to match it by. Appliance
-      learning reads other entities and has nothing to discover.
+      A Cozify HAN over mDNS (_cozify._tcp with its vendor and model TXT records) and DHCP (cozify-han-*); a Cozify
+      HUB over mDNS (_cozify._tcp: today's "Cozify Hub" TXT key by the service type, or vendor and model like the HAN)
+      and DHCP (host name Cozify*, the vendor's MAC prefix, and the MAC addresses of its registered devices), on both
+      paths identified by its local /hub. Appliance learning reads other entities and has nothing to discover.
   discovery-update-info:
     status: done
-    comment: A Cozify HAN's and a Cozify HUB's changed address is taken from discovery (a hub is matched by the MAC address in its id).
+    comment: >-
+      A Cozify HAN's and a Cozify HUB's changed address is taken from discovery (over DHCP a hub is matched by the
+      MAC address in its id), and a Cozify HUB used through the cloud turns local with it; appliance learning has
+      no address.
   docs-data-update: done
   docs-examples:
     status: done
@@ -106,17 +110,24 @@ rules:
     comment: Done for a Cozify HUB (what the hub reports beyond the curated entities, and rarely used readings, are diagnostic and disabled by default); not yet checked for a Cozify HAN and appliance learning.
   entity-translations:
     status: todo
-    comment: Appliance learning's and a Cozify HUB's entities are translated (English, Swedish, Finnish; a HUB's names a user types or the hub gives stay as they are); a Cozify HAN's entities take their names from a data file.
+    comment: Appliance learning's and a Cozify HUB's entities are translated (English, Swedish, Finnish; a HUB's names a user types or the hub gives stay as they are), the HUB's Connection sensor included; a Cozify HAN's entities take their names from a data file.
   exception-translations:
     status: todo
     comment: The actions' and the take-over's exceptions are translated (strings.json exceptions); the setup and update errors of a Cozify HAN's and a Cozify HUB's coordinators are still plain text.
-  icon-translations: todo
+  icon-translations:
+    status: todo
+    comment: >-
+      icons.json has a Cozify HUB's Connection sensor (an icon per state); the other entities still set their icon
+      in code.
   reconfiguration-flow:
     status: todo
     comment: A Cozify HAN's address and appliance learning's meter can be changed; a Cozify HUB's address can be changed in its options (checked against the hub) but has no reconfigure flow yet.
   repair-issues:
     status: todo
-    comment: Appliance learning raises repair issues (rooms that belong to no meter, household questions unanswered, a device that is the same as an appliance); a Cozify HAN and a Cozify HUB raise none yet.
+    comment: >-
+      Appliance learning raises repair issues (rooms that belong to no meter, household questions unanswered, a
+      device that is the same as an appliance); a Cozify HUB used through the cloud raises one when the cloud
+      refuses remote use (not available for the hub, or no rights / an inactive hub); a Cozify HAN raises none yet.
   stale-devices:
     status: todo
     comment: A device removed from a Cozify HUB stays until it is deleted by hand.

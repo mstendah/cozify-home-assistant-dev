@@ -20,17 +20,18 @@ from .api import (
     CozifyHubAuth,
     CozifyHubAuthError,
     CozifyHubConnectionError,
-    token_expiry,
+    CozifyHubRemoteRefused,
 )
 from .const import (
     AUTH_FAILURES_BEFORE_REAUTH,
     API_ENVIRONMENT_PRODUCTION,
     CONF_API_ENVIRONMENT,
     CONF_CLOUD_TOKEN,
-    CONF_CONNECTION_MODE,
+    CONF_CLOUD_URL,
     CONF_HUB_ID,
     CONF_HUB_TOKEN,
     CONF_HUB_VERSION,
+    CONNECTION_MODE_CLOUD,
     CONNECTION_MODE_LOCAL,
     DEFAULT_SCAN_INTERVAL_CLOUD,
     DEFAULT_SCAN_INTERVAL_LOCAL,
@@ -39,8 +40,8 @@ from .const import (
     HUB_KEY_RETRY_S,
     META_REFRESH_S,
     SIGNAL_ALERT,
-    TOKEN_REFRESH_MARGIN_S,
 )
+from .connection import async_clear_refusal, async_record_refusal
 
 try:
     from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
@@ -132,11 +133,30 @@ class CozifyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # the on-states of scenes and rules last announced (None until the first poll: nothing is announced then)
         self._scene_seen: dict[str, bool] | None = None
         self._rule_seen: dict[str, bool] | None = None
-        interval = (DEFAULT_SCAN_INTERVAL_LOCAL
-                    if connection_mode == CONNECTION_MODE_LOCAL
-                    else DEFAULT_SCAN_INTERVAL_CLOUD)
+        self.connection_mode = connection_mode
+        self.remote_refused: str | None = None  # the relay's last refusal (an issue is open), else None
+        self._interval = (DEFAULT_SCAN_INTERVAL_LOCAL
+                          if connection_mode == CONNECTION_MODE_LOCAL
+                          else DEFAULT_SCAN_INTERVAL_CLOUD)
         super().__init__(hass, _LOGGER, config_entry=entry, name=f"{DOMAIN}_{hub_name}",
-                         update_interval=interval, always_update=False)
+                         update_interval=self._interval, always_update=False)
+
+    def _refused(self, err: CozifyHubRemoteRefused) -> UpdateFailed:
+        """The relay refused: a repair issue, and the next attempt later each time (connection.py)."""
+        self.remote_refused = err.reason
+        self.update_interval = async_record_refusal(self.hass, self._entry, err.reason)
+        return UpdateFailed(f"Cozify HUB through the cloud: {err}")
+
+    def _answered(self) -> None:
+        if self.remote_refused is not None:
+            async_clear_refusal(self.hass, self._entry)
+            self.remote_refused = None
+            self.update_interval = self._interval
+        if (self.connection_mode == CONNECTION_MODE_CLOUD
+                and self._entry.data.get(CONF_CLOUD_URL) != self.api.cloud_url):
+            # the cloud that answers for the hub, for the next start (it may have moved with its firmware)
+            self.hass.config_entries.async_update_entry(
+                self._entry, data={**self._entry.data, CONF_CLOUD_URL: self.api.cloud_url})
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Ask the hub what changed and keep it.
@@ -144,8 +164,6 @@ class CozifyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         Every failure is raised as UpdateFailed (UpdateFailedUnreachable when the hub does not answer),
         so the coordinator logs once when the hub is lost and once when it is back, not on every poll.
         """
-        await self._maybe_refresh_token()
-        await self._maybe_renew_hub_key()
         try:
             try:
                 delta = await self._poll_once()
@@ -161,6 +179,8 @@ class CozifyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             raise UpdateFailed(
                 f"The Cozify HUB refused the key ({self._auth_failures}/{AUTH_FAILURES_BEFORE_REAUTH}): {err}"
             ) from err
+        except CozifyHubRemoteRefused as err:
+            raise self._refused(err) from err
         except CozifyHubConnectionError as err:
             raise UpdateFailedUnreachable(f"Cozify HUB not answering: {err}") from err
         except CozifyHubApiError as err:
@@ -168,6 +188,7 @@ class CozifyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if not _is_delta(delta):
             raise UpdateFailed(f"Cozify HUB: unexpected answer to the poll ({type(delta).__name__})")
         self._auth_failures = 0
+        self._answered()
         self._apply_delta(delta)
         return self._view()
 
@@ -282,7 +303,7 @@ class CozifyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.hass.bus.async_fire(EVENT_HUB, {"hub_id": self.hub_id, "type": kind, "object_id": object_id,
                                              "name": name or object_id, **extra})
 
-    # ── Credentials: renewed before they expire ──
+    # ── Credentials: a refused hub key is fetched again (connection.py renews them before they expire) ──
 
     def _cloud(self) -> CozifyHubAuth:
         return CozifyHubAuth(async_get_clientsession(self.hass),
@@ -308,37 +329,9 @@ class CozifyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return False
         if key != self._entry.data.get(CONF_HUB_TOKEN):
             _LOGGER.info("Using a renewed key for the Cozify HUB (%s)", reason)
-            self.api.update_credentials(hub_token=key)
+            self.api.set_tokens(None, key)
             self.hass.config_entries.async_update_entry(self._entry, data={**self._entry.data, CONF_HUB_TOKEN: key})
         return True
-
-    async def _maybe_refresh_token(self) -> None:
-        """Renew the cloud session before it expires (it lives four weeks)."""
-        token = self._entry.data.get(CONF_CLOUD_TOKEN)
-        expiry = token_expiry(token)
-        if not token or expiry is None or expiry - time.time() > TOKEN_REFRESH_MARGIN_S:
-            return
-        try:
-            new = await self._cloud().refresh_session(token)
-        except CozifyHubAuthError:
-            if self._entry.data.get(CONF_CONNECTION_MODE, CONNECTION_MODE_LOCAL) == CONNECTION_MODE_LOCAL:
-                _LOGGER.debug("The cloud session has expired; the local hub key is still used")
-                return
-            raise ConfigEntryAuthFailed("The Cozify cloud session has expired") from None
-        except CozifyHubApiError as err:
-            _LOGGER.debug("The cloud session was not renewed: %s", err)
-            return
-        self.api.update_credentials(cloud_token=new)
-        self.hass.config_entries.async_update_entry(self._entry, data={**self._entry.data, CONF_CLOUD_TOKEN: new})
-        # the old session is signed out: make sure the hub key is the current one
-        await self._refresh_hub_key("the cloud session was renewed", force=True)
-
-    async def _maybe_renew_hub_key(self) -> None:
-        """A hub key expires like the session it was fetched with: renew it before it does."""
-        expiry = token_expiry(self._entry.data.get(CONF_HUB_TOKEN))
-        if expiry is None or expiry - time.time() > TOKEN_REFRESH_MARGIN_S:
-            return
-        await self._refresh_hub_key("the hub key expires soon")
 
     # ── Areas ──
 

@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Cozify",
-        "description": "What do you want to add?\n\nCozify supports this integration on a best-effort basis. It is a contribution to the ecosystem by Cozify and open to the community for further development.",
+        "description": "What do you want to add?",
         "menu_options": {
           "move": "Move from the Cozify HAN or Cozify HUB integration",
           "han": "Cozify HAN",
@@ -21,7 +21,7 @@
       },
       "han": {
         "title": "Cozify HAN",
-        "description": "Enter the IP address of your Cozify HAN. Usually you do not need to: Home Assistant finds the HAN on your network by itself.\n\nCozify supports this integration on a best-effort basis. It is a contribution to the ecosystem by Cozify and open to the community for further development.",
+        "description": "Enter the IP address of your Cozify HAN. Usually you do not need to: Home Assistant finds the HAN on your network by itself.",
         "data": {
           "host": "IP address",
           "name": "Name of this place (optional)"
@@ -34,10 +34,6 @@
           "name": "Name of this place (optional)"
         }
       },
-      "hub_discovery_confirm": {
-        "title": "Cozify HUB",
-        "description": "Found {name} at {host}. Set it up? You sign in with your Cozify account next."
-      },
       "han_reconfigure": {
         "title": "Cozify HAN",
         "description": "A new IP address for this Cozify HAN. The HAN that answers there must be the same one.",
@@ -47,9 +43,38 @@
       },
       "hub": {
         "title": "Connect a Cozify HUB",
-        "description": "Enter the e-mail address of your Cozify account. A sign-in code is sent to it.\n\nCozify supports this integration on a best-effort basis. It is a contribution to the ecosystem by Cozify and open to the community for further development.",
+        "description": "Enter the e-mail address of your Cozify account. A sign-in code is sent to it.",
         "data": {
           "email": "E-mail address"
+        }
+      },
+      "hub_account": {
+        "title": "Connect a Cozify HUB",
+        "description": "Choose a Cozify account Home Assistant is signed in to already (no sign-in code needed), or enter the e-mail address of another account.",
+        "data": {
+          "account": "Signed-in account",
+          "email": "Or another account's e-mail address"
+        },
+        "data_description": {
+          "email": "A sign-in code is sent to it."
+        }
+      },
+      "hub_discovery": {
+        "title": "Cozify HUB found",
+        "description": "Found the Cozify HUB {hub_name} at {host}. Enter the e-mail address of the Cozify account the hub belongs to. A sign-in code is sent to it.",
+        "data": {
+          "email": "E-mail address"
+        }
+      },
+      "hub_discovery_account": {
+        "title": "Cozify HUB found",
+        "description": "Found the Cozify HUB {hub_name} at {host}. Choose the Cozify account the hub belongs to, if Home Assistant is signed in to it already (no sign-in code needed), or enter the e-mail address of another account.",
+        "data": {
+          "account": "Signed-in account",
+          "email": "Or another account's e-mail address"
+        },
+        "data_description": {
+          "email": "A sign-in code is sent to it."
         }
       },
       "otp": {
@@ -66,6 +91,14 @@
           "hub_ip": "The HUB's IP address (e.g. 192.0.2.75)"
         }
       },
+      "hub_remote": {
+        "title": "HUB not found on this network",
+        "description": "{hub_name} did not answer on the network Home Assistant is on, but the Cozify cloud reaches it. Use the remote connection through the Cozify cloud, or enter the HUB's local IP address.",
+        "menu_options": {
+          "hub_remote_use": "Remote connection through the Cozify cloud (a paid feature of the HUB; slower; switches to local automatically as soon as the HUB is found on the network)",
+          "hub_ip": "Enter the HUB's IP address"
+        }
+      },
       "reauth_confirm": {
         "title": "Sign in to Cozify again",
         "description": "The hub refused the stored key. Enter the e-mail address of your Cozify account to get a new sign-in code.",
@@ -75,7 +108,7 @@
       },
       "pick_hub": {
         "title": "Choose the HUB",
-        "description": "These HUBs on your Cozify account are not set up yet. The address shown is where the HUB was found on your network; a HUB without one asks for its address next.",
+        "description": "These HUBs on your Cozify account are not set up yet. The address shown is where the HUB was found on your network; for a HUB without one, the remote connection through the Cozify cloud or its address is asked next.",
         "data": {
           "hub_id": "HUB",
           "hub_ip": "Or the HUB's IP address"
@@ -86,7 +119,7 @@
       },
       "energy": {
         "title": "Appliance learning",
-        "description": "Appliance learning recognises which appliances use the electricity from the readings of your house meter, entirely inside Home Assistant. Where do the readings come from?\n\nCozify supports this integration on a best-effort basis. It is a contribution to the ecosystem by Cozify and open to the community for further development.",
+        "description": "Appliance learning recognises which appliances use the electricity from the readings of your house meter, entirely inside Home Assistant. Where do the readings come from?",
         "menu_options": {
           "energy_takeover": "Take over the appliance learning of a Cozify HAN entry",
           "energy_han": "A Cozify HAN",
@@ -206,10 +239,14 @@
       "no_hubs": "No HUBs were found on the account.",
       "unknown": "Unexpected error. See the logs.",
       "invalid_email": "The Cozify cloud did not accept this e-mail address.",
+      "account_signed_out": "The sign-in of this account has expired. A sign-in code is sent to the address below.",
       "hub_not_on_account": "This HUB answers at this address, but it is not on the Cozify account you signed in with.",
       "hub_not_found": "Nothing answers at this address. Check the IP address and that the HUB is on the same network as Home Assistant.",
       "not_a_hub": "Something answers at this address, but it is not a Cozify HUB.",
       "wrong_hub": "A different HUB answers at this address. Enter the address of the HUB you chose.",
+      "remote_not_allowed": "The HUB was not found on this network, and remote use through the Cozify cloud is not available for this HUB (a paid feature). Enter the HUB's local IP address.",
+      "remote_refused": "The HUB was not found on this network, and the Cozify cloud refused remote use of it (no rights to the HUB, or the HUB is inactive). Enter the HUB's local IP address.",
+      "hub_offline": "The HUB was not found on this network, and it is not connected to the Cozify cloud either (offline). Check that the HUB is on, or enter its local IP address.",
       "cloud_incomplete": "The Cozify cloud did not list all of the account's HUBs. Try again in a moment.",
       "no_choice": "Choose a HUB or enter an IP address.",
       "no_identity": "The device answered, but did not tell which Cozify HAN it is.",
@@ -230,14 +267,13 @@
       "nothing_to_move": "There is no Cozify HAN or Cozify HUB entry to move.",
       "hub_reconfigure": "To change the address of a Cozify HUB, add the HUB again: its entry takes the new address.",
       "han_cannot_connect": "Found a Cozify HAN but could not connect to it.",
-      "not_a_hub": "This device is not a Cozify HUB."
+      "not_a_hub": "No Cozify HUB answers at the announced address."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Cozify",
-        "description": "Cozify supports this integration on a best-effort basis. It is a contribution to the ecosystem by Cozify and open to the community for further development.",
         "menu_options": {
           "general": "Integration: update interval, live stream, entity names",
           "pricing": "Price and tariffs: margin, transfer, tax, fees",
@@ -337,7 +373,7 @@
       },
       "han_report": {
         "title": "Report a problem",
-        "description": "Tell what is wrong in your own words. The next page gives you a finished mail to {address} with the data needed to find the fault. Nothing is sent from here: your own mail app sends it, and you see everything first.\n\nNever included: serial number, network addresses, Wi-Fi name, passwords or keys, mail addresses, and the names of rooms and other devices.\n\nCozify supports this integration on a best-effort basis. It is a contribution to the ecosystem by Cozify and open to the community for further development.",
+        "description": "Tell what is wrong in your own words. The next page gives you a finished mail to {address} with the data needed to find the fault. Nothing is sent from here: your own mail app sends it, and you see everything first.\n\nNever included: serial number, network addresses, Wi-Fi name, passwords or keys, mail addresses, and the names of rooms and other devices.",
         "data": {
           "report_area": "What is it about?",
           "report_when": "When did it happen?",
@@ -410,7 +446,7 @@
       },
       "report": {
         "title": "Report a problem",
-        "description": "Tell what is wrong in your own words. The next page gives you a finished mail to {address} with the data needed to find the fault. Nothing is sent from here: your own mail app sends it, and you see everything first.\n\nNever included: serial number, network addresses, Wi-Fi name, passwords or keys, mail addresses, and the names of rooms and other devices.\n\nCozify supports this integration on a best-effort basis. It is a contribution to the ecosystem by Cozify and open to the community for further development.",
+        "description": "Tell what is wrong in your own words. The next page gives you a finished mail to {address} with the data needed to find the fault. Nothing is sent from here: your own mail app sends it, and you see everything first.\n\nNever included: serial number, network addresses, Wi-Fi name, passwords or keys, mail addresses, and the names of rooms and other devices.",
         "data": {
           "report_area": "What is it about?",
           "report_when": "When did it happen?",
@@ -424,7 +460,7 @@
       },
       "hub_report": {
         "title": "Report a problem",
-        "description": "Tell what is wrong in your own words. The next page gives you a finished mail to {address} with the data needed to find the fault. Nothing is sent from here: your own mail app sends it, and you see everything first.\n\nSent on purpose: the ID of this HUB, so that support can find it. Never included: other serial numbers, network addresses, MAC addresses, Wi-Fi name, passwords or keys, mail addresses, entity ids, and the names of rooms, devices, rules and scenes (they are written as device 1, rule 1 and so on).\n\nCozify supports this integration on a best-effort basis. It is a contribution to the ecosystem by Cozify and open to the community for further development.",
+        "description": "Tell what is wrong in your own words. The next page gives you a finished mail to {address} with the data needed to find the fault. Nothing is sent from here: your own mail app sends it, and you see everything first.\n\nSent on purpose: the ID of this HUB, so that support can find it. Never included: other serial numbers, network addresses, MAC addresses, Wi-Fi name, passwords or keys, mail addresses, entity ids, and the names of rooms, devices, rules and scenes (they are written as device 1, rule 1 and so on).",
         "data": {
           "report_area": "What is it about?",
           "report_when": "When did it happen?",
@@ -657,6 +693,14 @@
       },
       "hub_microphone_volume": {
         "name": "Microphone volume"
+      },
+      "connection": {
+        "name": "Connection",
+        "state": {
+          "local": "Local",
+          "remote": "Remote (Cozify cloud)",
+          "offline": "Offline"
+        }
       }
     },
     "select": {
@@ -1045,6 +1089,14 @@
     "same_appliance": {
       "title": "Is {device} the same as {appliance}?",
       "description": "The measured device {device} switches at the same time and at the same power as {appliance}. If it is a plug in front of that appliance: open the appliances page of the Cozify Energy dashboard, pick {device}, type {appliance} as the new name and press Rename. The two become one, measured exactly. If they are different things, ignore this."
+    },
+    "remote_not_allowed": {
+      "title": "Remote use not available for {hub_name}",
+      "description": "{hub_name} is set up to be reached remotely through the Cozify cloud, but remote use is not available for this HUB (a paid feature of the HUB). Home Assistant tries again less often and switches to the local connection by itself as soon as the HUB is found on the network. Turn remote use on for the HUB, or connect it to the same network as Home Assistant."
+    },
+    "remote_refused": {
+      "title": "The Cozify cloud refused remote use of {hub_name}",
+      "description": "{hub_name} is set up to be reached remotely through the Cozify cloud, but the cloud refused: the account has no rights to the HUB, or the HUB is inactive. Home Assistant tries again less often and switches to the local connection by itself as soon as the HUB is found on the network."
     }
   },
   "selector": {
