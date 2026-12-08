@@ -24,6 +24,11 @@ KIND_HUB = "hub"            # one Cozify HUB and the devices behind it
 KIND_ENERGY = "energy"      # appliance learning from one house meter
 KINDS = (KIND_HAN, KIND_HUB, KIND_ENERGY)
 
+# Entity names (docs/ENTITY_NAMES_STANDARD.md): the option `entity_names` of every kind, English by default.
+ENTITY_NAMES = "entity_names"
+NAMES_ENGLISH = "english"
+NAMES_LANGUAGE = "language"
+
 # The integrations this one replaces (taken over, see takeover.py)
 OLD_HAN_DOMAIN = "cozify_han"
 OLD_HUB_DOMAIN = "cozify_hub"

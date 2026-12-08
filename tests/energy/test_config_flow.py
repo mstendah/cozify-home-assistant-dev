@@ -47,7 +47,8 @@ async def test_any_meter_with_its_sensors(hass, mock_meter):
     assert done["type"] is FlowResultType.CREATE_ENTRY and done["title"] == "Cozify Energy"
     assert done["data"] == METER_DATA
     assert done["options"] == {"household_heating": "electric", "household_appliances": ["sauna"],
-                               "household_models": {"sauna": "Harvia KIP90"}, "setup_done": True}
+                               "household_models": {"sauna": "Harvia KIP90"}, "setup_done": True,
+                               "entity_names": "english"}
     await hass.async_block_till_done()
     # the same meter twice is refused
     menu = await _menu(hass)
@@ -63,7 +64,7 @@ async def test_one_total_is_enough(hass, mock_meter):
     result = await hass.config_entries.flow.async_configure(form["flow_id"], {"power_l1": TOTAL})
     done = await _finish(hass, result)
     assert done["data"]["power"] == [TOTAL] and done["data"]["export"] == []
-    assert done["options"] == {"setup_done": True}
+    assert done["options"] == {"setup_done": True, "entity_names": "english"}
 
 
 async def test_wrong_sensors_are_named(hass, mock_meter):

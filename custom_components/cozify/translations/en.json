@@ -248,7 +248,8 @@
           "learning": "Devices that help: hints, known loads, devices to leave out",
           "report": "Report a problem: a finished mail to support",
           "hub_settings": "Settings: address, read-only, entity names",
-          "hub_report": "Report a problem: a finished mail to support"
+          "hub_report": "Report a problem: a finished mail to support",
+          "names": "Entity names: English or the language of Home Assistant"
         }
       },
       "general": {
@@ -437,6 +438,15 @@
           "read_only": "Nothing is sent to the hub. Lights, switches, thermostats, curtains, valves, fans, air conditioners and scenes are not made while it is on and come back with their history when it is turned off; their state is shown as sensors instead.",
           "entity_names": "Names of the sensors and other entities. Entity ids stay English and the same either way. Names you gave yourself are never changed.",
           "invert_covers": "Turn on if your curtains show open when they are closed. Applies to the position, open and close, and the read-only position sensor."
+        }
+      },
+      "names": {
+        "title": "Appliance learning",
+        "data": {
+          "entity_names": "Entity names"
+        },
+        "data_description": {
+          "entity_names": "Names of the sensors, selections and other entities. Entity ids stay English and the same either way. Names you gave yourself are never changed."
         }
       }
     },

@@ -248,7 +248,8 @@
           "learning": "Avustavat laitteet: vihjeet, tunnetut kuormat, pois jätettävät",
           "report": "Ilmoita viasta: valmis sähköposti tukeen",
           "hub_settings": "Asetukset: osoite, vain luku, entiteettien nimet",
-          "hub_report": "Ilmoita ongelmasta: valmis sähköposti tukeen"
+          "hub_report": "Ilmoita ongelmasta: valmis sähköposti tukeen",
+          "names": "Entiteettien nimet: englanti tai Home Assistantin kieli"
         }
       },
       "general": {
@@ -437,6 +438,15 @@
           "read_only": "Keskittimeen ei lähetetä mitään. Valoja, kytkimiä, termostaatteja, verhoja, venttiileitä, tuulettimia, ilmastointilaitteita ja tunnelmia ei luoda, kun tämä on päällä, ja ne palaavat historiansa kanssa, kun se kytketään pois; niiden tila näytetään antureina.",
           "entity_names": "Anturien ja muiden entiteettien nimet. Entiteettien tunnisteet pysyvät englanninkielisinä ja samoina kummassakin tapauksessa. Itse antamiasi nimiä ei koskaan muuteta.",
           "invert_covers": "Kytke päälle, jos verhosi näkyvät avoimina, kun ne ovat kiinni. Koskee asentoa, avaamista ja sulkemista sekä vain luku -asentoanturia."
+        }
+      },
+      "names": {
+        "title": "Laitteiden oppiminen",
+        "data": {
+          "entity_names": "Entiteettien nimet"
+        },
+        "data_description": {
+          "entity_names": "Antureiden, valintojen ja muiden entiteettien nimet. Entiteettien tunnisteet pysyvät englanninkielisinä ja samoina kummallakin valinnalla. Itse antamiasi nimiä ei koskaan muuteta."
         }
       }
     },

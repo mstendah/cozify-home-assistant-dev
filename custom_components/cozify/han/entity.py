@@ -23,11 +23,11 @@ class CozifyBaseEntity(CoordinatorEntity):
 
     @property
     def name(self):
-        """The name after the device name: English, or Swedish or Finnish per the entity_names option."""
+        """The name after the device name: English (the default), or Swedish or Finnish per the entity_names option."""
         english = getattr(self, "_attr_name", None)
         if english is None:
             return None
-        if self.hass is not None and self._entry.options.get(ENTITY_NAMES, NAMES_LANGUAGE) != NAMES_ENGLISH:
+        if self.hass is not None and self._entry.options.get(ENTITY_NAMES, NAMES_ENGLISH) == NAMES_LANGUAGE:
             english = local_name(english, self.hass.config.language)
         return english[len(NAME_PREFIX):] if english.startswith(NAME_PREFIX) else english
 

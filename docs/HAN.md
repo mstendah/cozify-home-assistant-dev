@@ -34,7 +34,7 @@ The address can be changed later with **Reconfigure** (⋮ on the entry); discov
 |---|---|---|
 | **Update interval (s)** | 5 | How often the meter is read when there is no live stream, 5 to 60 seconds. |
 | **Live stream (SSE) when the HAN supports it, polling as fallback (experimental)** | on | Readings pushed by the HAN over `GET /sse`. Without `/sse`, or when the stream stops, the integration polls. |
-| **Entity names** | Home Assistant's language | *English* or *Home Assistant's language* for the names of the sensors and other entities. Entity ids stay the same. A HAN set up before this option existed keeps English until it is changed here. |
+| **Entity names** | English | *English* or *Home Assistant's language* for the names of the sensors and other entities. Entity ids stay the same. A HAN moved from Cozify HAN 1.1.1 or later that followed the language keeps following it until it is changed here. |
 
 **Price and tariffs** (four short pages). Amounts include VAT; decimals can be written with a comma or a point; leave 0 for what does not apply.
 

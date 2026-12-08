@@ -1,6 +1,8 @@
 """Constants of appliance learning (entries of kind "energy")."""
 
-from ..const import DOMAIN, KIND, KIND_ENERGY, KIND_HAN, KIND_HUB, OLD_HAN_DOMAIN  # noqa: F401
+from ..const import (  # noqa: F401
+    DOMAIN, ENTITY_NAMES, KIND, KIND_ENERGY, KIND_HAN, KIND_HUB, NAMES_ENGLISH, NAMES_LANGUAGE, OLD_HAN_DOMAIN,
+)
 
 NAME = "Cozify Energy"
 

@@ -271,5 +271,9 @@ def test_the_database_moves_once_and_never_over_another(tmp_path):
 
 
 async def test_options_from_a_han_without_learning_settings(hass):
-    han = MockConfigEntry(domain="cozify_han", options={"update_interval": "fast"})
-    assert takeover.options_from(han) == {}
+    han = MockConfigEntry(domain="cozify_han", options={"update_interval": "fast"}, minor_version=3)
+    assert takeover.options_from(han) == {"entity_names": "language"}      # 1.1.1 and later: the language
+    early = MockConfigEntry(domain="cozify_han", options={"update_interval": "fast"}, minor_version=1)
+    assert takeover.options_from(early) == {"entity_names": "english"}     # before 1.1.1: English
+    chosen = MockConfigEntry(domain="cozify_han", options={"entity_names": "english"}, minor_version=3)
+    assert takeover.options_from(chosen) == {"entity_names": "english"}    # a choice of the user is kept

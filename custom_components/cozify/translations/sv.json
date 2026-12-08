@@ -248,7 +248,8 @@
           "learning": "Enheter som hjälper: ledtrådar, kända laster, enheter att utesluta",
           "report": "Rapportera ett fel: ett färdigt mejl till supporten",
           "hub_settings": "Inställningar: adress, skrivskyddat, entitetsnamn",
-          "hub_report": "Rapportera ett problem: ett färdigt e-postmeddelande till supporten"
+          "hub_report": "Rapportera ett problem: ett färdigt e-postmeddelande till supporten",
+          "names": "Entitetsnamn: engelska eller Home Assistants språk"
         }
       },
       "general": {
@@ -437,6 +438,15 @@
           "read_only": "Inget skickas till hubben. Lampor, strömbrytare, termostater, gardiner, ventiler, fläktar, luftkonditionering och scener skapas inte medan det är på och kommer tillbaka med sin historik när det stängs av; deras tillstånd visas som sensorer i stället.",
           "entity_names": "Namn på sensorer och andra entiteter. Entitets-id:n förblir engelska och desamma i båda fallen. Namn du själv har gett ändras aldrig.",
           "invert_covers": "Slå på om dina gardiner visas som öppna när de är stängda. Gäller läget, öppna och stäng samt den skrivskyddade lägessensorn."
+        }
+      },
+      "names": {
+        "title": "Apparatinlärning",
+        "data": {
+          "entity_names": "Entitetsnamn"
+        },
+        "data_description": {
+          "entity_names": "Namnen på sensorerna, valen och de andra entiteterna. Entitets-id:n förblir engelska och desamma oavsett val. Namn du själv har gett ändras aldrig."
         }
       }
     },

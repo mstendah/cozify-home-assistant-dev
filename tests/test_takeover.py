@@ -135,7 +135,7 @@ async def test_a_cozify_han_entry_moves_with_its_entities_and_device(hass, mock_
     entry = await _moved(hass, HAN_ID)
     assert entry.state is ConfigEntryState.LOADED and entry.title == "Cozify HAN" and entry.unique_id == UUID
     assert entry.data == {"host": HOST, "kind": "han", MOVED_FROM: HAN_ID}             # the move is done
-    assert entry.options == {"prefer_sse": False, "price_margin": 0.5}
+    assert entry.options == {"prefer_sse": False, "price_margin": 0.5, "entity_names": "language"}   # the names it had
 
     moved = _entities(hass, entry.entry_id)
     assert set(HAN_ENTITIES.values()) <= set(moved)                                    # the same entity ids

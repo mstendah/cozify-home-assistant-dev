@@ -28,7 +28,7 @@ from homeassistant.helpers.entity import entity_sources
 from ..common import device_kwargs, entries
 from ..const import KIND_HAN, MOVED_FROM
 from ..takeover import finish_device, new_device_of, move_entity
-from .const import DOMAIN, HAN_DOMAIN, HISTORY_STEP, KIND_ENERGY, TAKEOVER
+from .const import DOMAIN, ENTITY_NAMES, HAN_DOMAIN, HISTORY_STEP, KIND_ENERGY, NAMES_ENGLISH, NAMES_LANGUAGE, TAKEOVER
 from .entity import device_info
 
 _LOGGER = logging.getLogger(__name__)
@@ -91,6 +91,9 @@ def options_from(han_entry) -> dict:
     options = {k: han_entry.options[k] for k in LEARNING_OPTIONS if k in han_entry.options}
     if isinstance(han_entry.options.get("update_interval"), (int, float)):
         options[HISTORY_STEP] = han_entry.options["update_interval"]     # history was recorded at this pace
+    # the entities keep the names they had: English before Cozify HAN 1.1.1, then the language of Home Assistant
+    options[ENTITY_NAMES] = han_entry.options.get(
+        ENTITY_NAMES, NAMES_ENGLISH if han_entry.minor_version < 2 else NAMES_LANGUAGE)
     return options
 
 

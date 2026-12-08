@@ -1,0 +1,217 @@
+{
+ "devices": {
+  "energy_nilm_entry": {
+   "manufacturer": "Cozify",
+   "model": "Appliance learning",
+   "name": "Cozify Energy"
+  }
+ },
+ "entities": {
+  "nilm_active": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "sensor.cozify_energy_active_appliances",
+   "friendly_name": "Cozify Energy Active appliances",
+   "options": [],
+   "original_name": "Active appliances",
+   "platform": "sensor"
+  },
+  "nilm_base": {
+   "device_class": "power",
+   "entity_category": null,
+   "entity_id": "sensor.cozify_energy_always_on_power",
+   "friendly_name": "Cozify Energy Always on power",
+   "options": [],
+   "original_name": "Always on power",
+   "platform": "sensor"
+  },
+  "nilm_category": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "select.cozify_energy_appliance_category",
+   "friendly_name": "Cozify Energy Appliance category",
+   "options": [
+    "other",
+    "heating",
+    "sauna",
+    "kitchen",
+    "laundry",
+    "cooling",
+    "water",
+    "ev"
+   ],
+   "original_name": "Appliance category",
+   "platform": "select"
+  },
+  "nilm_choice_1": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "button.cozify_energy_suggested_name_1",
+   "friendly_name": "Cozify Energy Suggested name 1",
+   "options": [],
+   "original_name": "Suggested name 1",
+   "platform": "button"
+  },
+  "nilm_choice_2": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "button.cozify_energy_suggested_name_2",
+   "friendly_name": "Cozify Energy Suggested name 2",
+   "options": [],
+   "original_name": "Suggested name 2",
+   "platform": "button"
+  },
+  "nilm_choice_3": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "button.cozify_energy_suggested_name_3",
+   "friendly_name": "Cozify Energy Suggested name 3",
+   "options": [],
+   "original_name": "Suggested name 3",
+   "platform": "button"
+  },
+  "nilm_confirm": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "button.cozify_energy_confirm_appliance",
+   "friendly_name": "Cozify Energy Confirm appliance",
+   "options": [],
+   "original_name": "Confirm appliance",
+   "platform": "button"
+  },
+  "nilm_edit": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "select.cozify_energy_appliance_to_change",
+   "friendly_name": "Cozify Energy Appliance to change",
+   "options": [
+    "\u2013"
+   ],
+   "original_name": "Appliance to change",
+   "platform": "select"
+  },
+  "nilm_edit_name": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "text.cozify_energy_new_appliance_name",
+   "friendly_name": "Cozify Energy New appliance name",
+   "options": [],
+   "original_name": "New appliance name",
+   "platform": "text"
+  },
+  "nilm_forget": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "button.cozify_energy_remove_appliance",
+   "friendly_name": "Cozify Energy Remove appliance",
+   "options": [],
+   "original_name": "Remove appliance",
+   "platform": "button"
+  },
+  "nilm_ignore": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "button.cozify_energy_ignore_event",
+   "friendly_name": "Cozify Energy Ignore event",
+   "options": [],
+   "original_name": "Ignore event",
+   "platform": "button"
+  },
+  "nilm_label": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "button.cozify_energy_name_event",
+   "friendly_name": "Cozify Energy Name event",
+   "options": [],
+   "original_name": "Name event",
+   "platform": "button"
+  },
+  "nilm_last": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "sensor.cozify_energy_last_appliance_event",
+   "friendly_name": "Cozify Energy Last appliance event",
+   "options": [],
+   "original_name": "Last appliance event",
+   "platform": "sensor"
+  },
+  "nilm_name": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "text.cozify_energy_appliance_name",
+   "friendly_name": "Cozify Energy Appliance name",
+   "options": [],
+   "original_name": "Appliance name",
+   "platform": "text"
+  },
+  "nilm_period": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "select.cozify_energy_consumption_period",
+   "friendly_name": "Cozify Energy Consumption period",
+   "options": [
+    "today",
+    "week",
+    "month"
+   ],
+   "original_name": "Consumption period",
+   "platform": "select"
+  },
+  "nilm_pick": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "select.cozify_energy_event_to_name",
+   "friendly_name": "Cozify Energy Event to name",
+   "options": [
+    "\u2013"
+   ],
+   "original_name": "Event to name",
+   "platform": "select"
+  },
+  "nilm_rename": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "button.cozify_energy_rename_appliance",
+   "friendly_name": "Cozify Energy Rename appliance",
+   "options": [],
+   "original_name": "Rename appliance",
+   "platform": "button"
+  },
+  "nilm_skip": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "button.cozify_energy_skip_event",
+   "friendly_name": "Cozify Energy Skip event",
+   "options": [],
+   "original_name": "Skip event",
+   "platform": "button"
+  },
+  "nilm_status": {
+   "device_class": null,
+   "entity_category": "diagnostic",
+   "entity_id": "sensor.cozify_energy_appliance_learning_status",
+   "friendly_name": "Cozify Energy Appliance learning status",
+   "options": [],
+   "original_name": "Appliance learning status",
+   "platform": "sensor"
+  },
+  "nilm_today": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "sensor.cozify_energy_consumption_today",
+   "friendly_name": "Cozify Energy Consumption today",
+   "options": [],
+   "original_name": "Consumption today",
+   "platform": "sensor"
+  },
+  "nilm_unknown": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "sensor.cozify_energy_unknown_appliance_events",
+   "friendly_name": "Cozify Energy Unknown appliance events",
+   "options": [],
+   "original_name": "Unknown appliance events",
+   "platform": "sensor"
+  }
+ }
+}

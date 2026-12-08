@@ -7,6 +7,7 @@ from pathlib import Path
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity import Entity
 
+from ..common import EntityNamesMixin
 from .const import DOMAIN, NAME
 
 
@@ -25,8 +26,9 @@ def device_info(entry) -> DeviceInfo:
                       model="Appliance learning", entry_type=DeviceEntryType.SERVICE)
 
 
-class EnergyEntity(Entity):
-    """Named in the context of the device: "Cozify Energy" + the entity's translated name.
+class EnergyEntity(EntityNamesMixin, Entity):
+    """Named in the context of the device: "Cozify Energy" + the entity's name, English or in the language of
+    Home Assistant (the ``entity_names`` option, English by default).
 
     Entity ids are made from the English name in every language, so documents and automations fit
     everyone. Nothing is polled: the learning writes the states when something changes.
@@ -44,6 +46,7 @@ class EnergyEntity(Entity):
 
     @property
     def suggested_object_id(self) -> str | None:
+        """The English name from the translation file, so the id is English on every Home Assistant release."""
         return ENGLISH.get(self._attr_translation_key)
 
     async def async_added_to_hass(self) -> None:

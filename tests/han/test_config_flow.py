@@ -34,7 +34,7 @@ async def test_user_step_validates_and_sets_unique_id(hass, mock_han):
     mock_han()
     result = await han_form(hass)
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: HOST})
-    assert result["type"] is FlowResultType.CREATE_ENTRY and result["options"] == {}
+    assert result["type"] is FlowResultType.CREATE_ENTRY and result["options"] == {"entity_names": "english"}
     assert result["title"] == f"Cozify HAN ({HOST})"
     assert result["data"] == {KIND: KIND_HAN, CONF_HOST: HOST}
     assert result["result"].unique_id == HAN_INFO["uuid"]
@@ -57,7 +57,7 @@ async def test_zeroconf_discovery_asks_then_adds(hass, mock_han):
     assert result["description_placeholders"] == {"name": "Cozify-HAN-A01-0000", "host": HOST}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"name": " Talo "})
     assert result["type"] is FlowResultType.CREATE_ENTRY and result["title"] == "Talo"
-    assert result["options"] == {} and result["data"] == {KIND: KIND_HAN, CONF_HOST: HOST}
+    assert result["options"] == {"entity_names": "english"} and result["data"] == {KIND: KIND_HAN, CONF_HOST: HOST}
 
 
 async def test_discovery_follows_changed_ip(hass, mock_han):

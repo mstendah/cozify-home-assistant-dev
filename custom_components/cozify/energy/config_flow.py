@@ -14,8 +14,8 @@ from homeassistant.helpers import selector
 
 from . import takeover
 from .const import (
-    ENERGY, EXPORT, KIND, KIND_ENERGY, METER_DEVICE, METER_ENTRY, NAME, POWER, PRICE, REACTIVE, SOURCE,
-    SOURCE_ENTITIES, SOURCE_HAN, SOURCE_HUB, TAKEOVER, TOTAL_POWER,
+    ENERGY, ENTITY_NAMES, EXPORT, KIND, KIND_ENERGY, METER_DEVICE, METER_ENTRY, NAME, NAMES_ENGLISH, NAMES_LANGUAGE,
+    POWER, PRICE, REACTIVE, SOURCE, SOURCE_ENTITIES, SOURCE_HAN, SOURCE_HUB, TAKEOVER, TOTAL_POWER,
 )
 from .source import ENERGY_UNITS, POWER_UNITS, han_entries, hub_meters, resolve
 
@@ -299,7 +299,7 @@ class EnergyFlow:
         """The last page of the guide: what else there is, and where."""
         if user_input is not None:
             return self.async_create_entry(title=self._title, data=self._data,
-                                           options={**self._options, "setup_done": True})
+                                           options={ENTITY_NAMES: NAMES_ENGLISH, **self._options, "setup_done": True})
         return self.async_show_form(step_id="more", data_schema=vol.Schema({}))
 
     async def async_step_energy_reconfigure(self, user_input=None):
@@ -336,7 +336,7 @@ class EnergyOptionsFlow(config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         from .report import PROBLEM_REPORT
         return self.async_show_menu(step_id="init", menu_options=[
-            "describe", "house", "household", "learning", *(["report"] if PROBLEM_REPORT else [])])
+            "describe", "house", "household", "learning", "names", *(["report"] if PROBLEM_REPORT else [])])
 
     def _save(self, user_input):
         # each step changes its own settings and keeps the others
@@ -345,6 +345,16 @@ class EnergyOptionsFlow(config_entries.OptionsFlow):
     def _text(self):
         return selector.TextSelector(selector.TextSelectorConfig(
             type=selector.TextSelectorType.TEXT, autocomplete="off"))
+
+    async def async_step_names(self, user_input=None):
+        """Entity names: English (the default) or the language of Home Assistant. The ids are English either way."""
+        if user_input is not None:
+            return self._save({ENTITY_NAMES: user_input[ENTITY_NAMES]})
+        return self.async_show_form(step_id="names", data_schema=vol.Schema({
+            vol.Required(ENTITY_NAMES, default=self.config_entry.options.get(ENTITY_NAMES, NAMES_ENGLISH)):
+                selector.SelectSelector(selector.SelectSelectorConfig(
+                    options=[NAMES_ENGLISH, NAMES_LANGUAGE], translation_key=ENTITY_NAMES,
+                    mode=selector.SelectSelectorMode.LIST))}))
 
     async def async_step_report(self, user_input=None):
         """Report a problem: what it is about and what happened, in the user's own words."""
