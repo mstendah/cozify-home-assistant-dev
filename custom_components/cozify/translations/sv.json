@@ -34,6 +34,10 @@
           "name": "Ställets namn (valfritt)"
         }
       },
+      "hub_discovery_confirm": {
+        "title": "Cozify HUB",
+        "description": "Hittade {name} på {host}. Vill du ställa in den? Därefter loggar du in med ditt Cozify-konto."
+      },
       "han_reconfigure": {
         "title": "Cozify HAN",
         "description": "En ny IP-adress för den här Cozify HAN. Den HAN som svarar där måste vara densamma.",
@@ -225,7 +229,8 @@
       "cloud_incomplete": "Cozify-molnet listade inte alla kontots HUB:ar. Försök igen om en stund.",
       "nothing_to_move": "Det finns ingen Cozify HAN- eller Cozify HUB-post att flytta.",
       "hub_reconfigure": "Ändra adressen till en Cozify HUB genom att lägga till HUB:en igen: dess post får den nya adressen.",
-      "han_cannot_connect": "Hittade en Cozify HAN men kunde inte ansluta till den."
+      "han_cannot_connect": "Hittade en Cozify HAN men kunde inte ansluta till den.",
+      "not_a_hub": "Den här enheten är inte en Cozify HUB."
     }
   },
   "options": {

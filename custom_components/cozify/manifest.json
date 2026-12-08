@@ -18,6 +18,13 @@
   "dhcp": [
     {
       "hostname": "cozify-han-*"
+    },
+    {
+      "hostname": "cozify*",
+      "macaddress": "F8DC7A*"
+    },
+    {
+      "registered_devices": true
     }
   ],
   "documentation": "https://github.com/cozify/cozify-home-assistant",

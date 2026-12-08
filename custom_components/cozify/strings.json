@@ -34,6 +34,10 @@
           "name": "Name of this place (optional)"
         }
       },
+      "hub_discovery_confirm": {
+        "title": "Cozify HUB",
+        "description": "Found {name} at {host}. Set it up? You sign in with your Cozify account next."
+      },
       "han_reconfigure": {
         "title": "Cozify HAN",
         "description": "A new IP address for this Cozify HAN. The HAN that answers there must be the same one.",
@@ -225,7 +229,8 @@
       "cloud_incomplete": "The Cozify cloud did not list all of the account's HUBs. Try again in a moment.",
       "nothing_to_move": "There is no Cozify HAN or Cozify HUB entry to move.",
       "hub_reconfigure": "To change the address of a Cozify HUB, add the HUB again: its entry takes the new address.",
-      "han_cannot_connect": "Found a Cozify HAN but could not connect to it."
+      "han_cannot_connect": "Found a Cozify HAN but could not connect to it.",
+      "not_a_hub": "This device is not a Cozify HUB."
     }
   },
   "options": {

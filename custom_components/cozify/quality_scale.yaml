@@ -69,14 +69,15 @@ rules:
   devices: done
   diagnostics: done
   discovery:
-    status: todo
+    status: done
     comment: >-
-      Done for a Cozify HAN: mDNS (_cozify._tcp with its vendor and model TXT records) and DHCP. A Cozify
-      HUB's announcement carries nothing to match it by, so its setup finds the account's hubs through the
-      Cozify cloud's LAN lookup instead. Appliance learning reads other entities and has nothing to discover.
+      A Cozify HAN is found over mDNS (_cozify._tcp with its vendor and model TXT records) and DHCP
+      (cozify-han-*). A Cozify HUB is found over DHCP (host name Cozify*, the vendor's MAC prefix, and the MAC
+      addresses of its registered devices); its announcement over mDNS carries nothing to match it by. Appliance
+      learning reads other entities and has nothing to discover.
   discovery-update-info:
-    status: todo
-    comment: A Cozify HAN's changed address is taken from discovery; a Cozify HUB's is taken by adding the hub again.
+    status: done
+    comment: A Cozify HAN's and a Cozify HUB's changed address is taken from discovery (a hub is matched by the MAC address in its id).
   docs-data-update: done
   docs-examples:
     status: todo

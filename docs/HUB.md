@@ -50,6 +50,10 @@ A Cozify HAN that the hub also reads is shown once: when it is set up as a Cozif
   app. Give it a fixed address (a DHCP reservation in the router) so it does not change; if it does
   change, add the hub again and enter the new address: the existing hub takes it.
 
+**Found by itself.** A hub that shows up on the network (its host name starts with `Cozify`) is offered as a
+discovered device; after you confirm and sign in, the hub that was seen is used without a list. A hub that is set up
+already follows its new address by itself: the hub's id carries its MAC address, which is how it is matched.
+
 Before anything is saved, Home Assistant checks that the hub you chose answers at the address. The errors
 say what went wrong: nothing answers at the address, something that is not a Cozify HUB answers, a
 different hub answers, the hub is not on the account you signed in with, or the Cozify cloud did not list

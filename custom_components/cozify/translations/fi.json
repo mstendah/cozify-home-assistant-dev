@@ -34,6 +34,10 @@
           "name": "Paikan nimi (valinnainen)"
         }
       },
+      "hub_discovery_confirm": {
+        "title": "Cozify HUB",
+        "description": "Löytyi {name} osoitteesta {host}. Otetaanko se käyttöön? Seuraavaksi kirjaudut Cozify-tililläsi."
+      },
       "han_reconfigure": {
         "title": "Cozify HAN",
         "description": "Tämän Cozify HANin uusi IP-osoite. Osoitteessa vastaavan HANin pitää olla sama.",
@@ -225,7 +229,8 @@
       "cloud_incomplete": "Cozify-pilvi ei listannut kaikkia tilin HUBeja. Yritä hetken päästä uudelleen.",
       "nothing_to_move": "Siirrettävää Cozify HAN- tai Cozify HUB -merkintää ei ole.",
       "hub_reconfigure": "Vaihda Cozify HUBin osoite lisäämällä HUB uudelleen: sen merkintä saa uuden osoitteen.",
-      "han_cannot_connect": "Cozify HAN löytyi, mutta siihen ei saatu yhteyttä."
+      "han_cannot_connect": "Cozify HAN löytyi, mutta siihen ei saatu yhteyttä.",
+      "not_a_hub": "Tämä laite ei ole Cozify HUB."
     }
   },
   "options": {

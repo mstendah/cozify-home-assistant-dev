@@ -1,23 +1,19 @@
 """Diagnostics for every kind of entry, with nothing that says who or where the user is.
 
-A Cozify HAN's come from han/diagnostics.py. A Cozify HUB's leave out the account and the keys (the e-mail
-address, the cloud token, the hub key) and every name; appliance learning tells how its meter is read.
+A Cozify HAN's come from han/diagnostics.py. A Cozify HUB's (hub/diagnostics.py) leave out the account, the keys,
+the address and the hub's id and give every name a stable placeholder; appliance learning tells how its meter is read.
 """
 from __future__ import annotations
 
 import json
 from typing import Any
 
-from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN, KIND, KIND_ENERGY, KIND_HAN, KIND_HUB
 from .problem_report import known_private, scrub_data
-
-HUB_PRIVATE = {"email", "cloud_token", "hub_token", "hub_host", "hub_id", "hub_name", "name", "room_name",
-               "room_id", "uuid", "id"}
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
@@ -33,12 +29,10 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
     }
     data = getattr(entry, "runtime_data", None)
     if kind == KIND_HUB:
-        out["entry"]["data"] = async_redact_data(dict(entry.data), HUB_PRIVATE)
-        devices = ((data.data or {}).get("devices") or {}) if data is not None else {}
-        out["devices"] = [async_redact_data({k: v for k, v in d.items() if v is not None}, HUB_PRIVATE)
-                          for d in devices.values()]
-        out["han_links"] = len(getattr(data, "han_links", {}) or {})
-        out["last_update_success"] = data.last_update_success if data is not None else None
+        from .hub.diagnostics import hub_diagnostics
+        diag = hub_diagnostics(entry)
+        out["entry"]["data"] = diag.pop("data")
+        out |= diag
     elif kind == KIND_ENERGY:
         from .energy.report import _options
         out["entry"]["source"] = entry.data.get("source")

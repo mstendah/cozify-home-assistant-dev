@@ -12,9 +12,11 @@ from typing import Any
 import voluptuous as vol
 from homeassistant.config_entries import SOURCE_IGNORE, SOURCE_REAUTH, ConfigFlowResult, OptionsFlow
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.device_registry import format_mac
+from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from homeassistant.helpers.selector import SelectOptionDict, SelectSelector, SelectSelectorConfig, SelectSelectorMode
 
-from .api import CozifyHubAuth, CozifyHubAuthError, CozifyHubConnectionError, hub_key_claims
+from .api import CozifyHubAuth, CozifyHubAuthError, CozifyHubConnectionError, hub_key_claims, hub_mac
 from .const import (
     API_ENVIRONMENT_PRODUCTION,
     CONF_API_ENVIRONMENT,
@@ -55,7 +57,10 @@ class HubFlow:
 
     Before the entry is made, the hub's local ``GET /hub`` must answer with the chosen hub's id.
 
-    Zeroconf is not used: the hub's ``_cozify._tcp`` announcement carries no vendor or model to match it by.
+    Zeroconf is not used: the hub's ``_cozify._tcp`` announcement carries no vendor or model to match it by. A hub
+    is found by DHCP instead (async_step_hub_dhcp): its host name starts with ``Cozify`` and its MAC address with
+    the vendor's prefix, and a hub's id carries its MAC address (``hub_mac``), so a hub seen on the network is
+    matched to the entry that has it, which then follows the hub's new address.
     Re-authentication runs steps 1–2 again and replaces the keys of the existing entry.
     """
 
@@ -68,6 +73,7 @@ class HubFlow:
         self._auth_client: CozifyHubAuth | None = None
         self._hub_id: str | None = None  # the hub chosen
         self._found: dict[str, tuple[str, dict[str, Any]]] = {}  # hub id → (LAN address, its /hub answer)
+        self._discovered: dict[str, str] | None = None  # a hub seen on the network (DHCP): host, mac, name
 
     def _auth(self) -> CozifyHubAuth:
         """One client for the whole flow, so every step talks to the cloud address that answered first."""
@@ -102,6 +108,44 @@ class HubFlow:
         """The hub's name: from its own /hub if read, else from its key, else a generic one."""
         name = (info or {}).get("name") or hub_key_claims(self._hub_keys.get(hub_id, "")).get("hub_name")
         return str(name) if name else DEFAULT_NAME
+
+    # ── discovery ──
+
+    async def async_step_hub_dhcp(self, discovery_info: DhcpServiceInfo) -> ConfigFlowResult:
+        """A Cozify HUB showed up on the network. A hub that is set up follows its new address; a new one is offered."""
+        mac = format_mac(discovery_info.macaddress).replace(":", "")
+        ip = discovery_info.ip
+        for entry in self._async_current_entries(include_ignore=True):
+            if entry.source == SOURCE_IGNORE:
+                if hub_mac(entry.unique_id) == mac:
+                    return self.async_abort(reason="already_configured")  # the user chose not to set this hub up
+                continue
+            if entry.data.get(KIND) != KIND_HUB:
+                continue
+            current = entry.data.get(CONF_HUB_HOST)
+            if hub_mac(entry.data.get(CONF_HUB_ID) or entry.unique_id) == mac or current == ip:
+                if current != ip and entry.data.get(CONF_CONNECTION_MODE, CONNECTION_MODE_LOCAL) == CONNECTION_MODE_LOCAL:
+                    self.hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_HUB_HOST: ip})
+                return self.async_abort(reason="already_configured")
+        hostname = (discovery_info.hostname or "").strip()
+        if not hostname.lower().startswith("cozify"):
+            return self.async_abort(reason="not_a_hub")
+        # one discovery card per hub; a dismissed card stays dismissed
+        await self.async_set_unique_id(f"hub-mac-{mac}")
+        self._abort_if_unique_id_configured()
+        self._discovered = {"host": ip, "mac": mac, "name": hostname}
+        self.context["title_placeholders"] = {"name": hostname}
+        return await self.async_step_hub_discovery_confirm()
+
+    async def async_step_hub_discovery_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The card of a discovered hub: after the user agrees, the sign-in follows and the hub is picked by itself."""
+        assert self._discovered is not None
+        if user_input is not None:
+            return await self.async_step_hub()
+        return self.async_show_form(
+            step_id="hub_discovery_confirm",
+            description_placeholders={"name": self._discovered["name"], "host": self._discovered["host"]},
+        )
 
     # ── 1–2: signing in ──
 
@@ -181,6 +225,13 @@ class HubFlow:
         if not new:
             # every hub on the account is set up: an address entered by hand updates the hub's entry
             return await self.async_step_hub_ip()
+        if self._discovered is not None:
+            # the hub seen on the network is the one meant: its id carries its MAC address
+            seen = [hub_id for hub_id in new if hub_mac(hub_id) == self._discovered["mac"]]
+            if seen:
+                self._hub_id = seen[0]
+                self._found[seen[0]] = (self._discovered["host"], {})
+                return await self._use_chosen()
         await self._discover(set(new))
         if len(new) == 1 and not self._set_up_ids() and self._auth().all_keys_answered:
             # the first hub, the only one: no question. With a hub set up already the list is shown, since
