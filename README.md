@@ -24,7 +24,7 @@
 # Cozify for Home Assistant
 
 Custom integration for Home Assistant for Cozify's products, in one integration: the **Cozify HAN** meter reader,
-the **Cozify HUB** and its devices, and **appliance learning** from any house meter. The Cozify HAN's full local API is
+the **Cozify HUB** and its devices, and **appliance learning** on top of the meters. The Cozify HAN's full local API is
 documented at <https://cozify.github.io/han-firmware/han-1.0.html>.
 
 The Cozify HAN is available at <https://www.cozify.fi/products/cozify-han>, the Cozify HUB at <https://www.cozify.fi/products/cozify-ion>.
@@ -68,9 +68,12 @@ the hub has curtains). **Report a problem** asks **What is it about?**, **When d
 
 ### Appliance learning
 
-Learns which appliances use the electricity (the sauna, the washing machine, the car charging) from the readings of
-your house meter: a Cozify HAN, a meter behind a Cozify HUB, or any meter whose power sensors are in Home Assistant.
-Each appliance you name gets its own entity, and today's consumption is split per appliance, with cost.
+Learns which appliances use the electricity (the sauna, the washing machine, the car charging) from the meters'
+readings. It is not a device of its own: every Cozify HAN and every three-phase meter behind a Cozify HUB learns by
+itself, on its own device, and can be turned off with its *Appliance learning* switch. Any other meter whose power
+sensors are in Home Assistant can learn too, when you add it. One meter is the main meter (the first HAN); other
+meters are group circuits subtracted from it, or the whole connection again. Each appliance you name gets its own
+entity, and today's consumption is split per appliance, with cost.
 
 Plugs, chargers, switches and temperatures around the house help it name what it sees, and it can learn from the
 history Home Assistant has already recorded. Everything happens locally, inside Home Assistant, with one optional
@@ -89,7 +92,7 @@ addresses) that you can read and attach to a pull request; nothing is sent from 
 - Home Assistant 2026.7 or later; the two latest releases are supported.
 - For a Cozify HAN: the HAN on the same network as Home Assistant. No Cozify account is needed: the integration talks to the HAN directly.
 - For a Cozify HUB: the hub (ION, ZEN or DIN) on the same network as Home Assistant, and a Cozify account. The Cozify cloud is needed for signing in; after that the hub is used locally. A hub on another network can be used remotely through the Cozify cloud if remote use (a paid feature) is on for the hub.
-- For appliance learning: a house meter in Home Assistant (a Cozify HAN, a meter behind a Cozify HUB, or any integration that shows the meter's power as sensors in W or kW), and the recorder (on by default) for learning from history and for the past days' consumption.
+- For appliance learning: a meter in Home Assistant (a Cozify HAN, a three-phase meter behind a Cozify HUB, or any integration that shows the meter's power as sensors in W or kW), and the recorder (on by default) for learning from history and for the past days' consumption.
 
 ## Installation
 
@@ -113,10 +116,10 @@ Go to **Settings → Devices & services**. A Cozify HAN or a Cozify HUB on your 
 
 - **Cozify HAN**: a HAN, by its IP address.
 - **Cozify HUB**: a hub, through your Cozify account.
-- **Appliance learning**: learning from a house meter.
+- **Appliance learning of another meter**: learning from another integration's meter, by its power sensors. A Cozify HAN and the meters behind a Cozify HUB need nothing: they learn by themselves.
 - **Move from the Cozify HAN or Cozify HUB integration**: shown when entries of those integrations are there (see [Moving from Cozify HAN / Cozify HUB](#moving-from-cozify-han--cozify-hub)).
 
-Add as many as you have: each HAN, each hub and each meter's learning is an entry of its own.
+Add as many as you have: each HAN, each hub and each other meter's learning is an entry of its own.
 
 What each one asks is on its page: [Cozify HAN](docs/HAN.md#setting-it-up), [Cozify HUB](docs/HUB.md#setting-it-up) and [appliance learning](docs/APPLIANCE_LEARNING.md#setting-it-up).
 
@@ -131,7 +134,7 @@ The Cozify HAN (`cozify_han`) and Cozify HUB (`cozify_hub`) integrations are now
 
 If the old entry is still in use, the move says so and waits; it finishes by itself once the entry is disabled. A HAN that a hub also reads becomes one device, whichever entry moves first.
 
-A Cozify HAN whose integration (1.1) learned appliances: after the HAN has moved, Home Assistant offers **Appliance learning of …** under *Discovered*. Accept it, and the learned appliances, their settings, database and entities (for example `binary_sensor.cozify_han_sauna`) move into an appliance learning entry, with the same entity ids.
+A Cozify HAN whose integration (1.1) learned appliances: the moved HAN learns by itself, and the learned appliances, their settings, database and entities (for example `binary_sensor.cozify_han_sauna`) come along to the HAN, with the same entity ids. Learning is on after the move, also where it was off before; its switch turns it off.
 
 What changes, and needs a look in your automations and dashboards:
 
@@ -145,13 +148,14 @@ What changes, and needs a look in your automations and dashboards:
 Settings → Devices & services → **Cozify** → ⋮ on each entry → **Delete**. Then remove the integration from the Marketplace
 (Settings → Marketplace → Cozify → ⋮ → **Remove**) and restart Home Assistant. Nothing is changed on
 the devices or in your Cozify account. Appliance learning keeps its database in Home Assistant's configuration folder
-(`.storage/cozify_appliances_*.db`); delete that file too if you do not want to keep what it learned.
+(`.storage/cozify_appliances_*.db`, one per meter); delete those files too if you do not want to keep what it learned.
 
 ## Options and dashboards
 
-**Settings → Devices & services → Cozify → Configure** on an entry opens its options. The ready-made
-dashboards are under **Settings → Dashboards → Add dashboard**: *Cozify HAN* for the meter, *Cozify HUB* for a hub and
-*Cozify Energy* for appliance learning. The options and the dashboards' settings are on the [Cozify HAN](docs/HAN.md#options),
+**Settings → Devices & services → Cozify → Configure** on an entry opens its options; on a Cozify HUB they are its
+settings and the appliance learning of its meters. The ready-made dashboards are under **Settings → Dashboards → Add
+dashboard**: *Cozify HAN* for the meter, *Cozify HUB* for a hub and *Cozify Energy* for appliance learning, one tab per
+learning meter. The options and the dashboards' settings are on the [Cozify HAN](docs/HAN.md#options),
 [Cozify HUB](docs/HUB.md#options) and [appliance learning](docs/APPLIANCE_LEARNING.md#options) pages.
 
 ## Troubleshooting
@@ -159,7 +163,7 @@ dashboards are under **Settings → Dashboards → Add dashboard**: *Cozify HAN*
 Each product's own problems are on its page: [Cozify HAN](docs/HAN.md#troubleshooting), [Cozify HUB](docs/HUB.md#troubleshooting), [appliance learning](docs/APPLIANCE_LEARNING.md#troubleshooting).
 
 - **The move waits:** the old Cozify HAN or Cozify HUB entry is still in use. Disable it; the move finishes by itself.
-- **Report a problem:** *Configure → Report a problem* (on a Cozify HAN, a Cozify HUB or an appliance learning entry) prepares a mail to Cozify support with what the integration knows. Read the mail and the report file before you send them; a HUB report carries the hub ID on purpose, so that support can find the hub, and nothing else that names it; appliance names can be left out on the same page.
+- **Report a problem:** *Configure → Report a problem* (on a Cozify HAN, a Cozify HUB, or in a meter's appliance learning) prepares a mail to Cozify support with what the integration knows. Read the mail and the report file before you send them; a HUB report carries the hub ID on purpose, so that support can find the hub, and nothing else that names it; appliance names can be left out on the same page.
 - Debug logging in `configuration.yaml`:
   ```yaml
   logger:

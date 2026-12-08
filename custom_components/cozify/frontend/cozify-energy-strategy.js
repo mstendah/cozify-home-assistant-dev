@@ -32,7 +32,6 @@ const STR = {
     pick: "Event to name", name: "Name", category: "Category", do_name: "Name it", do_ignore: "Ignore", unknown: "Unknown events",
     unknown_help: "Pick an event, write what it was and press Name it. Give the same name to the same appliance, even if the power differs.",
     no_unknown: "No unknown events right now.", learning_off: "Appliance learning is off",
-    learning_elsewhere: "Appliance learning works for one meter at a time. It runs for another meter, so it is off here.",
     learning_off_text: "Appliance learning is not running for this meter. See **Settings → Devices & services → Cozify**.",
     integration: "Integration", learn_history: "Learn from history",
     learn_confirm: "Look through the last 7 days of history for appliances? It takes a few minutes and sends no notifications.",
@@ -62,7 +61,7 @@ const STR = {
     fix_confirm: "It is right", fix_remove: "Remove", fix_wrong: "Wrong or unknown",
     fix_wrong_q: "Is the guess wrong, or do you not know what this is? These events are asked about again, and this guess is not made for this kind of consumption any more.",
     fix_remove_q: "Remove this appliance? Its events are asked about again.",
-    misplaced: "The meter never reacts to {0} devices. Are they in the right rooms? (Configure → House and rooms)",
+    misplaced: "The meter never reacts to {0} devices. Are they in the right rooms? (Configure → Rooms)",
     q_started: "something started that drew", q_for: "for",
     q_times: "This has happened {0} times lately. Name it once and all of them are named.", q_tap: "Tap what it was:",
     q_other: "Something else? Write its name", q_save: "Save name", q_later: "Ask me later", q_never: "Never ask about this",
@@ -88,7 +87,6 @@ const STR = {
     unknown: "Okända händelser",
     unknown_help: "Välj en händelse, skriv vad det var och tryck Döp. Ge samma namn till samma apparat, även om effekten skiljer sig.",
     no_unknown: "Inga okända händelser just nu.", learning_off: "Appinlärningen är avstängd",
-    learning_elsewhere: "Appinlärningen fungerar för en mätare åt gången. Den är igång för en annan mätare och därför avstängd här.",
     learning_off_text: "Appinlärningen är inte igång för den här mätaren. Se **Inställningar → Enheter och tjänster → Cozify**.",
     integration: "Integration", learn_history: "Lär från historik",
     learn_confirm: "Gå igenom de senaste 7 dygnens historik efter apparater? Det tar några minuter och skickar inga notiser.",
@@ -118,7 +116,7 @@ const STR = {
     fix_rename: "Byt namn", fix_confirm: "Den stämmer", fix_remove: "Ta bort", fix_wrong: "Fel eller okänd",
     fix_wrong_q: "Är gissningen fel, eller vet du inte vad det här är? Händelserna frågas om igen, och den här gissningen görs inte längre för den här sortens förbrukning.",
     fix_remove_q: "Ta bort den här apparaten? Dess händelser frågas om igen.",
-    misplaced: "Mätaren reagerar aldrig på {0} enheter. Ligger de i rätt rum? (Konfigurera → Hus och rum)",
+    misplaced: "Mätaren reagerar aldrig på {0} enheter. Ligger de i rätt rum? (Konfigurera → Rum)",
     q_started: "startade något som drog", q_for: "i",
     q_times: "Det här har hänt {0} gånger på sistone. Döp det en gång, så får alla namnet.", q_tap: "Tryck på vad det var:",
     q_other: "Något annat? Skriv namnet", q_save: "Spara namn", q_later: "Fråga senare", q_never: "Fråga aldrig om detta",
@@ -144,7 +142,6 @@ const STR = {
     do_ignore: "Ohita", unknown: "Tuntemattomat tapahtumat",
     unknown_help: "Valitse tapahtuma, kirjoita mikä se oli ja paina Nimeä. Anna samalle laitteelle sama nimi, vaikka teho vaihtelisi.",
     no_unknown: "Ei tuntemattomia tapahtumia juuri nyt.", learning_off: "Laitteiden tunnistus on pois päältä",
-    learning_elsewhere: "Laitteiden tunnistus toimii yhdelle mittarille kerrallaan. Se on käytössä toisella mittarilla, joten täällä se on pois päältä.",
     learning_off_text: "Laitteiden tunnistus ei ole käynnissä tällä mittarilla. Katso **Asetukset → Laitteet ja palvelut → Cozify**.",
     integration: "Integraatio", learn_history: "Opi historiasta",
     learn_confirm: "Käydäänkö viimeisen 7 vuorokauden historia läpi laitteiden varalta? Se kestää muutaman minuutin eikä lähetä ilmoituksia.",
@@ -174,7 +171,7 @@ const STR = {
     fix_rename: "Nimeä uudelleen", fix_confirm: "Se on oikein", fix_remove: "Poista", fix_wrong: "Väärä tai tuntematon",
     fix_wrong_q: "Onko arvaus väärä, tai etkö tiedä mikä tämä on? Tapahtumista kysytään uudelleen, eikä tätä arvausta enää tehdä tällaiselle kulutukselle.",
     fix_remove_q: "Poistetaanko tämä laite? Sen tapahtumista kysytään uudelleen.",
-    misplaced: "Mittari ei koskaan reagoi {0} laitteeseen. Ovatko ne oikeissa huoneissa? (Määritä → Talo ja huoneet)",
+    misplaced: "Mittari ei koskaan reagoi {0} laitteeseen. Ovatko ne oikeissa huoneissa? (Määritä → Huoneet)",
     q_started: "käynnistyi jotain, joka otti", q_for: "",
     q_times: "Tämä on tapahtunut {0} kertaa viime aikoina. Nimeä kerran, niin kaikki saavat nimen.",
     q_tap: "Napauta, mikä se oli:", q_other: "Jokin muu? Kirjoita nimi", q_save: "Tallenna nimi", q_later: "Kysy myöhemmin",
@@ -641,7 +638,7 @@ function appliancesView(m, e, l, lux, hass, sankey) {
   const sections = [];
   if (!m.learning) {
     sections.push({ type: "grid", cards: [heading(T(l, "learning_off"), "mdi:brain"),
-      { type: "markdown", content: T(l, m.learning_elsewhere ? "learning_elsewhere" : "learning_off_text") }] });
+      { type: "markdown", content: T(l, "learning_off_text") }] });
   } else {
     const named = m.appliances.length
       ? grid2(m.appliances.map((id) => lux ? { ...luxAppliance(id, l), name: shortName(hass, id) } : {
@@ -733,7 +730,7 @@ function learningButtons(m, e, l, lux) {
 function learningLeft(m, e, l, lux) {
   const left = [heading(T(l, "integration"), "mdi:puzzle"), grid2(learningButtons(m, e, l, lux))];
   if (!m.learning) left.push(heading(T(l, "learning_off"), "mdi:brain"),
-    { type: "markdown", content: T(l, m.learning_elsewhere ? "learning_elsewhere" : "learning_off_text") });
+    { type: "markdown", content: T(l, "learning_off_text") });
   // Something wrong? One tap to the integration page, where Configure has "Report a problem".
   if (m.report) left.push(lux ? luxButton({ name: T(l, "report_btn"), icon: "mdi:email-alert-outline", rgb: "239,154,154", tap_action: integrationPage })
     : { type: "button", name: T(l, "report_btn"), icon: "mdi:email-alert-outline", tap_action: integrationPage, show_state: false });
@@ -891,13 +888,13 @@ class CozifyEnergyDashboardStrategy extends HTMLElement {
     };
     setLocNames(meters, l);
     const picked = meters.find((x) => x.entry_id === config.entry_id);
-    // A device marked as a test device is not one of the houses (it can still be picked by its entry).
+    // A device marked as a test device is not shown (it can still be picked by its entry).
     if (meters.some((x) => !x.test)) meters = meters.filter((x) => !x.test);
     if (picked || meters.length === 1) {
       const m = picked || meters[0];
       return { title: meters.length > 1 ? m.title : TITLE, views: build(m) };
     }
-    // Several houses: one tab per house (its appliances); the house's other views open from buttons on it.
+    // Several meters: one tab per meter (its appliances); the meter's other views open from buttons on it.
     const slug = (t, i) => (String(t).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "house") + "-" + (i + 1);
     const go = (path) => ({ action: "navigate", navigation_path: `/${window.location.pathname.split("/")[1]}/${path}` });
     const views = [];
@@ -946,7 +943,7 @@ class CozifyEnergyStrategyEditor extends HTMLElement {
     this._form.schema = [
       { name: "advanced", selector: { boolean: {} } },
       { name: "luxury", selector: { boolean: {} } },
-      { name: "entry_id", selector: { config_entry: { integration: DOMAIN } } },
+      { name: "entry_id", selector: { text: {} } },
     ];
     this._form.computeLabel = (s) => T(l, `opt_${s.name}`);
   }

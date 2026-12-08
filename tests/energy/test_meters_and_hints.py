@@ -168,13 +168,13 @@ async def test_excluded_area_is_not_followed(hass, mock_meter, tmp_path):
 
     mock_meter()
     hass.config.config_dir = str(tmp_path)
-    cottage = ar.async_get(hass).async_create("Stugan")
+    garage = ar.async_get(hass).async_create("Garaget")
     reg = er.async_get(hass)
-    far = reg.async_get_or_create("sensor", "shelly", "plug-2", suggested_object_id="cottage_power",
+    far = reg.async_get_or_create("sensor", "shelly", "plug-2", suggested_object_id="garage_power",
                                   original_device_class="power")
-    reg.async_update_entity(far.entity_id, area_id=cottage.id)
+    reg.async_update_entity(far.entity_id, area_id=garage.id)
     entry = MockConfigEntry(domain=DOMAIN, data=METER_DATA,
-                            options={"appliance_learning": True, "appliance_exclude_areas": [cottage.id]},
+                            options={"appliance_learning": True, "appliance_exclude_areas": [garage.id]},
                             entry_id="area_entry")
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -571,12 +571,14 @@ async def test_plugs_behind_a_cozify_hub_are_followed_and_the_hub_meter_is_not(h
     _relay, relay = device("relay-1", "Floor heating", ("active_power",))
     hub.runtime_data = SimpleNamespace(data={"devices": hub_devices}, han_links={}, last_update_success=True,
                                        async_add_listener=lambda update: (lambda: None))
-    entry = MockConfigEntry(domain=DOMAIN, data={"kind": "energy", "source": "hub", "meter_entry": hub.entry_id,
-                                                 "meter_device": "meter-1"}, entry_id="hub_meter")
-    entry.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(entry.entry_id)
+    from homeassistant.helpers.device_registry import DeviceInfo
+
+    from custom_components.cozify.energy.learning import Learning, async_start, async_stop
+    learning = Learning(hub, "hub_meter-1", {"source": "hub", "meter_entry": hub.entry_id, "meter_device": "meter-1"},
+                        DeviceInfo(identifiers={(DOMAIN, "hub_meter-1")}), "House meter", "House meter", "meter-1")
+    await async_start(hass, learning)
     await hass.async_block_till_done()
-    rt = entry.runtime_data.nilm
+    rt = learning.nilm
     assert rt.meter.power == [meter["active_power"]] and rt.engine.library.blind is True     # one total
     followed = set(rt.meters.meters)
     assert plug["power"] in followed and relay["active_power"] in followed

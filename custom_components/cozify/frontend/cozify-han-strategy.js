@@ -34,7 +34,6 @@ const STR = {
     unknown_help: "Pick an event, write what it was and press Name it. Give the same name to the same appliance, even if the power differs.",
     no_unknown: "No unknown events right now.",
     learning_off: "Appliance learning is off",
-    learning_elsewhere: "Appliance learning works for one Cozify HAN at a time. It is running for another HAN, so it is off here.",
     learning_off_text: "Turn it on to see which appliances are running: **Settings → Devices & services → Cozify HAN → Configure → Appliance learning**. Everything stays in your Home Assistant.",
     integration: "Integration", webui: "HAN WebUI", learn_history: "Learn from history",
     learn_confirm: "Look through the last 7 days of history for appliances? It takes a few minutes and sends no notifications.",
@@ -110,7 +109,6 @@ const STR = {
     unknown_help: "Välj en händelse, skriv vad det var och tryck Döp. Ge samma namn till samma apparat, även om effekten skiljer sig.",
     no_unknown: "Inga okända händelser just nu.",
     learning_off: "Appinlärningen är avstängd",
-    learning_elsewhere: "Appinlärningen fungerar för en Cozify HAN åt gången. Den är igång för en annan HAN och därför avstängd här.",
     learning_off_text: "Slå på den för att se vilka apparater som är igång: **Inställningar → Enheter och tjänster → Cozify HAN → Konfigurera → Appinlärning**. Allt stannar i ditt Home Assistant.",
     integration: "Integration", webui: "HAN WebUI", learn_history: "Lär från historik",
     learn_confirm: "Gå igenom de senaste 7 dygnens historik efter apparater? Det tar några minuter och skickar inga notiser.",
@@ -186,7 +184,6 @@ const STR = {
     unknown_help: "Valitse tapahtuma, kirjoita mikä se oli ja paina Nimeä. Anna samalle laitteelle sama nimi, vaikka teho vaihtelisi.",
     no_unknown: "Ei tuntemattomia tapahtumia juuri nyt.",
     learning_off: "Laitteiden tunnistus on pois päältä",
-    learning_elsewhere: "Laitteiden tunnistus toimii yhdelle Cozify HANille kerrallaan. Se on käytössä toisella HANilla, joten täällä se on pois päältä.",
     learning_off_text: "Ota se käyttöön nähdäksesi mitkä laitteet ovat päällä: **Asetukset → Laitteet ja palvelut → Cozify HAN → Määritä → Laitteiden tunnistus**. Kaikki pysyy omassa Home Assistantissasi.",
     integration: "Integraatio", webui: "HAN WebUI", learn_history: "Opi historiasta",
     learn_confirm: "Käydäänkö viimeisen 7 vuorokauden historia läpi laitteiden varalta? Se kestää muutaman minuutin eikä lähetä ilmoituksia.",
@@ -937,7 +934,7 @@ class CozifyHanDashboardStrategy extends HTMLElement {
       const m = picked || meters[0];
       return { title: meters.length > 1 ? m.title : "Cozify HAN", views: build(m) };
     }
-    // Several houses: one tab per house (its overview); the house's other views open from buttons on it.
+    // Several HANs: one tab per HAN (its overview); its other views open from buttons on it.
     const slug = (t, i) => (String(t).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "han") + "-" + (i + 1);
     const go = (path) => ({ action: "navigate", navigation_path: `/${window.location.pathname.split("/")[1]}/${path}` });
     const views = [];

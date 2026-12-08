@@ -142,28 +142,31 @@ def test_the_device_registry_helpers_on_both_shapes():
     assert common.device_kwargs(SimpleNamespace(as_dict=lambda: {"name": "x"})) == {"name": "x"}
 
 
-async def test_appliance_learning_follows_its_cozify_han_entry(hass, mock_han, tmp_path):  # noqa: F811
-    """Learning from a HAN waits for the HAN's entities, and reloads with the HAN entry (new coordinator)."""
+async def test_an_old_learning_entry_of_a_cozify_han_is_removed_with_a_notice(hass, mock_han, tmp_path):  # noqa: F811
+    """A release candidate's appliance learning entry of a Cozify HAN: the HAN learns by itself now, so the old
+    entry is removed and a notice says so; the HAN's learning reloads with the HAN entry."""
+    from homeassistant.helpers import issue_registry as ir
+
     from custom_components.cozify.energy.const import METER_ENTRY, SOURCE, SOURCE_HAN
+    from custom_components.cozify.energy.learning import get
 
     hass.config.config_dir = str(tmp_path)
-    learning = MockConfigEntry(domain=DOMAIN, data={"kind": "energy", SOURCE: SOURCE_HAN, METER_ENTRY: "han_entry"})
-    learning.add_to_hass(hass)
-    await hass.config_entries.async_setup(learning.entry_id)
-    await hass.async_block_till_done()
-    assert learning.state is ConfigEntryState.SETUP_RETRY             # no HAN entry yet
-
     mock_han()
     han = await setup_han(hass, {"prefer_sse": False})
-    assert await hass.config_entries.async_reload(learning.entry_id)
+    old = MockConfigEntry(domain=DOMAIN, title="Cozify HAN", data={"kind": "energy", SOURCE: SOURCE_HAN,
+                                                                   METER_ENTRY: han.entry_id})
+    old.add_to_hass(hass)
+    await hass.config_entries.async_setup(old.entry_id)
     await hass.async_block_till_done()
-    assert learning.state is ConfigEntryState.LOADED
-    before = learning.runtime_data
+    assert hass.config_entries.async_get_entry(old.entry_id) is None
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"learning_moved_{old.entry_id}") is not None
 
+    before = get(hass, han.entry_id)
+    assert before is not None and before.nilm is not None
     assert await hass.config_entries.async_reload(han.entry_id)
     await hass.async_block_till_done()
-    assert learning.state is ConfigEntryState.LOADED and learning.runtime_data is not before
-
-    for entry in (learning, han):
-        assert await hass.config_entries.async_unload(entry.entry_id)
+    after = get(hass, han.entry_id)
+    assert after is not before and after.nilm is not None
+    assert await hass.config_entries.async_unload(han.entry_id)
     await hass.async_block_till_done()
+    assert get(hass, han.entry_id) is None

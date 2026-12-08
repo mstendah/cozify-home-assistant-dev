@@ -3,7 +3,8 @@
 - Cozify HAN (han/config_flow.py): found over mDNS or DHCP, or added by its address.
 - Cozify HUB (hub/config_flow.py): found over mDNS or added from the menu; the Cozify account's sign-in, then the
   hub on the local network.
-- Appliance learning (energy/config_flow.py): which house meter it learns from.
+- Appliance learning of another meter's sensors (energy/config_flow.py); a Cozify HAN and the meters behind a
+  Cozify HUB learn by themselves.
 - Moving from the Cozify HAN or Cozify HUB integration (takeover.py): an old entry is imported.
 
 Step ids, errors and abort reasons share one namespace (strings.json), so the kinds' own steps carry
@@ -59,7 +60,7 @@ class CozifyConfigFlow(HanFlow, HubFlow, EnergyFlow, config_entries.ConfigFlow, 
     @classmethod
     @callback
     def async_supports_options_flow(cls, config_entry: config_entries.ConfigEntry) -> bool:
-        """Every kind has options."""
+        """Every kind has options: a Cozify HUB its settings and those of its meters' appliance learning."""
         return config_entry.data.get(KIND) in (KIND_HAN, KIND_HUB, KIND_ENERGY)
 
     async def async_step_dhcp(self, discovery_info):
@@ -127,7 +128,7 @@ class CozifyConfigFlow(HanFlow, HubFlow, EnergyFlow, config_entries.ConfigFlow, 
         return True
 
     async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None):
-        """Each kind changes what it can: a Cozify HAN its address, appliance learning its meter or price."""
+        """Each kind changes what it can: a Cozify HAN its address, appliance learning its meter's sensors."""
         kind = self._get_reconfigure_entry().data.get(KIND)
         if kind == KIND_HAN:
             return await self.async_step_han_reconfigure(user_input)

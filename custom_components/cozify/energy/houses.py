@@ -1,8 +1,8 @@
-"""Which rooms belong to which house meter.
+"""Which rooms belong to which meter.
 
-One Home Assistant can hold several buildings (home, a summer cottage), each with its own
-meter and its own Cozify Energy entry. Every entry has a name (its title) and the areas its meter
-measures. An area belongs to one meter only; devices in the other meters' areas are not followed.
+With several learning meters (a main meter and its group circuits, learning.py), each meter can be given the
+areas it measures. An area belongs to one meter only; devices in the other meters' areas are not followed by
+it, so a load behind a group circuit is learned by that circuit's meter.
 """
 from __future__ import annotations
 
@@ -10,8 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 
-from ..common import entries
-from .const import DOMAIN, KIND_ENERGY
+from .const import DOMAIN
 
 AREAS = "appliance_areas"
 EXCLUDE = "appliance_exclude_areas"
@@ -22,14 +21,41 @@ def all_areas(hass: HomeAssistant) -> dict[str, str]:
     return {a.id: a.name for a in ar.async_get(hass).async_list_areas()}
 
 
-def _others(hass: HomeAssistant, entry) -> list:
-    return [e for e in entries(hass, KIND_ENERGY) if e.entry_id != entry.entry_id]
+def _learnings(hass: HomeAssistant) -> list:
+    """Every learning meter: those set up, and appliance learning entries not (yet) loaded."""
+    from .learning import energy_learning, registered
+    found = registered(hass)
+    keys = {learning.key for learning in found}
+    return found + [energy_learning(e) for e in hass.config_entries.async_entries(DOMAIN)
+                    if e.data.get("kind") == "energy" and e.data.get("source", "entities") == "entities"
+                    and e.entry_id not in keys]
+
+
+def _claims(hass: HomeAssistant) -> dict[str, list]:
+    """The rooms each learning meter of the installation has taken, by its learning key: from the options of
+    every configured meter, so a meter that has not started yet (a hub that starts after the HAN) still keeps
+    its rooms from the others."""
+    from .const import KIND, KIND_ENERGY, KIND_HAN, KIND_HUB, SOURCE
+    from .learning import METERS, registered
+
+    out: dict[str, list] = {}
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        kind = entry.data.get(KIND)
+        if kind == KIND_HAN or (kind == KIND_ENERGY and entry.data.get(SOURCE, "entities") == "entities"):
+            out[entry.entry_id] = list(entry.options.get(AREAS) or [])
+        elif kind == KIND_HUB:
+            for device_id, options in (entry.options.get(METERS) or {}).items():
+                out[f"hub_{device_id}"] = list((options or {}).get(AREAS) or [])
+    for learning in registered(hass):           # what is running now wins
+        out[learning.key] = list(learning.options.get(AREAS) or [])
+    return out
 
 
 def claimed_by_others(hass: HomeAssistant, entry) -> set[str]:
     out: set[str] = set()
-    for other in _others(hass, entry):
-        out |= set(other.options.get(AREAS) or [])
+    for key, areas in _claims(hass).items():
+        if key != entry.entry_id:
+            out |= set(areas)
     return out
 
 
@@ -42,25 +68,18 @@ def excluded_areas(hass: HomeAssistant, entry) -> set[str]:
     return out
 
 
-def suggest_areas(hass: HomeAssistant, entry, name: str | None = None) -> list[str]:
-    """The rooms to tick by default: the saved ones, else those named after the house, else all free ones."""
+def suggest_areas(hass: HomeAssistant, entry) -> list[str]:
+    """The rooms to tick by default: the saved ones, else every room no other meter has taken."""
     saved = entry.options.get(AREAS)
     if saved:
         return [a for a in saved if a in all_areas(hass)]
-    free = {i: n for i, n in all_areas(hass).items()
-            if i not in claimed_by_others(hass, entry) and i not in set(entry.options.get(EXCLUDE) or [])}
-    prefix = (name or entry.title or "").strip().lower()
-    named = [i for i, n in free.items() if prefix and n.lower().startswith(prefix)]
-    if named:
-        return named
-    # rooms named after another house ("Stugan, köket") are left for that house
-    other_names = [o.title.strip().lower() for o in _others(hass, entry) if o.title]
-    return [i for i, n in free.items() if not any(p and n.lower().startswith(p) for p in other_names)]
+    taken = claimed_by_others(hass, entry) | set(entry.options.get(EXCLUDE) or [])
+    return [i for i in all_areas(hass) if i not in taken]
 
 
 def unassigned_areas(hass: HomeAssistant) -> list[str]:
     """With several meters: areas with devices worth following that no meter has taken."""
-    learning = entries(hass, KIND_ENERGY)
+    learning = _learnings(hass)
     if len(learning) < 2 or not all(e.options.get(AREAS) for e in learning):
         return []
     taken: set[str] = set()
@@ -88,13 +107,14 @@ def update_issue(hass: HomeAssistant) -> None:
                               translation_placeholders={"rooms": ", ".join(rooms[:12])})
     else:
         ir.async_delete_issue(hass, DOMAIN, "unassigned_areas")
-    # An entry whose household questions have not been answered (one taken over from a HAN
-    # before its setup guide existed): say so once.
+    # An appliance learning entry whose household questions have not been answered: say so once. The learning
+    # of a Cozify HAN or a hub's meter, which starts by itself, asks on its dashboard instead.
     from .household import answered
-    for entry in entries(hass, KIND_ENERGY):
+    for entry in _learnings(hass):
         key = f"household_{entry.entry_id}"
-        if not (
-                entry.options.get("setup_done") or entry.options.get("test_device") or answered(entry.options)):
+        options = entry.options
+        if entry.host.data.get("kind") == "energy" and not (
+                options.get("setup_done") or options.get("test_device") or answered(options)):
             ir.async_create_issue(hass, DOMAIN, key, is_fixable=False, severity=ir.IssueSeverity.WARNING,
                                   translation_key="household_unanswered",
                                   translation_placeholders={"house": entry.title})

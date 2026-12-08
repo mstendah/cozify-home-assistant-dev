@@ -132,3 +132,83 @@ async def test_past_days_are_filled_from_history(recorder_mock, hass, mock_meter
     assert rt.store.usage_since("2026-01-01")["Bastun"] == (6.0, 0.5)
     rt.store.add_usage([("2026-01-02", "Bastun", 4.0, None)])             # a day without a known price
     assert rt.store.usage_since("2026-01-01")["Bastun"] == (10.0, None)    # part of the cost is not shown as all of it
+
+
+async def test_history_of_the_main_meter_leaves_the_group_circuits_loads_to_them(
+        recorder_mock, hass, mock_meter, tmp_path, no_learning_setup_poll):
+    """A kettle behind a group circuit shows on the main meter too: in history, as live, it is subtracted from
+    the main meter and learned by the group circuit's own meter."""
+    mock_meter()
+    hass.config.config_dir = str(tmp_path)
+    group_power = ["sensor.group_l1", "sensor.group_l2", "sensor.group_l3"]
+    attrs = {"unit_of_measurement": "W", "device_class": "power"}
+    l1, l2, l3 = POWER
+    base = dt_util.utcnow() - timedelta(hours=2)
+    for offset, kettle in [(0, 0), (300, 2000), (480, 0)]:
+        ts = (base + timedelta(seconds=offset)).timestamp()
+        hass.states.async_set(l1, str(100 + kettle), attrs, timestamp=ts)
+        hass.states.async_set(l2, str(100 + offset % 7), attrs, timestamp=ts)
+        hass.states.async_set(l3, str(100 + offset % 5), attrs, timestamp=ts)
+        hass.states.async_set(group_power[0], str(kettle), attrs, timestamp=ts)
+        hass.states.async_set(group_power[1], "0", attrs, timestamp=ts)
+        hass.states.async_set(group_power[2], "0", attrs, timestamp=ts)
+        await hass.async_block_till_done()
+    await async_wait_recording_done(hass)
+
+    main = MockConfigEntry(domain=DOMAIN, data=METER_DATA, options={"update_interval": 10}, entry_id="main_entry")
+    group = MockConfigEntry(domain=DOMAIN, data={"kind": "energy", "source": "entities", "power": group_power},
+                            options={"update_interval": 10}, entry_id="group_entry")
+    for entry in (main, group):
+        entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(main.entry_id)
+    await hass.async_block_till_done()
+    assert main.runtime_data.nilm.history_groups() == [{"power": group_power, "export": []}]
+
+    on_main = await hass.services.async_call(DOMAIN, "learn_from_history", {"days": 1}, blocking=True,
+                                             return_response=True)
+    on_group = await hass.services.async_call(DOMAIN, "learn_from_history", {"days": 1, "entry_id": "group_entry"},
+                                              blocking=True, return_response=True)
+    assert on_main["cycles_found"] == 0          # left to the group circuit
+    assert on_group["cycles_found"] == 1
+
+
+def test_a_group_circuit_not_known_at_a_moment_is_not_subtracted_then():
+    from collections import Counter
+    from types import SimpleNamespace
+
+    from custom_components.cozify.energy.nilm_runtime import NilmRuntime, subtract
+
+    assert subtract([1000.0, 900.0, 800.0], [[100.0, 200.0, 300.0]]) == [900.0, 700.0, 500.0]
+    assert subtract([1000.0], [[100.0, 200.0, 300.0]]) == [400.0]
+    fed = []
+    engine = SimpleNamespace(feed=lambda ts, p, q: fed.append((ts, p)) or [], skipped=0)
+    states = {"m1": [{"state": "1000", "last_changed": 0.0}], "m2": [{"state": "100", "last_changed": 0.0}],
+              "m3": [{"state": "100", "last_changed": 0.0}],
+              "g1": [{"state": "0.2", "last_changed": 20.0}], "g2": [{"state": "0", "last_changed": 20.0}],
+              "g3": [{"state": "0", "last_changed": 20.0}]}
+    summary = Counter()
+    rt = SimpleNamespace(_points=NilmRuntime._points)
+    NilmRuntime._replay_chunk(rt, engine, states, ["m1", "m2", "m3"], [], [], 0.0, 40.0, 10.0, summary,
+                              [{"power": ["g1", "g2", "g3"], "export": []}], {"g1": 1000.0, "g2": 1000.0, "g3": 1000.0})
+    assert summary["without_group"] == 2         # 0 s and 10 s: the group circuit not known yet
+    assert fed == [(0.0, [1000.0, 100.0, 100.0]), (10.0, [1000.0, 100.0, 100.0]),  # learned anyway
+                   (20.0, [800.0, 100.0, 100.0]), (30.0, [800.0, 100.0, 100.0])]   # its kW read as W
+
+
+def test_a_group_circuit_s_export_is_subtracted_from_its_history_too():
+    """A group circuit with solar panels: its net power (import less export) is subtracted, as live."""
+    from collections import Counter
+    from types import SimpleNamespace
+
+    from custom_components.cozify.energy.nilm_runtime import NilmRuntime
+
+    fed = []
+    engine = SimpleNamespace(feed=lambda ts, p, q: fed.append(p) or [], skipped=0)
+    point = lambda v: [{"state": v, "last_changed": 0.0}]   # noqa: E731
+    states = {"m1": point("1000"), "m2": point("100"), "m3": point("100"),
+              "g1": point("300"), "g2": point("0"), "g3": point("0"),
+              "e1": point("100"), "e2": point("0"), "e3": point("0")}
+    NilmRuntime._replay_chunk(SimpleNamespace(_points=NilmRuntime._points), engine, states, ["m1", "m2", "m3"],
+                              [], [], 0.0, 10.0, 10.0, Counter(),
+                              [{"power": ["g1", "g2", "g3"], "export": ["e1", "e2", "e3"]}], {})
+    assert fed == [[800.0, 100.0, 100.0]]

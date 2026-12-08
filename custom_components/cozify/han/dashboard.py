@@ -47,7 +47,9 @@ def meters(hass: HomeAssistant) -> list[dict]:
         for e in er.async_entries_for_config_entry(reg, entry.entry_id):
             if e.disabled_by is not None or not (e.unique_id or "").startswith(prefix):
                 continue
-            ents[e.unique_id[len(prefix):]] = e.entity_id
+            key = e.unique_id[len(prefix):]
+            if not key.startswith(("nilm_", "appliance_")):     # the learning's are on its own dashboard
+                ents[key] = e.entity_id
         options = entry.options
         pricing = Pricing.from_options(options)
         out.append({

@@ -10,7 +10,7 @@ from homeassistant.const import EntityCategory
 
 from .alarm_entities import alarm_numbers
 from .const import DEFAULT_INTERVAL
-from .entity import CozifyBaseEntity
+from .entity import CozifyBaseEntity, stable_ids
 from .pricing import DEFAULTS
 
 # The settings change an option or the alarms' own storage: one at a time
@@ -29,9 +29,9 @@ SETTINGS = [
 
 async def async_setup_entry(hass, entry, async_add_entities):
     han = entry.runtime_data
-    async_add_entities([OptionNumber(han.coordinator, entry, han.device_info, hass.config.currency, *row)
-                        for row in SETTINGS])
-    async_add_entities(alarm_numbers(han.coordinator, entry, han.device_info, han.alarms))
+    async_add_entities(stable_ids("number", [
+        OptionNumber(han.coordinator, entry, han.device_info, hass.config.currency, *row) for row in SETTINGS]))
+    async_add_entities(stable_ids("number", alarm_numbers(han.coordinator, entry, han.device_info, han.alarms)))
 
 
 class OptionNumber(CozifyBaseEntity, NumberEntity):

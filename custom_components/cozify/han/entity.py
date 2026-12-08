@@ -6,7 +6,20 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, ENTITY_NAMES, NAMES_ENGLISH, NAMES_LANGUAGE
 from .coordinator import HanData
+from .config_flow import han_title
 from .names import PREFIX as NAME_PREFIX, local as local_name
+
+
+def stable_ids(domain: str, entities: list) -> list:
+    """New entities get the entity id they have always had, `<domain>.cozify_han_<English name>`, although the
+    device is named "Cozify HAN <serial>": documents, blueprints and automations keep working. An id that is taken
+    (a second HAN) gets Home Assistant's own suffix; an entity already in the registry keeps its id."""
+    from homeassistant.util import slugify
+
+    for entity in entities:
+        if entity.entity_id is None and (object_id := entity.suggested_object_id):
+            entity.entity_id = f"{domain}.{slugify(f'{NAME_PREFIX}{object_id}')}"
+    return entities
 
 
 class CozifyBaseEntity(CoordinatorEntity):
@@ -72,7 +85,7 @@ class CozifyBaseEntity(CoordinatorEntity):
 
         info = {
             "identifiers": set(identifiers),
-            "name": f"{self._device_info_data.get('name', 'Cozify HAN')}",
+            "name": han_title(self._device_info_data),     # "Cozify HAN <serial>", not the address
             "manufacturer": "Cozify",
             "model": model,
             "sw_version": version,

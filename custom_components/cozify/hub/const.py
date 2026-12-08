@@ -80,7 +80,7 @@ CONF_ENTITY_NAMES = "entity_names"
 NAMES_ENGLISH = "english"
 NAMES_LANGUAGE = "language"
 
-# Platforms
+# Platforms: the hub's devices', and the ones only the appliance learning of its meters has (select, text, button)
 PLATFORMS = [
     "binary_sensor",
     "climate",
@@ -93,6 +93,9 @@ PLATFORMS = [
     "sensor",
     "switch",
     "valve",
+    "select",
+    "text",
+    "button",
 ]
 
 # Capability → platform mapping

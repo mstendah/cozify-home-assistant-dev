@@ -16,7 +16,7 @@ from homeassistant.const import (
 )
 
 from .const import DEFAULT_PREFER_SSE, DOMAIN
-from .entity import CozifyBaseEntity
+from .entity import CozifyBaseEntity, stable_ids
 from .stream import HanStream
 
 # The coordinator fetches the data, so updates need no limit
@@ -133,7 +133,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     price.update()
     entry.async_on_unload(coordinator.async_add_listener(price.update))
 
-    async_add_entities(sensors)
+    async_add_entities(stable_ids("sensor", sensors))
 
 
 class CozifyEnergySensor(CozifyBaseEntity, SensorEntity):

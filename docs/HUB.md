@@ -36,6 +36,19 @@ The hub itself gets a diagnostic sensor, **Connection**: *Local* (read on the lo
 
 A Cozify HAN that the hub also reads is shown once: when it is set up as a Cozify HAN too, the hub adds only its status entities to that HAN's device, hidden, and leaves the measurements to the Cozify HAN entry.
 
+**Appliance learning** comes with every three-phase meter behind the hub (a 3-phase energy meter, or a Cozify HAN
+the hub reads that is not set up as a Cozify HAN): its learning entities, among them an *Appliance learning*
+switch, are on the meter's device. With a Cozify HAN in Home Assistant the hub's meters are group circuits,
+subtracted from the HAN's readings; without one the first meter is the main meter. Plugs and relays that measure
+their own power are not learned; they help the learning name what it sees. See
+[Appliance learning](APPLIANCE_LEARNING.md#which-meters-learn-and-their-roles).
+
+A Cozify HAN that the hub reads but that is not set up as a Cozify HAN gets a notice under Settings → Repairs:
+added directly, it gives faster and more accurate readings (the hub reports every 10 to 30 seconds), and its
+learning runs on it. It is usually found under *Discovered*, or can be added by its IP address. Once it is added,
+the hub's copy is hidden, the notice goes away and the Cozify HAN learns in its place, keeping what the hub's
+learning of it found: its database, settings and named appliances, with the same entity ids.
+
 ## Setting it up
 
 A hub on the same network as Home Assistant is found by itself: it shows up under **Settings → Devices &
@@ -101,6 +114,9 @@ talks to the hub directly on the local network, or through the Cozify cloud if y
 - **Reverse curtain and blind positions**: shown when the hub has curtains. By default a curtain's position is 100
   minus the hub's lift (the hub's 0 is open). Turn this on for curtains whose lift counts like Home Assistant's
   position.
+- **Appliance learning of this meter**: the appliance learning of the three-phase meters behind the hub. With
+  several meters it first asks which **Meter**; then the same menu as on a Cozify HAN: on or off and the meter's
+  role, rooms, household, devices that help, and a problem report. Shown only when the hub has a three-phase meter.
 
 A change reloads the integration.
 

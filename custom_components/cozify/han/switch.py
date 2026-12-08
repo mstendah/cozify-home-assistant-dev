@@ -5,7 +5,7 @@ from homeassistant.components.switch import SwitchEntity
 from homeassistant.const import EntityCategory
 
 from .const import DEFAULT_PREFER_SSE
-from .entity import CozifyBaseEntity
+from .entity import CozifyBaseEntity, stable_ids
 
 # The settings change an option: one at a time
 PARALLEL_UPDATES = 1
@@ -13,12 +13,12 @@ PARALLEL_UPDATES = 1
 
 async def async_setup_entry(hass, entry, async_add_entities):
     han = entry.runtime_data
-    async_add_entities([
+    async_add_entities(stable_ids("switch", [
         OptionSwitch(han.coordinator, entry, han.device_info, "dashboard_advanced", "Advanced Dashboard",
                      "mdi:tune-variant"),
         OptionSwitch(han.coordinator, entry, han.device_info, "prefer_sse", "Live Stream", "mdi:broadcast",
                      default=DEFAULT_PREFER_SSE),
-    ])
+    ]))
 
 
 class OptionSwitch(CozifyBaseEntity, SwitchEntity):

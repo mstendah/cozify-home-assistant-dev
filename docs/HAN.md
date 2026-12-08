@@ -15,13 +15,14 @@ Cozify HAN part of the [Cozify integration](../README.md): what it gives, how it
 - **Price and cost:** The price you really pay (spot margin, transfer tariff, tax, monthly fees), the cost of today and this month, and a *Cheap Electricity Now* sensor. Set up under **Configure → Price and tariffs**.
 - **Alarms:** *Fuse Overload* and *Effect Tariff Alarm* problem sensors, and the event `cozify_alarm` on every change of level, for notifications of your own. See [Alarms](#alarms).
 - **Ready-made dashboard:** Power, price, phases and consumption in a few clicks.
+- **Appliance learning:** The HAN learns which appliances use the electricity by itself, with its learning entities (and an *Appliance learning* switch) on the HAN's device. The first HAN is the main meter; a second HAN is a group circuit subtracted from it, or the whole connection again. See [Appliance learning](APPLIANCE_LEARNING.md).
 
 ## Setting it up
 
 | Field | What it is |
 |---|---|
 | **IP address** | Only when the HAN was not discovered: the address of the HAN on your network (e.g. 192.0.2.10). Your router's list of connected devices shows it (the HAN's name starts with `cozify-han-`). |
-| **Name of this place (optional)** | A name such as Home or Cottage. Empty: `Cozify HAN (<address>)`. |
+| **Name (optional)** | Empty: `Cozify HAN <serial number>`, or `Cozify HAN` when the HAN does not tell its serial number. The device has the same name; it can be renamed later. |
 
 The address can be changed later with **Reconfigure** (⋮ on the entry); discovery also updates it by itself.
 
@@ -60,6 +61,8 @@ The address can be changed later with **Reconfigure** (⋮ on the entry); discov
 | **Warn at this share of the main fuse (%)** | 90 | The warning level, as a share of the main fuse and of the effect tariff limit (50 to 99). |
 | **Effect tariff alarm limit (kW, 0 = the highest value this month)** | 8 | The line for the effect tariff alarm. With 0 the line is the highest value of this month so far. |
 | **Number of 15-minute periods in a row (4 = 60 minutes)** | 4 | How many periods the average covers (1 to 8). |
+
+**Appliance learning of this meter**: on or off, the meter's role (main meter, group circuit or the whole connection again), rooms, household and devices that help; see [Appliance learning options](APPLIANCE_LEARNING.md#options).
 
 **Report a problem**: **What is it about?**, **When did it happen?** and **What happened?**. The next page gives a finished mail to Cozify support and a report file; nothing is sent from Home Assistant.
 

@@ -109,3 +109,13 @@ def test_the_family_helper_handles_a_hub_without_rooms():
     hub = SimpleNamespace(devices={"d1": {"name": "N", "type": "VALVE", "state": {}, "capabilities": ["VALVE"]}},
                           rooms={}, scenes={}, rules={}, api=None, capabilities=lambda d: ["VALVE"])
     assert ROOMS and new_family_devices(hub, Anonymizer(hub))[0]["room"] is None
+
+
+async def test_a_meter_s_learning_settings_are_summed_up_never_its_appliances(hass):
+    options = {"read_only": False, "meters": {"dev-3em": {
+        "learning_role": "group", "appliance_areas": ["area_1"], "described": [{"name": f"{SECRET_NAME} sauna"}]}}}
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=HUB_ID, data=entry_data(), options=options)
+    entry.add_to_hass(hass)
+    out = await async_get_config_entry_diagnostics(hass, entry)
+    assert out["options"] == {"read_only": False, "meters": [{"learning_role": "group", "appliance_areas": 1}]}
+    assert SECRET_NAME not in json.dumps(out) and "dev-3em" not in json.dumps(out)

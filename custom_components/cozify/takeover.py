@@ -16,21 +16,22 @@
 
 Every step can run again: what has moved is left alone, so an interrupted move finishes at the next start.
 
-Appliance learning of a Cozify HAN 1.1 entry (`nilm_*` and `appliance_*` entities and the learning
-database) is not moved with the HAN: it belongs to an appliance learning entry. When the HAN entry is
-imported, an appliance learning entry is offered for it (a discovered flow), and energy/takeover.py moves
-the learning there.
+Appliance learning of a Cozify HAN 1.1 entry comes to the HAN entry too, as appliance learning is part of a
+Cozify HAN here as well: its options with the HAN's (`import_entry`), its `nilm_*` and `appliance_*` entities
+and its database at the HAN entry's setup (energy/takeover.py).
 
 Unique ids in this integration (one entity registry namespace for every kind, so no two kinds can
 produce the same id):
 
 - Cozify HAN:          `{entry id}_{key}`          e.g. `01J..._pi_1` (entry ids are ULIDs, upper case)
-- Appliance learning:  `{entry id}_{key}`          e.g. `01J..._nilm_status`, `01J..._appliance_sauna`
+- Appliance learning:  `{learning key}_{key}`       e.g. `01J..._nilm_status`, `hub_{device id}_appliance_sauna`
+                       (the learning key is the HAN entry's id, `hub_{device id}` or an energy entry's id)
 - Cozify HUB:          `hub_{hub device id}` (a device's main entity: light, switch, climate ...),
                        `hub_{hub device id}_{key}` (its sensors), `hub_scene_{scene id}` (lower-case prefix)
 
 Device identifiers, (cozify, …): a HAN by its uuid (before its firmware reports one: its MAC, or the entry
-id); a hub and the devices behind it by `hub_{id}`; an appliance learning entry by `energy_{entry id}`.
+id); a hub and the devices behind it by `hub_{id}`; appliance learning has no device of its own, except an entry
+for another meter's sensors (`energy_{entry id}`).
 """
 from __future__ import annotations
 
@@ -58,12 +59,10 @@ RUNNING = (ConfigEntryState.LOADED, ConfigEntryState.SETUP_IN_PROGRESS, ConfigEn
 
 # --- Cozify HAN ---------------------------------------------------------------------------------------
 
-# The options of a Cozify HAN 1.1 entry that belong to the appliance learning: not copied to the HAN entry
-HAN_LEARNING_OPTIONS = (
-    "appliance_learning", "appliance_mask_entities", "appliance_context_entities", "appliance_auto_hints",
-    "appliance_exclude_entities", "appliance_areas", "appliance_exclude_areas", "household_heating",
-    "household_appliances", "household_models", "described", "setup_done", "guide_done",
-)
+# The options of a Cozify HAN 1.1 entry that are not copied: whether the learning was on (it is on by default
+# here) and the guide that is gone
+LEARNING_OPTIONS_TAKEN = "learning_options_taken"   # entry.data of a HAN: the old learning options are here
+HAN_DROPPED_OPTIONS = ("appliance_learning", "guide_done")
 HAN_LEARNING_PREFIXES = ("nilm_", "appliance_")
 
 # --- Cozify HUB ---------------------------------------------------------------------------------------
@@ -76,7 +75,8 @@ HUB_V1_KEYS = {
 
 
 def han_unique_id(old: ConfigEntry, new: ConfigEntry, uid: str) -> str | None:
-    """`{old entry id}_{key}` -> `{new entry id}_{key}`; learning entities stay (None)."""
+    """`{old entry id}_{key}` -> `{new entry id}_{key}`; learning entities are moved with the learning's
+    database (None here, energy/takeover.py)."""
     prefix = f"{old.entry_id}_"
     if not uid.startswith(prefix):
         return None
@@ -140,10 +140,14 @@ def import_entry(old: ConfigEntry) -> tuple[dict, dict]:
     data = {k: v for k, v in old.data.items() if k not in (KIND, MOVED_FROM, TAKEOVER)}
     options = dict(old.options)
     if kind == KIND_HAN:
-        options = {k: v for k, v in options.items() if k not in HAN_LEARNING_OPTIONS}
+        from .energy.const import HISTORY_STEP
+        options = {k: v for k, v in options.items() if k not in HAN_DROPPED_OPTIONS}
+        if isinstance(old.options.get("update_interval"), (int, float)) and old.options.get("appliance_learning"):
+            options[HISTORY_STEP] = old.options["update_interval"]     # its history was recorded at this pace
         # An entry keeps the names it had: English before 1.1.1, the language of Home Assistant from 1.1.1 on,
         # unless the user chose. The new default (English) is only for entries made here.
         options.setdefault(ENTITY_NAMES, NAMES_ENGLISH if old.minor_version < 2 else NAMES_LANGUAGE)
+        data[LEARNING_OPTIONS_TAKEN] = True     # the learning's options came with them (energy/takeover.py)
     else:
         if old.version == 1:     # 0.0.x: a local connection with a configurable port
             data.pop("hub_port", None)
@@ -265,8 +269,6 @@ async def async_take_over(hass: HomeAssistant, entry: ConfigEntry) -> None:
         if left:
             raise ConfigEntryNotReady(translation_domain=DOMAIN, translation_key="old_still_loaded",
                                       translation_placeholders={"title": old.title})
-        if old.domain == OLD_HAN_DOMAIN and old.options.get("appliance_learning"):
-            _offer_learning(hass, old, entry)
     hass.config_entries.async_update_entry(entry, data={k: v for k, v in entry.data.items() if k != TAKEOVER})
 
 
@@ -285,7 +287,7 @@ def _async_move(hass: HomeAssistant, old: ConfigEntry, entry: ConfigEntry) -> in
             continue
         unique_id = mapper(old, entry, entity.unique_id)
         if unique_id is None:
-            continue                # appliance learning: moved by its own entry
+            continue                # appliance learning: moved with its database (energy/takeover.py)
         if ent_reg.async_get_entity_id(entity.domain, DOMAIN, unique_id) is not None:
             continue                # moved already (an interrupted take-over)
         if entity.entity_id in loaded:
@@ -305,16 +307,3 @@ def _async_move(hass: HomeAssistant, old: ConfigEntry, entry: ConfigEntry) -> in
             finish_device(hass, device, new_id)
     _LOGGER.info("Took over %s entities of %s (%s); %s still loaded there", moved, old.title, old.domain, left)
     return left
-
-
-@callback
-def _offer_learning(hass: HomeAssistant, old: ConfigEntry, entry: ConfigEntry) -> None:
-    """The old Cozify HAN learned appliances: offer an appliance learning entry that takes that over."""
-    from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY
-    from homeassistant.helpers import discovery_flow
-
-    from .energy.takeover import taken
-    if old.entry_id in taken(hass):
-        return
-    discovery_flow.async_create_flow(hass, DOMAIN, context={"source": SOURCE_INTEGRATION_DISCOVERY},
-                                     data={"learning_from": old.entry_id, "meter_entry": entry.entry_id})

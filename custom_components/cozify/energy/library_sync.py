@@ -24,12 +24,12 @@ from homeassistant.helpers.event import async_call_later, async_track_time_inter
 from homeassistant.helpers.storage import Store
 
 from . import library_core as core
-from .const import DOMAIN, KIND_ENERGY
+from .const import DOMAIN
 from .nilm.signatures import LIB_DIR
 
 _LOGGER = logging.getLogger(__name__)
 
-SHARED_LIBRARY = "appliance_shared_library"      # option of an appliance learning entry, off by default
+SHARED_LIBRARY = "appliance_shared_library"      # option of a meter's appliance learning, off by default
 STORE_VERSION = 1
 KEY = "shared_library"
 
@@ -62,9 +62,8 @@ class SharedLibrary:
         self.refresh()
 
     def wanted(self) -> bool:
-        """The user switched the pull on for an appliance learning entry that is not disabled."""
-        return any(e.options.get(SHARED_LIBRARY) for e in self.hass.config_entries.async_entries(DOMAIN)
-                   if e.data.get("kind") == KIND_ENERGY and e.disabled_by is None)
+        """The user switched the pull on in the appliance learning of a meter that is set up now."""
+        return any(learning.options.get(SHARED_LIBRARY) for learning in _learnings(self.hass))
 
     def refresh(self) -> None:
         """What is in use: the pulled copy while the pull is on and there is one, else the shipped file."""
@@ -72,8 +71,8 @@ class SharedLibrary:
         self._apply()
 
     def _apply(self) -> None:
-        for entry in self.hass.config_entries.async_loaded_entries(DOMAIN):
-            rt = getattr(getattr(entry, "runtime_data", None), "nilm", None)
+        for learning in _learnings(self.hass):
+            rt = getattr(learning, "nilm", None)
             if rt is not None:
                 rt.engine.library.set_community(self.entries)
 
@@ -161,13 +160,17 @@ async def async_setup_library(hass: HomeAssistant) -> SharedLibrary:
     return lib
 
 
-def release_library(hass: HomeAssistant, entry_id: str) -> None:
-    """Stop the pull when no other appliance learning entry is loaded."""
+def _learnings(hass: HomeAssistant) -> list:
+    """Every meter's appliance learning set up now (learning.py)."""
+    from .learning import registered
+    return registered(hass)
+
+
+def release_library(hass: HomeAssistant, key: str) -> None:
+    """Stop the pull when no other meter's appliance learning is set up."""
     lib = current(hass)
     if lib is None:
         return
-    others = [e for e in hass.config_entries.async_loaded_entries(DOMAIN)
-              if e.data.get("kind") == KIND_ENERGY and e.entry_id != entry_id]
-    if not others:
+    if not [learning for learning in _learnings(hass) if learning.key != key]:
         lib.stop()
         hass.data[DOMAIN].pop(KEY, None)

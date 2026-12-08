@@ -135,7 +135,7 @@ async def test_settings_menu_and_seasonal_steps(hass, mock_han):
     entry = await _setup(hass, {"prefer_sse": False, "update_interval": 10})
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.MENU and result["menu_options"] == [
-        "general", "pricing", "alarms", *(["han_report"] if PROBLEM_REPORT else [])]
+        "general", "pricing", "alarms", "learning_menu", *(["han_report"] if PROBLEM_REPORT else [])]
     result = await _to_tariff_menu(hass, entry)
     assert result["type"] is FlowResultType.MENU and result["step_id"] == "tariff"
     assert result["menu_options"] == ["tariff_flat", "tariff_day_night", "tariff_season"]
@@ -359,6 +359,6 @@ async def test_the_seed_gives_up_quietly_when_the_recorder_cannot_answer(hass, m
     mock_han()
     hass.config.components.add("recorder")
     with patch("homeassistant.components.recorder.get_instance", side_effect=RuntimeError("no recorder")):
-        await _setup(hass, BILL)
+        await _setup(hass, {**BILL, "learning": False})     # the learning reads the recorder too
         await hass.async_block_till_done()
     assert hass.states.get("sensor.cozify_han_electricity_cost_7d").attributes["partial"] is True

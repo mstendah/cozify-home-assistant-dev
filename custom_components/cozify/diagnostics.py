@@ -37,7 +37,23 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
         from .energy.report import _options
         out["entry"]["source"] = entry.data.get("source")
         out["options"] = _options(entry.options)
-        rt = getattr(data, "nilm", None)
-        out["learning"] = rt.meter_status() if rt is not None else None
+    if kind in (KIND_HUB, KIND_ENERGY):
+        out["learning"] = learning_diagnostics(hass, entry)
     # what is left in values (an address or a host inside a message) is masked; firmware versions are kept
     return scrub_data(json.loads(json.dumps(out, ensure_ascii=False, default=str)), known_private(hass)[0])
+
+
+def learning_diagnostics(hass: HomeAssistant, entry: ConfigEntry) -> list[dict]:
+    """The appliance learning of the entry's meters: on or off, the role, how the meter is read."""
+    from .energy.learning import registered
+
+    out = []
+    for learning in registered(hass):
+        if learning.host_id != entry.entry_id:
+            continue
+        data = learning.runtime_data
+        rt = getattr(data, "nilm", None)
+        out.append({"enabled": learning.enabled, "role": getattr(data, "role", None),
+                    "silent_groups": sorted(getattr(data, "silent_groups", None) or {}),
+                    "meter": rt.meter_status() if rt is not None else None})
+    return out

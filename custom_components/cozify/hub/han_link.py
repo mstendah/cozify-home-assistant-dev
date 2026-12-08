@@ -43,6 +43,15 @@ def _han_uuids(device: dict) -> set[str]:
     return {str(device["id"]).lower()} if device.get("id") else set()
 
 
+def has_han_entry(hass: HomeAssistant, device: dict) -> bool:
+    """A HAN the hub reads that is set up as a Cozify HAN entry (by the uuid the hub reports), whether or not the
+    entry has made its device yet: while it sets up, the hub must not take the reader's learning back."""
+    if device.get("type") != HAN_READER or not device.get("uuid"):
+        return False
+    uuids = _han_uuids(device)
+    return any((e.unique_id or "").lower() in uuids for e in entries(hass, KIND_HAN) if not e.disabled_by)
+
+
 def find_han_device(hass: HomeAssistant, device: dict) -> dr.DeviceEntry | None:
     """The device of the Cozify HAN entry for this hub device, if it is a HAN that is set up as one.
 

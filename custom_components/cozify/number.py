@@ -7,4 +7,4 @@ from .kinds import platform
 
 PARALLEL_UPDATES = 1  # actions change a device or the shared learning state: one at a time
 
-async_setup_entry = platform(han=han, hub=hub)
+async_setup_entry = platform("number", han=han, hub=hub)

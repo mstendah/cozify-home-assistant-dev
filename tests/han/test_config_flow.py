@@ -41,7 +41,7 @@ async def test_user_step_validates_and_sets_unique_id(hass, mock_han):
     result = await han_form(hass)
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: HOST})
     assert result["type"] is FlowResultType.CREATE_ENTRY and result["options"] == {"entity_names": "english"}
-    assert result["title"] == f"Cozify HAN ({HOST})"
+    assert result["title"] == "Cozify HAN SN-TEST"
     assert result["data"] == {KIND: KIND_HAN, CONF_HOST: HOST}
     assert result["result"].unique_id == HAN_INFO["uuid"]
 

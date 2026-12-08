@@ -9,7 +9,7 @@
           "move": "Siirrä Cozify HAN- tai Cozify HUB -integraatiosta",
           "han": "Cozify HAN",
           "hub": "Cozify HUB",
-          "energy": "Laitteiden tunnistus"
+          "energy": "Muun mittarin laitteiden tunnistus"
         }
       },
       "move": {
@@ -24,14 +24,14 @@
         "description": "Syötä Cozify HAN -laitteesi IP-osoite. Yleensä tätä ei tarvita: Home Assistant löytää laitteen verkosta itse.",
         "data": {
           "host": "IP-osoite",
-          "name": "Paikan nimi (valinnainen)"
+          "name": "Nimi (valinnainen)"
         }
       },
       "discovery_confirm": {
         "title": "Cozify HAN",
         "description": "Löytyi {name} osoitteesta {host}. Lisätäänkö?",
         "data": {
-          "name": "Paikan nimi (valinnainen)"
+          "name": "Nimi (valinnainen)"
         }
       },
       "han_reconfigure": {
@@ -117,42 +117,6 @@
           "hub_ip": "Jo asetetun HUBin osoitteen voi päivittää antamalla sen IP-osoitteen tähän valinnan sijaan."
         }
       },
-      "energy": {
-        "title": "Laitteiden tunnistus",
-        "description": "Laitteiden tunnistus oppii talon mittarin lukemista, mitkä laitteet kuluttavat sähköä, kokonaan Home Assistantin sisällä. Mistä lukemat tulevat?",
-        "menu_options": {
-          "energy_takeover": "Siirrä Cozify HAN -merkinnän laitteiden oppiminen tänne",
-          "energy_han": "Cozify HAN",
-          "energy_hub": "Cozify HUBin takana oleva mittari",
-          "energy_entities": "Muu mittari: valitse sen tehoanturit"
-        }
-      },
-      "energy_takeover": {
-        "title": "Siirto Cozify HANista",
-        "description": "Cozify HAN -integraatio oppi laitteet itse. Valitse sen merkintä: opitut laitteet, asetukset ja historia siirtyvät tänne, ja entiteetit säilyttävät tunnisteensa. Siirrä ensin itse HAN tänne (Siirrä Cozify HAN- tai Cozify HUB -integraatiosta) ja pidä vanha merkintä pois käytöstä.",
-        "data": {
-          "learning_from": "Cozify HAN"
-        }
-      },
-      "learning_confirm": {
-        "title": "{name}: laitteiden tunnistus",
-        "description": "{name} oppi laitteita Cozify HAN -integraatiossa. Siirretäänkö opitut laitteet, niiden asetukset ja historia tänne? Entiteetit säilyttävät tunnisteensa."
-      },
-      "energy_han": {
-        "title": "Cozify HAN",
-        "description": "Valitse Cozify HAN. Sen vaihekohtaista tehoa, myyntiä, loistehoa, energiamittaria ja kokonaishintaa käytetään automaattisesti.",
-        "data": {
-          "meter_entry": "Cozify HAN"
-        }
-      },
-      "energy_hub": {
-        "title": "Cozify HUBin takana oleva mittari",
-        "description": "Valitse mittari. Kunkin vaiheen tehoa käytetään, kun hubi näyttää sen; muuten kokonaistehoa, ja laitteet tunnistetaan silloin pelkän tehon perusteella.",
-        "data": {
-          "meter_device": "Mittari",
-          "price": "Sähkön hinta kilowattitunnilta (valinnainen)"
-        }
-      },
       "energy_entities": {
         "title": "Mittarisi anturit",
         "description": "Valitse koko talon tehoanturit: yksi kullekin vaiheelle (L1, L2, L3), jos mittari näyttää ne, mikä antaa parhaan tunnistuksen, tai yksi kokonaisteho L1-kenttään. Myynti ja loisteho parantavat tunnistusta entisestään. Yksiköt muunnetaan (W, kW).",
@@ -196,7 +160,7 @@
       },
       "more": {
         "title": "Mitä muuta voit tehdä",
-        "description": "Cozify Energy on valmis. Loppu on valinnaista ja löytyy kohdasta Asetukset → Laitteet ja palvelut → Cozify → Määritä:\n\n- **Kerro laitteesta**: kuvaile omin sanoin, mikä laite on, miten ja milloin sitä käytetään sekä sen merkki ja malli. Oppiminen arvaa sen silloin antamallasi nimellä ensimmäisestä kerrasta alkaen.\n- **Talo ja huoneet**: usealla mittarilla (koti, mökki), mitä huoneita kukin mittaa.\n- **Kotitalous**: lämmitystä, isoja laitteita sekä niiden merkkiä ja mallia voi muuttaa milloin tahansa.\n- **Avustavat laitteet**: mitkä laitteet antavat vihjeitä, mitkä tunnetut kuormat (sähköauton laturi) peitetään ja mitkä jätetään pois.\n\n**Valmis kojelauta**: lisää se kohdasta Asetukset → Kojelaudat → Lisää kojelauta → Cozify Energy. Siellä nimeät sen, mistä oppiminen kysyy, nimeät laitteita uudelleen tai yhdistät niitä ja otat käyttöön edistyneen näkymän oppimissivuineen kojelaudan omista asetuksista.\n\nUteliaille: toiminnot *Learn from history* (lukee tallennetut päivät heti) ja *Export appliance events* (mallin kouluttamiseen Home Assistantin ulkopuolella) löytyvät kohdasta Kehittäjätyökalut → Toiminnot."
+        "description": "Cozify Energy on valmis. Loppu on valinnaista ja löytyy kohdasta Asetukset → Laitteet ja palvelut → Cozify → Määritä:\n\n- **Kerro laitteesta**: kuvaile omin sanoin, mikä laite on, miten ja milloin sitä käytetään sekä sen merkki ja malli. Oppiminen arvaa sen silloin antamallasi nimellä ensimmäisestä kerrasta alkaen.\n- **Huoneet**: usealla mittarilla (päämittari ja ryhmäkeskukset), mitä huoneita kukin mittaa.\n- **Kotitalous**: lämmitystä, isoja laitteita sekä niiden merkkiä ja mallia voi muuttaa milloin tahansa.\n- **Avustavat laitteet**: mitkä laitteet antavat vihjeitä, mitkä tunnetut kuormat (sähköauton laturi) peitetään ja mitkä jätetään pois.\n\n**Valmis kojelauta**: lisää se kohdasta Asetukset → Kojelaudat → Lisää kojelauta → Cozify Energy. Siellä nimeät sen, mistä oppiminen kysyy, nimeät laitteita uudelleen tai yhdistät niitä ja otat käyttöön edistyneen näkymän oppimissivuineen kojelaudan omista asetuksista.\n\nUteliaille: toiminnot *Learn from history* (lukee tallennetut päivät heti) ja *Export appliance events* (mallin kouluttamiseen Home Assistantin ulkopuolella) löytyvät kohdasta Kehittäjätyökalut → Toiminnot."
       },
       "energy_reconfigure": {
         "title": "Muuta mittarin antureita",
@@ -215,13 +179,6 @@
           "energy": "Energiamittari, osto (valinnainen)",
           "price": "Sähkön hinta kilowattitunnilta (valinnainen)"
         }
-      },
-      "reconfigure_price": {
-        "title": "Sähkön hinta",
-        "description": "Anturi, joka kertoo kokonaishinnan kilowattitunnilta (esimerkiksi EUR/kWh tai c/kWh). Jätä tyhjäksi, jos haluat käyttää mittarin omaa hintaa, jos sillä on sellainen.",
-        "data": {
-          "price": "Sähkön hinta kilowattitunnilta"
-        }
       }
     },
     "error": {
@@ -232,8 +189,6 @@
       "not_energy": "Tämä ei ole energiamittari (Wh, kWh tai MWh).",
       "not_price": "Tämä ei ole hinta kilowattitunnilta (esimerkiksi EUR/kWh tai c/kWh).",
       "meter_missing": "Mittarin antureita ei löytynyt. Onko sen integraatio asennettu?",
-      "han_still_learning": "Vanha Cozify HAN -merkintä oppii laitteita vielä itse. Poista se ensin käytöstä ja yritä uudelleen.",
-      "nothing_to_take_over": "Millään Cozify HANilla ei ole siirrettävää laitteiden oppimista.",
       "cannot_connect": "Yhteys Cozify-pilveen epäonnistui. Tarkista verkko ja yritä uudelleen.",
       "invalid_auth": "Virheellinen kirjautumiskoodi.",
       "no_hubs": "Tililtä ei löytynyt HUB-laitteita.",
@@ -251,14 +206,12 @@
       "no_choice": "Valitse HUB tai anna IP-osoite.",
       "no_identity": "Laite vastasi, mutta ei kertonut, mikä Cozify HAN se on.",
       "another_han": "Tässä osoitteessa vastaa toinen Cozify HAN.",
-      "han_first": "Siirrä tämä Cozify HAN ensin tänne: Lisää → Cozify → Siirrä Cozify HAN- tai Cozify HUB -integraatiosta.",
       "old_still_loaded": "{title} on yhä käytössä. Poista se ensin käytöstä (Asetukset → Laitteet ja palvelut → integraatio → ⋮ → Poista käytöstä) ja yritä uudelleen.",
       "nothing_to_move": "Siirrettävää Cozify HAN- tai Cozify HUB -merkintää ei ole.",
       "han_cannot_connect": "Cozify HANiin ei saatu yhteyttä. Tarkista osoite ja että HAN on samassa verkossa."
     },
     "abort": {
       "already_configured": "Tämä on jo määritetty. Muuttunut osoite päivitettiin.",
-      "nothing_to_take_over": "Millään Cozify HANilla ei ole siirrettävää laitteiden oppimista.",
       "reconfigure_successful": "Mittari vaihdettiin.",
       "no_identity": "Laite vastasi, mutta ei kertonut, mikä Cozify HAN se on.",
       "reauth_successful": "Kirjautuminen onnistui.",
@@ -280,10 +233,12 @@
           "alarms": "Hälytykset: pääsulake ja tehomaksu",
           "han_report": "Ilmoita viasta: valmis sähköposti tukeen",
           "describe": "Kerro laitteesta: mikä, miten, milloin, merkki",
-          "house": "Talo ja huoneet: nimi, mitkä huoneet tämä mittari mittaa",
+          "house": "Huoneet: mitkä huoneet tämä mittari mittaa",
           "household": "Kotitalous: lämmitys ja isot laitteet",
           "learning": "Avustavat laitteet: vihjeet, tunnetut kuormat, pois jätettävät",
           "report": "Ilmoita viasta: valmis sähköposti tukeen",
+          "learning_role": "Laitteiden tunnistus: päälle tai pois ja mittarin rooli",
+          "learning_menu": "Tämän mittarin laitteiden tunnistus",
           "hub_settings": "Asetukset: osoite, vain luku, entiteettien nimet",
           "hub_report": "Ilmoita ongelmasta: valmis sähköposti tukeen",
           "names": "Entiteettien nimet: englanti tai Home Assistantin kieli"
@@ -396,12 +351,12 @@
         }
       },
       "house": {
-        "title": "Talo ja huoneet",
-        "description": "Anna paikalle nimi (Koti, Mökki) ja valitse huoneet, jotka tämä mittari mittaa. Sijoita jokainen laite huoneeseen Home Assistantissa ja anna jokaiselle rakennukselle omat huoneensa, niin integraatio yhdistää kulutuksen oikeaan taloon itse. Huone kuuluu vain yhdelle mittarille. Jätä lista tyhjäksi, jos kaikki huoneet kuuluvat tähän.",
+        "title": "Huoneet",
+        "description": "Valitse huoneet, jotka tämä mittari mittaa. Sijoita jokainen laite huoneeseen Home Assistantissa; ryhmäkeskuksen huoneessa olevan laitteen oppii silloin sen mittari, eivätkä muut koske siihen. Huone kuuluu vain yhdelle mittarille. Jätä lista tyhjäksi, jos kaikki huoneet kuuluvat tähän.",
         "data": {
-          "house_name": "Paikan nimi",
+          "house_name": "Mittarin nimi",
           "appliance_areas": "Tämän mittarin mittaamat huoneet",
-          "test_device": "Testilaite: älä näytä talona"
+          "test_device": "Testilaite: jätä pois kojelaudalta"
         }
       },
       "household": {
@@ -474,6 +429,32 @@
         "title": "Lähetä raportti",
         "description": "**1.** [Avaa viesti osoitteeseen {address}]({mailto})\n\nSe on täytetty valmiiksi, ja kaikki siinä on tavallista tekstiä, jonka voit lukea: omat sanasi ja sen jälkeen se, mitä integraatio tietää mittarista, laitteista ja viimeisimmistä tapahtumista. Lue se, muuta mitä haluat ja lähetä.\n\n**2.** Tietoa on enemmän kuin viestiin mahtuu. Jos voit, [lataa myös raporttitiedosto]({file}) ja liitä se. Sekin on tavallista tekstiä. Linkki toimii 30 minuuttia.\n\nEikö sähköpostisovellus auennut? Kirjoita osoitteeseen **{address}** aiheella **{subject}** ja liitä tiedosto.\n\nPaina Lähetä, kun olet valmis."
       },
+      "learning_menu": {
+        "title": "Laitteiden tunnistus",
+        "menu_options": {
+          "learning_role": "Päälle tai pois ja mittarin rooli",
+          "describe": "Kerro laitteesta: mikä, miten, milloin, merkki",
+          "house": "Huoneet: mitkä huoneet tämä mittari mittaa",
+          "household": "Kotitalous: lämmitys ja isot laitteet",
+          "learning": "Avustavat laitteet: vihjeet, tunnetut kuormat, pois jätettävät",
+          "report": "Ilmoita viasta: valmis sähköposti tukeen"
+        }
+      },
+      "learning_role": {
+        "title": "{meter}: laitteiden tunnistus",
+        "description": "Yksi mittari mittaa koko liittymän: päämittari. Ryhmäkeskus mittaa osan siitä; sen lukemat vähennetään päämittarin lukemista, joten jokainen kuorma opitaan kerran, lähimmällä mittarilla. Mittaria, joka mittaa saman liittymän uudelleen, verrataan päämittariin eikä sitä vähennetä. Kun valitset uuden päämittarin, vanhasta tulee ryhmäkeskus.",
+        "data": {
+          "learning": "Tunnista laitteet tämän mittarin lukemista",
+          "learning_role": "Mitä tämä mittari mittaa"
+        }
+      },
+      "hub_meter": {
+        "title": "Laitteiden tunnistus",
+        "description": "Mikä tämän keskittimen takana olevista mittareista?",
+        "data": {
+          "meter": "Mittari"
+        }
+      },
       "hub_settings": {
         "title": "Cozify HUB",
         "description": "Asetuksen muuttaminen lataa integraation uudelleen.",
@@ -504,12 +485,14 @@
       "invalid_number": "Kirjoita luku, esimerkiksi 2,5 tai 2.5",
       "invalid_date": "Kirjoita päivämäärä muodossa päivä.kuukausi, esimerkiksi 1.11",
       "low_not_below_high": "Oltava suurempi kuin matala hinta",
+      "main_needed": "Päämittari on aina yksi. Muuttaaksesi tätä valitse toinen mittari päämittariksi sen omista asetuksista.",
       "hub_not_found": "Osoitteessa ei vastaa mikään. Tarkista IP-osoite ja että keskitin on samassa verkossa kuin Home Assistant.",
       "not_a_hub": "Osoitteessa vastaa jokin, mutta se ei ole Cozify HUB.",
       "wrong_hub": "Osoitteessa vastaa toinen HUB. Anna tämän HUBin osoite."
     },
     "abort": {
-      "alarms_not_ready": "Hälytykset eivät ole vielä valmiit. Yritä uudelleen minuutin kuluttua."
+      "alarms_not_ready": "Hälytykset eivät ole vielä valmiit. Yritä uudelleen minuutin kuluttua.",
+      "no_meters": "Mikään tämän keskittimen takana oleva mittari ei tunnista laitteita: vain 3-vaiheiset mittarit tunnistavat. Keskittimen on oltava yhteydessä."
     }
   },
   "entity": {
@@ -701,6 +684,9 @@
           "remote": "Etä (Cozify-pilvi)",
           "offline": "Ei yhteyttä"
         }
+      },
+      "nilm_compare": {
+        "name": "Ero päämittariin"
       }
     },
     "select": {
@@ -878,6 +864,9 @@
       },
       "read_only_mode": {
         "name": "Vain luku -tila"
+      },
+      "nilm_learning": {
+        "name": "Laitteiden tunnistus"
       }
     },
     "event": {
@@ -993,7 +982,7 @@
       "message": "Valitse ensin laite."
     },
     "measured_name": {
-      "message": "Mitattava laite saa nimensä Home Assistantin laitteelta tai anturilta, eikä sitä voi poistaa tässä. Nimeä laite siellä uudelleen tai jätä sen huone pois kohdassa Talo ja huoneet."
+      "message": "Mitattava laite saa nimensä Home Assistantin laitteelta tai anturilta, eikä sitä voi poistaa tässä. Nimeä laite siellä uudelleen tai jätä sen huone pois kohdassa Huoneet."
     },
     "nothing_to_confirm": {
       "message": "Tämä laite on jo vahvistettu: olet nimennyt sen tai laite mittaa sen itse. Vain ?-merkitty arvaus tarvitsee vahvistuksen."
@@ -1005,7 +994,7 @@
       "message": "Laitteiden oppiminen ei ole käynnissä."
     },
     "other_entry": {
-      "message": "Laitteiden oppiminen toimii toiselle Cozify Energy -merkinnälle; lataa kojelauta uudelleen."
+      "message": "Tämän mittarin laitteiden tunnistus ei ole käynnissä; lataa koontinäyttö uudelleen."
     },
     "history_running": {
       "message": "Historiasta oppiminen on jo käynnissä."
@@ -1080,7 +1069,7 @@
   "issues": {
     "unassigned_areas": {
       "title": "Huoneita ei ole liitetty mihinkään mittariin",
-      "description": "Näissä huoneissa on laitteita, mutta ne eivät kuulu millekään Cozify Energy -mittarille: {rooms}. Avaa oikean mittarin Määritä → Talo ja huoneet ja valitse ne, niin kulutus lasketaan oikeaan taloon."
+      "description": "Näissä huoneissa on laitteita, mutta ne eivät kuulu millekään Cozify Energy -mittarille: {rooms}. Avaa oikean mittarin Määritä → Huoneet ja valitse ne, niin oikea mittari oppii niiden kulutuksen."
     },
     "household_unanswered": {
       "title": "Kerro kodistasi: {house}",
@@ -1097,6 +1086,18 @@
     "remote_refused": {
       "title": "Cozify-pilvi kieltäytyi etäkäytöstä: {hub_name}",
       "description": "{hub_name} on asetettu käyttämään etäyhteyttä Cozify-pilven kautta, mutta pilvi kieltäytyi: tilillä ei ole oikeuksia HUBiin, tai HUB ei ole aktiivinen. Home Assistant yrittää uudelleen harvemmin ja vaihtaa paikalliseen yhteyteen itsestään heti, kun HUB löytyy verkosta."
+    },
+    "learning_moved": {
+      "title": "Laitteiden tunnistus siirtyi mittariin: {title}",
+      "description": "Laitteiden tunnistus on nyt osa jokaista Cozify HANia ja Cozify HUBin takana olevia 3-vaiheisia mittareita, mittarin omalla laitteella, ja käynnistyy itsestään. Erillinen laitteiden tunnistuksen merkintä {title} poistettiin; sen oppima, nimetyt laitteet entiteetti-id:ineen ja asetukset siirtyivät mittarille. Asetukset ovat mittarin kohdassa Määritä → Laitteiden tunnistus. Tämä ilmoitus poistuu seuraavassa uudelleenkäynnistyksessä."
+    },
+    "learning_ended": {
+      "title": "Laitteiden tunnistuksen merkintä poistettiin: {title}",
+      "description": "Laitteiden tunnistus on nyt osa jokaista Cozify HANia ja Cozify HUBin takana olevia 3-vaiheisia mittareita. Laitteiden tunnistuksen merkintä {title} poistettiin: sen mittari on poissa, tai se on HUBin takana oleva mittari ilman vaihekohtaista tehoa, joka ei opi itsestään. Jos haluat silti tunnistuksen, lisää se kohdassa Lisää integraatio → Cozify → Muun mittarin laitteiden tunnistus. Tämä ilmoitus poistuu seuraavassa uudelleenkäynnistyksessä."
+    },
+    "han_direct": {
+      "title": "Lisää Cozify HAN {serial} suoraan",
+      "description": "{hub} lukee Cozify HANia {serial}. Omana Cozify HANinaan lisättynä HAN antaa nopeammat ja tarkemmat lukemat suoraan verkostasi, ja sen laitteiden tunnistus toimii siinä. Se löytyy yleensä kohdasta Asetukset → Laitteet ja palvelut → Löydetyt; muuten lisää se kohdassa Lisää integraatio → Cozify → Cozify HAN sen IP-osoitteella. Kun se on lisätty, HUBin kopio piilotetaan ja tämä ilmoitus poistuu."
     }
   },
   "selector": {
@@ -1164,6 +1165,13 @@
       "options": {
         "english": "Englanti",
         "language": "Home Assistantin kieli"
+      }
+    },
+    "learning_role": {
+      "options": {
+        "main": "Koko liittymä: päämittari",
+        "group": "Ryhmäkeskus: vähennetään päämittarista",
+        "duplicate": "Koko liittymä uudelleen: verrataan päämittariin"
       }
     },
     "on_off": {

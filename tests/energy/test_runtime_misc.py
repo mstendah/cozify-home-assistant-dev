@@ -24,7 +24,6 @@ from custom_components.cozify.energy.nilm_runtime import (
     NilmRuntime,
     _load_model,
     _timestamp,
-    learning_owner,
 )
 
 from ..common import MockConfigEntry, async_capture_events, process
@@ -91,16 +90,6 @@ def test_a_broken_or_foreign_model_file_is_ignored_and_a_good_one_loaded(tmp_pat
         model = _load_model(str(good))
     assert model.classes == ["kettle", "sauna"]
     assert any("Loaded appliance model (2 classes)" in r.getMessage() for r in caplog.records)
-
-
-async def test_the_learning_owner_is_the_oldest_enabled_entry(hass):
-    assert learning_owner(hass) is None
-    first = MockConfigEntry(domain=DOMAIN, data=METER_DATA, options={}, entry_id="first_entry",
-                            disabled_by=ConfigEntryDisabler.USER)
-    first.add_to_hass(hass)
-    assert learning_owner(hass) is None
-    MockConfigEntry(domain=DOMAIN, data=METER_DATA, options={}, entry_id="second_entry").add_to_hass(hass)
-    assert learning_owner(hass) == "second_entry"
 
 
 # --- evidence: a measured charger, a warm sauna ---------------------------------------------------
@@ -430,6 +419,7 @@ async def test_an_event_named_by_a_hint_is_offered_as_the_suggestion(hass, mock_
     await hass.async_block_till_done()
     assert [e.data["cycle_id"] for e in unknown] == [7]
     assert unknown[0].data["suggestion"] == "Garage heater"
+    assert unknown[0].data["entry_id"] == entry.entry_id          # which meter's learning: what the actions take
 
 
 # --- learning from history ------------------------------------------------------------------------------
@@ -513,7 +503,6 @@ async def test_a_failing_cleanup_after_a_failed_start_is_only_logged(hass, mock_
         entry = await _setup(hass, tmp_path)
     assert entry.runtime_data.nilm is None
     assert any("failed too" in r.getMessage() for r in caplog.records)
-    assert nilm_runtime.OWNER not in hass.data.get(DOMAIN, {})
 
 
 async def test_actions_need_learning_and_the_right_entry(hass, mock_meter, tmp_path):
@@ -524,7 +513,7 @@ async def test_actions_need_learning_and_the_right_entry(hass, mock_meter, tmp_p
         await hass.services.async_call(DOMAIN, "ignore_cycle", {"cycle_id": 1}, blocking=True)
 
     entry = await _setup(hass, tmp_path)
-    with pytest.raises(HomeAssistantError, match="another Cozify Energy"):
+    with pytest.raises(HomeAssistantError, match="learning is not running"):
         await hass.services.async_call(DOMAIN, "learn_from_history", {"days": 1, "entry_id": "other"},
                                        blocking=True, return_response=True)
     rt = entry.runtime_data.nilm

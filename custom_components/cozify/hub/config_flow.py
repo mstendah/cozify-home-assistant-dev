@@ -16,8 +16,8 @@ from homeassistant.config_entries import (
     ConfigEntry,
     ConfigEntryState,
     ConfigFlowResult,
-    OptionsFlow,
 )
+from homeassistant import config_entries
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
@@ -25,6 +25,7 @@ from homeassistant.helpers import selector
 from homeassistant.helpers.selector import SelectOptionDict, SelectSelector, SelectSelectorConfig, SelectSelectorMode
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
+from ..energy.config_flow import LearningOptions
 from .api import (
     CozifyHubApiError,
     token_expiry,
@@ -573,16 +574,39 @@ class HubFlow:
         )
 
 
-class HubOptionsFlow(OptionsFlow):
+class HubOptionsFlow(LearningOptions, config_entries.OptionsFlow):
     """The options of a Cozify HUB: its address, read-only mode, how entities are named and the direction of
-    curtains. An entry that never had options behaves as the defaults here say."""
+    curtains; the appliance learning of each 3-phase meter behind it (LearningOptions). An entry that never had
+    options behaves as the defaults here say."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Choose what to do: change the settings, or report a problem."""
+        """Choose what to do: change the settings, the appliance learning of a meter, or report a problem."""
+        from ..energy.learning import hub_learnings
         from .report import PROBLEM_REPORT
-        if not PROBLEM_REPORT:
+
+        menu = ["hub_settings", *(["learning_menu"] if hub_learnings(self.config_entry) else []),
+                *(["hub_report"] if PROBLEM_REPORT else [])]
+        if menu == ["hub_settings"]:
             return await self.async_step_hub_settings(user_input)
-        return self.async_show_menu(step_id="init", menu_options=["hub_settings", "hub_report"])
+        return self.async_show_menu(step_id="init", menu_options=menu)
+
+    async def async_step_learning_menu(self, user_input=None):
+        """The appliance learning of a meter behind the hub: which meter first, when there are several."""
+        return await self.async_step_hub_meter()
+
+    async def async_step_hub_meter(self, user_input=None):
+        """Which meter (asked only when the hub has several)."""
+        from ..energy.learning import hub_learnings
+
+        found = {learning.device_id: learning for learning in hub_learnings(self.config_entry)}
+        if not found:
+            return self.async_abort(reason="no_meters")
+        if user_input is not None or len(found) == 1:
+            self._chosen = found.get((user_input or {}).get("meter")) or next(iter(found.values()))
+            return self._learning_menu("learning_menu")
+        return self.async_show_form(step_id="hub_meter", data_schema=vol.Schema({
+            vol.Required("meter", default=next(iter(found))): selector.SelectSelector(selector.SelectSelectorConfig(
+                options=[selector.SelectOptionDict(value=k, label=v.name) for k, v in found.items()]))}))
 
     async def async_step_hub_report(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Report a problem: what it is about and what happened, in the user's own words."""

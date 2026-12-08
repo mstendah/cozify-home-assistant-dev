@@ -6,4 +6,4 @@ from .kinds import platform
 
 PARALLEL_UPDATES = 0
 
-async_setup_entry = platform(hub=hub)
+async_setup_entry = platform("event", hub=hub)

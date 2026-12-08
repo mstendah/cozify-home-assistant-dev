@@ -71,6 +71,8 @@ async def test_every_1_0_14_entity_is_unchanged(hass, mock_han):
         shown = state.attributes.get("friendly_name") if state else f"Cozify HAN {e.original_name}"
         got = {"entity_id": rename(e.entity_id), "name": rename(shown), "dc": e.original_device_class,
                "unit": e.unit_of_measurement, "sc": state.attributes.get("state_class") if state else None}
+        # the device is now named for the HAN itself, "Cozify HAN <serial>"; entity ids stay
+        want = {**want, "name": want["name"].replace("Cozify HAN", f"Cozify HAN {HAN_INFO['serial']}", 1)}
         assert got == want, uid
     assert er.async_entries_for_config_entry(reg, "E1") == []
 
@@ -82,6 +84,6 @@ async def test_every_1_0_14_entity_is_unchanged(hass, mock_han):
     # it had is a connection
     assert dev.identifiers == {(DOMAIN, HAN_INFO["uuid"])} and dev.area_id == area.id
     assert {(dr.CONNECTION_NETWORK_MAC, mac) for _, mac in want["identifiers"]} <= dev.connections
-    assert (rename(dev.name), dev.manufacturer) == (want["name"], want["manufacturer"])
+    assert (rename(dev.name), dev.manufacturer) == (f"Cozify HAN {HAN_INFO['serial']}", want["manufacturer"])
     assert dev.model == "HAN"  # "Cozify HAN" with the manufacturer; 1.0.14 said "HAN Reader"
     assert dr.async_get(hass).async_get(before.id) is None              # the old one is gone, nothing left on it

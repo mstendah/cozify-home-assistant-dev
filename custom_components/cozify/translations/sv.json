@@ -9,7 +9,7 @@
           "move": "Flytta från integrationen Cozify HAN eller Cozify HUB",
           "han": "Cozify HAN",
           "hub": "Cozify HUB",
-          "energy": "Apparatinlärning"
+          "energy": "Apparatinlärning för en annan mätare"
         }
       },
       "move": {
@@ -24,14 +24,14 @@
         "description": "Ange IP-adressen till din Cozify HAN. Oftast behövs det inte: Home Assistant hittar mätaren i nätverket själv.",
         "data": {
           "host": "IP-adress",
-          "name": "Ställets namn (valfritt)"
+          "name": "Namn (valfritt)"
         }
       },
       "discovery_confirm": {
         "title": "Cozify HAN",
         "description": "Hittade {name} på {host}. Vill du lägga till den?",
         "data": {
-          "name": "Ställets namn (valfritt)"
+          "name": "Namn (valfritt)"
         }
       },
       "han_reconfigure": {
@@ -117,42 +117,6 @@
           "hub_ip": "För att uppdatera adressen till en HUB som redan är konfigurerad, ange dess IP-adress här i stället för att välja."
         }
       },
-      "energy": {
-        "title": "Apparatinlärning",
-        "description": "Apparatinlärningen lär sig av husets mätare vilka apparater som drar el, helt inne i Home Assistant. Varifrån kommer mätvärdena?",
-        "menu_options": {
-          "energy_takeover": "Ta över apparatinlärningen från en Cozify HAN-post",
-          "energy_han": "En Cozify HAN",
-          "energy_hub": "En mätare bakom en Cozify HUB",
-          "energy_entities": "En annan mätare: välj dess effektsensorer"
-        }
-      },
-      "energy_takeover": {
-        "title": "Ta över från Cozify HAN",
-        "description": "Integrationen Cozify HAN körde apparatinlärningen själv. Välj dess post: de inlärda apparaterna, inställningarna och historiken flyttas hit, och entiteterna behåller sina id:n. Flytta först själva HAN hit (Flytta från integrationen Cozify HAN eller Cozify HUB) och låt den gamla posten vara inaktiverad.",
-        "data": {
-          "learning_from": "Cozify HAN"
-        }
-      },
-      "learning_confirm": {
-        "title": "Apparatinlärning för {name}",
-        "description": "{name} lärde sig apparater i integrationen Cozify HAN. Ta över de inlärda apparaterna, deras inställningar och historik hit? Entiteterna behåller sina id:n."
-      },
-      "energy_han": {
-        "title": "Cozify HAN",
-        "description": "Välj Cozify HAN. Dess effekt per fas, export, reaktiv effekt, energimätare och totalpris används av sig själva.",
-        "data": {
-          "meter_entry": "Cozify HAN"
-        }
-      },
-      "energy_hub": {
-        "title": "Mätare bakom en Cozify HUB",
-        "description": "Välj mätaren. Effekten per fas används när hubben visar den; annars den totala effekten, och apparaterna känns då igen enbart på effekten.",
-        "data": {
-          "meter_device": "Mätare",
-          "price": "Elpris per kWh (frivilligt)"
-        }
-      },
       "energy_entities": {
         "title": "Din mätares sensorer",
         "description": "Välj hela husets effektsensorer: en per fas (L1, L2, L3) när mätaren visar dem, vilket ger bäst igenkänning, eller en total effekt i fältet L1. Export och reaktiv effekt gör den ännu bättre. Enheterna räknas om (W, kW).",
@@ -196,7 +160,7 @@
       },
       "more": {
         "title": "Mer du kan göra",
-        "description": "Cozify Energy är klar. Resten är frivilligt och finns under Inställningar → Enheter och tjänster → Cozify → Konfigurera:\n\n- **Berätta om en apparat**: beskriv med egna ord vad en apparat är, hur och när den används och dess märke och modell. Inlärningen gissar den då under ditt namn från första gången.\n- **Hus och rum**: med flera mätare (hemma, stugan), vilka rum var och en mäter.\n- **Hushållet**: uppvärmning, stora apparater och deras märke och modell kan ändras när som helst.\n- **Enheter som hjälper**: vilka enheter som ger ledtrådar, vilka kända laster (en elbilsladdare) som maskas och vilka som utesluts.\n\n**Färdig dashboard**: lägg till den under Inställningar → Dashboards → Lägg till dashboard → Cozify Energy. Där namnger du det som inlärningen frågar om, byter namn på eller slår ihop apparater, och slår på det avancerade läget med inlärningssidan i dashboardens egna inställningar.\n\nFör den nyfikne: åtgärderna *Learn from history* (läser de inspelade dagarna direkt) och *Export appliance events* (för att träna en modell utanför Home Assistant) finns under Utvecklarverktyg → Åtgärder."
+        "description": "Cozify Energy är klar. Resten är frivilligt och finns under Inställningar → Enheter och tjänster → Cozify → Konfigurera:\n\n- **Berätta om en apparat**: beskriv med egna ord vad en apparat är, hur och när den används och dess märke och modell. Inlärningen gissar den då under ditt namn från första gången.\n- **Rum**: med flera mätare (en huvudmätare och gruppcentraler), vilka rum var och en mäter.\n- **Hushållet**: uppvärmning, stora apparater och deras märke och modell kan ändras när som helst.\n- **Enheter som hjälper**: vilka enheter som ger ledtrådar, vilka kända laster (en elbilsladdare) som maskas och vilka som utesluts.\n\n**Färdig dashboard**: lägg till den under Inställningar → Dashboards → Lägg till dashboard → Cozify Energy. Där namnger du det som inlärningen frågar om, byter namn på eller slår ihop apparater, och slår på det avancerade läget med inlärningssidan i dashboardens egna inställningar.\n\nFör den nyfikne: åtgärderna *Learn from history* (läser de inspelade dagarna direkt) och *Export appliance events* (för att träna en modell utanför Home Assistant) finns under Utvecklarverktyg → Åtgärder."
       },
       "energy_reconfigure": {
         "title": "Ändra mätarens sensorer",
@@ -215,13 +179,6 @@
           "energy": "Energimätare, import (frivilligt)",
           "price": "Elpris per kWh (frivilligt)"
         }
-      },
-      "reconfigure_price": {
-        "title": "Elpris",
-        "description": "En sensor med totalpriset per kWh (till exempel EUR/kWh eller c/kWh). Lämna tomt för att använda mätarens eget pris, om den har ett.",
-        "data": {
-          "price": "Elpris per kWh"
-        }
       }
     },
     "error": {
@@ -232,8 +189,6 @@
       "not_energy": "Det här är ingen energimätare i Wh, kWh eller MWh.",
       "not_price": "Det här är inget pris per kWh (till exempel EUR/kWh eller c/kWh).",
       "meter_missing": "Mätarens sensorer hittades inte. Är dess integration installerad?",
-      "han_still_learning": "Den gamla Cozify HAN-posten kör fortfarande apparatinlärningen. Inaktivera den först och försök igen.",
-      "nothing_to_take_over": "Ingen Cozify HAN har apparatinlärning att ta över.",
       "cannot_connect": "Kunde inte ansluta till Cozify-molnet. Kontrollera nätverket och försök igen.",
       "invalid_auth": "Fel inloggningskod.",
       "no_hubs": "Inga HUB-enheter hittades på kontot.",
@@ -251,14 +206,12 @@
       "no_choice": "Välj en HUB eller ange en IP-adress.",
       "no_identity": "Enheten svarade men berättade inte vilken Cozify HAN den är.",
       "another_han": "En annan Cozify HAN svarar på den här adressen.",
-      "han_first": "Flytta först hit den här Cozify HAN: Lägg till → Cozify → Flytta från integrationen Cozify HAN eller Cozify HUB.",
       "old_still_loaded": "{title} används fortfarande. Inaktivera den först (Inställningar → Enheter och tjänster → integrationen → ⋮ → Inaktivera) och försök igen.",
       "nothing_to_move": "Det finns ingen Cozify HAN- eller Cozify HUB-post att flytta.",
       "han_cannot_connect": "Kunde inte ansluta till Cozify HAN. Kontrollera adressen och att den finns i samma nätverk."
     },
     "abort": {
       "already_configured": "Detta är redan konfigurerat. En ändrad adress har uppdaterats.",
-      "nothing_to_take_over": "Ingen Cozify HAN har apparatinlärning att ta över.",
       "reconfigure_successful": "Mätaren ändrades.",
       "no_identity": "Enheten svarade men berättade inte vilken Cozify HAN den är.",
       "reauth_successful": "Inloggningen lyckades.",
@@ -280,10 +233,12 @@
           "alarms": "Larm: huvudsäkring och effekttariff",
           "han_report": "Rapportera ett fel: ett färdigt mejl till supporten",
           "describe": "Berätta om en apparat: vad, hur, när, märke",
-          "house": "Hus och rum: namn, vilka rum den här mätaren mäter",
+          "house": "Rum: vilka rum den här mätaren mäter",
           "household": "Hushållet: uppvärmning och de stora apparater du har",
           "learning": "Enheter som hjälper: ledtrådar, kända laster, enheter att utesluta",
           "report": "Rapportera ett fel: ett färdigt mejl till supporten",
+          "learning_role": "Apparatinlärning: på eller av, och mätarens roll",
+          "learning_menu": "Apparatinlärning för den här mätaren",
           "hub_settings": "Inställningar: adress, skrivskyddat, entitetsnamn",
           "hub_report": "Rapportera ett problem: ett färdigt e-postmeddelande till supporten",
           "names": "Entitetsnamn: engelska eller Home Assistants språk"
@@ -396,12 +351,12 @@
         }
       },
       "house": {
-        "title": "Hus och rum",
-        "description": "Ge stället ett namn (Hemma, Stugan) och kryssa i de rum som mätaren mäter. Lägg varje enhet i ett rum i Home Assistant och ge varje byggnad egna rum, så kopplar integrationen själv rätt förbrukning till rätt hus. Ett rum hör bara till en mätare. Lämna listan tom för att använda alla rum.",
+        "title": "Rum",
+        "description": "Kryssa i de rum som den här mätaren mäter. Lägg varje enhet i ett rum i Home Assistant; en enhet i ett rum för en gruppcentral lärs då av den centralens mätare, och de andra lämnar den i fred. Ett rum hör bara till en mätare. Lämna listan tom för att använda alla rum.",
         "data": {
-          "house_name": "Ställets namn",
+          "house_name": "Mätarens namn",
           "appliance_areas": "Rum som den här mätaren mäter",
-          "test_device": "Testenhet: visa inte som hus"
+          "test_device": "Testenhet: visa inte på instrumentpanelen"
         }
       },
       "household": {
@@ -474,6 +429,32 @@
         "title": "Skicka rapporten",
         "description": "**1.** [Öppna mejlet till {address}]({mailto})\n\nDet är ifyllt, och allt i det är vanlig text som du kan läsa: dina egna ord, sedan vad integrationen vet om mätaren, apparaterna och de senaste händelserna. Läs det, ändra vad du vill och skicka.\n\n**2.** Det finns mer än som ryms i ett mejl. Om du kan, [ladda också ner rapportfilen]({file}) och bifoga den. Den är också vanlig text. Länken gäller i 30 minuter.\n\nÖppnades ingen mejlapp? Skriv till **{address}** med ämnet **{subject}** och bifoga filen.\n\nTryck Skicka när du är klar."
       },
+      "learning_menu": {
+        "title": "Apparatinlärning",
+        "menu_options": {
+          "learning_role": "På eller av, och mätarens roll",
+          "describe": "Berätta om en apparat: vad, hur, när, märke",
+          "house": "Rum: vilka rum den här mätaren mäter",
+          "household": "Hushållet: uppvärmning och de stora apparater du har",
+          "learning": "Enheter som hjälper: ledtrådar, kända laster, enheter att utesluta",
+          "report": "Rapportera ett fel: ett färdigt mejl till supporten"
+        }
+      },
+      "learning_role": {
+        "title": "Apparatinlärning för {meter}",
+        "description": "En mätare mäter hela anslutningen: huvudmätaren. En gruppcentral mäter en del av den; dess värden dras av från huvudmätarens, så att varje last lärs in en gång, av mätaren närmast den. En mätare som mäter hela anslutningen igen jämförs med huvudmätaren och dras inte av. När du väljer en ny huvudmätare blir den gamla en gruppcentral.",
+        "data": {
+          "learning": "Lär dig apparater från den här mätaren",
+          "learning_role": "Vad den här mätaren mäter"
+        }
+      },
+      "hub_meter": {
+        "title": "Apparatinlärning",
+        "description": "Vilken mätare bakom den här hubben?",
+        "data": {
+          "meter": "Mätare"
+        }
+      },
       "hub_settings": {
         "title": "Cozify HUB",
         "description": "När en inställning ändras laddas integrationen om.",
@@ -504,12 +485,14 @@
       "invalid_number": "Skriv ett tal, till exempel 2,5 eller 2.5",
       "invalid_date": "Skriv datumet som dag.månad, till exempel 1.11",
       "low_not_below_high": "Måste vara högre än det låga priset",
+      "main_needed": "Det finns alltid en huvudmätare. För att ändra den här, välj en annan mätare som huvudmätare i den mätarens inställningar.",
       "hub_not_found": "Inget svarar på den här adressen. Kontrollera IP-adressen och att hubben är i samma nätverk som Home Assistant.",
       "not_a_hub": "Något svarar på den här adressen, men det är inte en Cozify HUB.",
       "wrong_hub": "En annan HUB svarar på den här adressen. Ange den här hubbens adress."
     },
     "abort": {
-      "alarms_not_ready": "Larmen är inte klara än. Försök igen om en minut."
+      "alarms_not_ready": "Larmen är inte klara än. Försök igen om en minut.",
+      "no_meters": "Ingen mätare bakom den här hubben lär sig apparater: bara 3-fasmätare gör det. Hubben måste vara ansluten."
     }
   },
   "entity": {
@@ -701,6 +684,9 @@
           "remote": "Fjärr (Cozify-molnet)",
           "offline": "Offline"
         }
+      },
+      "nilm_compare": {
+        "name": "Skillnad mot huvudmätaren"
       }
     },
     "select": {
@@ -878,6 +864,9 @@
       },
       "read_only_mode": {
         "name": "Skrivskyddat läge"
+      },
+      "nilm_learning": {
+        "name": "Apparatinlärning"
       }
     },
     "event": {
@@ -993,7 +982,7 @@
       "message": "Välj en apparat först."
     },
     "measured_name": {
-      "message": "En enhet som mäts får sitt namn från enheten eller sensorn i Home Assistant och kan inte tas bort här. Byt namn på enheten där, eller lämna dess rum utanför under Hus och rum."
+      "message": "En enhet som mäts får sitt namn från enheten eller sensorn i Home Assistant och kan inte tas bort här. Byt namn på enheten där, eller lämna dess rum utanför under Rum."
     },
     "nothing_to_confirm": {
       "message": "Den här apparaten är redan bekräftad: den är namngiven av dig eller mäts av en enhet. Bara en gissning märkt med ? behöver bekräftas."
@@ -1005,7 +994,7 @@
       "message": "Apparatinlärningen körs inte."
     },
     "other_entry": {
-      "message": "Apparatinlärningen körs för en annan Cozify Energy-post; ladda om dashboarden."
+      "message": "Den mätarens appinlärning är inte igång; ladda om instrumentpanelen."
     },
     "history_running": {
       "message": "Inlärning från historiken pågår redan."
@@ -1080,7 +1069,7 @@
   "issues": {
     "unassigned_areas": {
       "title": "Rum som inte hör till någon mätare",
-      "description": "De här rummen har enheter men hör inte till någon Cozify Energy-mätare: {rooms}. Öppna Konfigurera → Hus och rum för rätt mätare och kryssa i dem, så räknas förbrukningen till rätt hus."
+      "description": "De här rummen har enheter men hör inte till någon Cozify Energy-mätare: {rooms}. Öppna Konfigurera → Rum för rätt mätare och kryssa i dem, så lärs förbrukningen av rätt mätare."
     },
     "household_unanswered": {
       "title": "Berätta om ditt hem: {house}",
@@ -1097,6 +1086,18 @@
     "remote_refused": {
       "title": "Cozify-molnet nekade fjärranvändning av {hub_name}",
       "description": "{hub_name} är konfigurerad att nås på distans via Cozify-molnet, men molnet nekade: kontot har inga rättigheter till HUB:en, eller HUB:en är inaktiv. Home Assistant försöker igen mer sällan och byter själv till den lokala anslutningen så snart HUB:en hittas i nätverket."
+    },
+    "learning_moved": {
+      "title": "Apparatinlärningen flyttade till mätaren: {title}",
+      "description": "Apparatinlärningen är nu en del av varje Cozify HAN och av 3-fasmätarna bakom en Cozify HUB, på mätarens egen enhet, och startar av sig själv. Den separata apparatinlärningsposten {title} togs bort; det den lärt sig, de namngivna apparaterna med sina entitets-id och inställningarna följde med till mätaren. Inställningarna finns under Konfigurera → Apparatinlärning för mätaren. Meddelandet försvinner vid nästa omstart."
+    },
+    "learning_ended": {
+      "title": "Apparatinlärningsposten togs bort: {title}",
+      "description": "Apparatinlärningen är nu en del av varje Cozify HAN och av 3-fasmätarna bakom en Cozify HUB. Apparatinlärningsposten {title} togs bort: dess mätare finns inte längre, eller så är det en mätare bakom en hubb utan effekt per fas, som inte lär sig av sig själv. Vill du ändå lära den, lägg till den med Lägg till integration → Cozify → Apparatinlärning för en annan mätare. Meddelandet försvinner vid nästa omstart."
+    },
+    "han_direct": {
+      "title": "Lägg till Cozify HAN {serial} direkt",
+      "description": "{hub} läser Cozify HAN {serial}. Tillagd som en egen Cozify HAN ger HAN:en snabbare och noggrannare värden direkt från ditt nätverk, och dess apparatinlärning körs på den. Den hittas oftast under Inställningar → Enheter och tjänster → Upptäckta; annars lägg till den med Lägg till integration → Cozify → Cozify HAN och dess IP-adress. När den är tillagd döljs hubbens kopia och meddelandet försvinner."
     }
   },
   "selector": {
@@ -1164,6 +1165,13 @@
       "options": {
         "english": "Engelska",
         "language": "Home Assistants språk"
+      }
+    },
+    "learning_role": {
+      "options": {
+        "main": "Hela anslutningen: huvudmätaren",
+        "group": "En gruppcentral: dras av från huvudmätaren",
+        "duplicate": "Hela anslutningen igen: jämförs med huvudmätaren"
       }
     },
     "on_off": {

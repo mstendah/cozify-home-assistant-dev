@@ -111,7 +111,10 @@ async def test_the_hubs_own_device_goes_when_the_han_integration_is_added_later(
     _, han_device = _han_entry(hass)  # the registry event reloads the hub
     await hass.async_block_till_done()
     ids = _ids(hass, entry)
-    assert {k for k in ids if k.startswith("hub_dev-han_")} == {"hub_dev-han_rssi"}
+    learning = {k for k in ids if k.startswith(("hub_dev-han_nilm_", "hub_dev-han_appliance_"))}
+    assert {k for k in ids if k.startswith("hub_dev-han_")} - learning == {"hub_dev-han_rssi"}
+    # the reader's learning is kept, off the device, for its Cozify HAN entry to take over (energy/takeover.py)
+    assert learning and all(ids[k].device_id is None for k in learning)
     assert ids["hub_dev-han_rssi"].device_id == han_device.id
     assert ids["hub_dev-han_rssi"].hidden_by is er.RegistryEntryHider.INTEGRATION  # it was visible before the link
     assert _own(hass, entry) is None

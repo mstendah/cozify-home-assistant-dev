@@ -1,4 +1,4 @@
-"""Several houses in one Home Assistant: each meter has a name and its own rooms."""
+"""Several meters in one home: each meter has its own rooms, and a room belongs to one meter only."""
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import area_registry as ar, entity_registry as er, issue_registry as ir
 from ..common import MockConfigEntry
@@ -14,20 +14,22 @@ def _areas(hass, *names):
     return [reg.async_create(n).id for n in names]
 
 
-async def test_rooms_named_after_the_house_are_suggested(hass):
-    kitchen, cottage_kitchen, cottage_attic = _areas(hass, "Kitchen", "Cottage, kitchen", "Cottage, attic")
-    home = MockConfigEntry(domain=DOMAIN, title="Home", data=METER_DATA, entry_id="home")
-    cottage = MockConfigEntry(domain=DOMAIN, title="Cottage", data={**METER_DATA, "power": ["sensor.cottage_l1"]}, entry_id="cottage")
-    home.add_to_hass(hass)
-    cottage.add_to_hass(hass)
-    assert sorted(suggest_areas(hass, cottage)) == sorted([cottage_kitchen, cottage_attic])
-    assert suggest_areas(hass, home) == [kitchen]              # the cottage's rooms are left for the cottage
-    hass.config_entries.async_update_entry(cottage, options={"appliance_areas": [cottage_kitchen, cottage_attic]})
-    assert excluded_areas(hass, home) == {cottage_kitchen, cottage_attic}   # a room belongs to one meter
-    assert excluded_areas(hass, cottage) == {kitchen}
+async def test_rooms_another_meter_has_taken_are_not_suggested(hass):
+    kitchen, sauna, utility = _areas(hass, "Kitchen", "Sauna", "Utility room")
+    main = MockConfigEntry(domain=DOMAIN, title="Main meter", data=METER_DATA, entry_id="main")
+    group = MockConfigEntry(domain=DOMAIN, title="Sauna circuit", data={**METER_DATA, "power": ["sensor.group_l1"]},
+                            entry_id="group")
+    main.add_to_hass(hass)
+    group.add_to_hass(hass)
+    assert sorted(suggest_areas(hass, group)) == sorted([kitchen, sauna, utility])     # nothing taken yet
+    hass.config_entries.async_update_entry(group, options={"appliance_areas": [sauna]})
+    assert suggest_areas(hass, group) == [sauna]
+    assert sorted(suggest_areas(hass, main)) == sorted([kitchen, utility])   # the circuit's room is left for it
+    assert excluded_areas(hass, main) == {sauna}                # a room belongs to one meter
+    assert excluded_areas(hass, group) == {kitchen, utility}
 
 
-async def test_house_step_sets_name_and_rooms(hass, mock_meter):
+async def test_rooms_step_sets_name_and_rooms(hass, mock_meter):
     mock_meter()
     kitchen, far = _areas(hass, "Kitchen", "Farm, kitchen")
     entry = MockConfigEntry(domain=DOMAIN, title="Cozify Energy", data=METER_DATA,
@@ -49,11 +51,11 @@ async def test_house_step_sets_name_and_rooms(hass, mock_meter):
 
 async def test_unassigned_room_with_devices_is_reported(hass, mock_meter):
     mock_meter()
-    kitchen, cottage, garage = _areas(hass, "Kitchen", "Cottage", "Garage")
+    kitchen, sauna, garage = _areas(hass, "Kitchen", "Sauna", "Garage")
     reg = er.async_get(hass)
     plug = reg.async_get_or_create("sensor", "shelly", "g1", original_device_class="power")
     reg.async_update_entity(plug.entity_id, area_id=garage)
-    for eid, title, areas in (("a", "Home", [kitchen]), ("b", "Cottage", [cottage])):
+    for eid, title, areas in (("a", "Main meter", [kitchen]), ("b", "Sauna circuit", [sauna])):
         MockConfigEntry(domain=DOMAIN, title=title, data=METER_DATA, entry_id=eid,
                         options={"appliance_learning": True, "appliance_areas": areas}).add_to_hass(hass)
     assert unassigned_areas(hass) == ["Garage"]

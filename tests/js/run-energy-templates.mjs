@@ -56,8 +56,8 @@ function walk(value, where) {
 }
 
 // the shape of dashboard.meters()
-const meterOf = ({ entry_id = "e1", title = "Koti", learning = true, elsewhere = false, setup = true, phases = false, source = "cozify_han" } = {}) => ({
-  entry_id, title, source, loaded: true, learning, learning_elsewhere: elsewhere, test: false, report: true, setup,
+const meterOf = ({ entry_id = "e1", title = "Koti", learning = true, role = "main", setup = true, phases = false, source = "cozify_han" } = {}) => ({
+  entry_id, title, source, loaded: true, learning, role, test: false, report: true, setup,
   meter: phases ? { power: ["sensor.l1", "sensor.l2", "sensor.l3"], total: null, price: null }
     : { power: ["sensor.power"], total: "sensor.power", price: "sensor.price" },
   entities, appliances: learning ? ["binary_sensor.energy_fridge", "binary_sensor.energy_sauna"] : [],
@@ -83,7 +83,7 @@ for (const language of ["en", "fi", "sv"]) {
   for (const luxury of [true, false]) {
     for (const advanced of [true, false]) {
       for (const [label, meter] of [["learning", meterOf({ setup: false })], ["phases", meterOf({ phases: true, source: "entities" })],
-        ["off", meterOf({ learning: false })], ["elsewhere", meterOf({ learning: false, elsewhere: true })]]) {
+        ["off", meterOf({ learning: false })]]) {
         const where = `${language}/${luxury ? "lux" : "plain"}/${advanced ? "advanced" : "basic"}/${label}`;
         const out = await strategy.generate({ advanced, luxury, language }, hassOf(language, [meter]));
         const paths = out.views.map((v) => v.path);
@@ -92,7 +92,6 @@ for (const language of ["en", "fi", "sv"]) {
         if (out.title !== "Cozify Energy") failures.push(`${where}: title ${out.title}`);
         checkSettings(out.views[out.views.length - 1], language, where, true);
         if (out.views.some((v) => v.icon)) failures.push(`${where}: tab icons with fewer than six tabs`);
-        if (label === "elsewhere" && !allText(out.views).includes(TEXTS[language].learning_elsewhere)) failures.push(`${where}: no learning_elsewhere text`);
         if (/cozify_han_|__cozifyHan|integration\/cozify_han/.test(allText(out))) failures.push(`${where}: a cozify_han reference left in the dashboard`);
         walk(out, where);
       }
@@ -122,9 +121,10 @@ if (source.includes('name: "language"')) failures.push("the strategy editor stil
   if (five.some((v) => v.icon)) failures.push("tab icons with five tabs");
   if (six.some((v) => !v.icon) || six[5].icon !== "mdi:tune-variant" || six[5].title !== "t5") failures.push("six tabs: every tab should have an icon and keep its name");
 }
-// Several houses: every navigate action must open a view that exists (the paths carry a per-house prefix).
+// Several meters (a main meter and a group circuit): every navigate action must open a view that exists (the
+// paths carry a per-meter prefix).
 for (const luxury of [true, false]) {
-  const meters = [meterOf({ entry_id: "e1", title: "Home" }), meterOf({ entry_id: "e2", title: "Cottage", learning: false, elsewhere: true })];
+  const meters = [meterOf({ entry_id: "e1", title: "Home" }), meterOf({ entry_id: "e2", title: "Heat pump circuit", role: "group" })];
   const out = await strategy.generate({ advanced: true, luxury, language: "en" }, hassOf("en", meters));
   const paths = new Set(out.views.map((v) => v.path));
   let checked = 0;

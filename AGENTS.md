@@ -3,8 +3,8 @@
 How to work on this repository: the Cozify integration for Home Assistant (domain `cozify`), published
 through the Home Assistant Marketplace. One integration with three kinds of entry: a **Cozify HAN** (the
 meter reader, read over the local network), a **Cozify HUB** (a hub and the devices behind it) and
-**appliance learning** (appliances recognised from the readings of a house meter: a Cozify HAN, a meter
-behind a Cozify HUB, or any meter whose power sensors are in Home Assistant). It replaces the separate
+**appliance learning of another meter** (an integration's power sensors). Appliance learning itself is on top
+of the meters: every Cozify HAN and every 3-phase meter behind a Cozify HUB learns by itself. It replaces the separate
 Cozify HAN (`cozify_han`) and Cozify HUB (`cozify_hub`) integrations. Read this before changing code or
 making a release. Contributors' guidelines are in `.github/CONTRIBUTING.md`.
 
@@ -29,11 +29,25 @@ making a release. Contributors' guidelines are in `.github/CONTRIBUTING.md`.
   options. The top-level modules only dispatch: `__init__.py` sets up an entry by its kind, every
   platform module (`sensor.py`, `light.py`, …) hands the entry to its kind's module (`kinds.platform`),
   and `config_flow.py` is one flow made of the kinds' mixins. The user step is a menu: *Cozify HAN*,
-  *Cozify HUB*, *Appliance learning*, and *Move from …* when there is something to move.
+  *Cozify HUB*, *Appliance learning of another meter*, and *Move from …* when there is something to move.
 - **Unique ids never meet across the kinds**: the scheme is in the docstring of `const.py`. A HAN's
   entities are `{entry id}_{key}`, a hub's `hub_{device id}[_{key}]` and `hub_scene_{id}`, appliance
-  learning's `{entry id}_{key}`; device identifiers are the HAN's uuid, `hub_{id}` and
-  `energy_{entry id}`.
+  learning's `{learning key}_{key}` on its host entry; device identifiers are the HAN's uuid, `hub_{id}` and
+  `energy_{entry id}` (only another meter's learning has a device of its own).
+- **Appliance learning is part of the meters** (`energy/learning.py`). A `Learning` is one meter's
+  learning, hosted by the meter's entry and duck-typed as a config entry for the learning code: a Cozify
+  HAN (key: its entry id, options: the HAN's), each 3-phase meter behind a hub (key `hub_{device id}`,
+  options `options["meters"][device id]`), another meter's learning entry (its entry id). Plugs, relays
+  and thermostats are never learned, they are hints. The host forwards its platforms; `kinds.platform`
+  keeps each platform's adder (`async_setup_platform`), and `async_start_all` starts the learnings after
+  the forward and stops them on unload. On by default (`learning` option, the `nilm_learning` switch).
+- **Roles** (`learning.roles`): exactly one main meter in the installation (one Home Assistant is one
+  home): the meter chosen as main, else the first Cozify HAN, else the first hub meter. Others are
+  `group` (default; its latest per-phase sample is subtracted from the main meter's in the main meter's
+  `LiveSource` adjust and in history replay; a group silent over 90 s is left out, not subtracted, and
+  listed in `silent_groups`) or `duplicate` (compared, `nilm_compare`).
+  Choosing a new main demotes the old one (`async_set_role`); a role change reloads the hosts
+  (`async_check_roles`). Every meter learns its own loads.
 - **A HAN behind a hub is one device** (`hub/han_link.py`). The hub lists a Cozify HAN it reads
   (`HAN_READER`); when the same HAN is a Cozify HAN entry (matched by the uuid the hub reports, else by
   the serial number in the hub's model, `HAN SN-…`), the hub makes no device for it: its status
@@ -41,17 +55,22 @@ making a release. Contributors' guidelines are in `.github/CONTRIBUTING.md`.
   entry. Visibility is changed only when the link changes, never over the user's own choice.
 - **Moving from `cozify_han` and `cozify_hub`** (`takeover.py`). The flow step `move` imports an old
   entry: data and options copied (`import_entry`: the hub's version 1 data normalised, the learning
-  options of a Cozify HAN 1.1 left out), `moved_from` and `takeover_from` set. The new entry's setup
+  options of a Cozify HAN 1.1 kept for the HAN's own learning), `moved_from` and `takeover_from` set. The new entry's setup
   then moves every registry entity with `async_update_entity_platform`, keeping its entity id (and so
   its history) and mapping the unique id (`han_unique_id`, `hub_unique_id`); devices are made again with
   the user's names, areas and labels, and the old device lets go of its MAC address. While the old
   entry is loaded (or one of its entities is), setup raises `ConfigEntryNotReady` instead of making a
   second entity. Every step can run again. A hub's status entities on an old HAN device follow that
   device whichever entry moves first.
-- **Appliance learning of a Cozify HAN 1.1** (`energy/takeover.py`): its entities, options and database
-  stay behind when the HAN entry moves. A discovery flow then offers an appliance learning entry that
-  takes them over (or the user picks *Take over the appliance learning of a Cozify HAN entry*); the
-  learning entities move with their entity ids, the unique ids become `{energy entry id}_<same suffix>`.
+- **Appliance learning of a Cozify HAN 1.1** (`energy/takeover.py`): the HAN entry imported from it
+  takes its learning over at setup (`moved_from`): the learning options come with `import_entry`, the
+  database moves to the HAN entry's name, and the learning entities move with their entity ids, the
+  unique ids becoming `{HAN entry id}_<same suffix>`. While the old entry still learns, setup raises
+  `ConfigEntryNotReady`. Learning entries of a HAN or hub meter from the 1.0.0 release candidates
+  (kind `energy`, source `han`/`hub`) give their database, entities (entity ids kept) and options to the
+  meter's learning (`async_adopt`, at the meter's setup before its learning starts, or at the old entry's,
+  whichever is first) and are removed with a non-persistent notice (`learning_moved`; `learning_ended`
+  when the meter learns no more).
 - **The meter of appliance learning is other entities** (`energy/source.py`). `resolve()` turns an
   entry's data into a `Meter`: L1-L3 power (or one total), export, reactive, total, energy counter and
   price.
@@ -68,8 +87,8 @@ making a release. Contributors' guidelines are in `.github/CONTRIBUTING.md`.
   look like every appliance switching off.
 - **One total power** works too: the library then matches without the phase split (`Library.blind`),
   and recognition is weaker. Say so in the UI, never hide it.
-- **One appliance learning entry learns at a time** (`learning_owner`: the oldest enabled entry). Each
-  has its own database, `.storage/cozify_appliances_<entry id>.db`.
+- **Every learning meter has its own database**, `.storage/cozify_appliances_<learning key>.db`. The
+  actions take an optional `entry_id` (the learning key); without it the main meter's learning answers.
 - **A Cozify HAN** is recognised by the uuid it reports at `/han` on every path (zeroconf, DHCP, a
   manual address; `han/identity.py`), read over server-sent events with polling as the fallback
   (`han/stream.py`, `han/coordinator.py`).

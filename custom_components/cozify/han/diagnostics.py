@@ -45,6 +45,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
         "issues": sorted(i.translation_key or i.issue_id for (domain, _), i in ir.async_get(hass).issues.items()
                          if domain == DOMAIN and i.active),
     }
+    from ..diagnostics import learning_diagnostics
+    out["learning"] = learning_diagnostics(hass, entry)
     # what is left in values (an address or a host inside a text, a serial in a message) is masked as in the
     # problem report; firmware versions (1.0.1.17 looks like an address) are kept
     return scrub_data(json.loads(json.dumps(out, ensure_ascii=False, default=str)), known_private(hass)[0])

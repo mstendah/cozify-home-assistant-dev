@@ -59,7 +59,8 @@ class ApplianceSensor(EnergyEntity, BinarySensorEntity):
         self._attr_translation_key = None
         self._name = name
         self._attr_name = name          # the user's own name (or the measured device's), not a translation
-        self.entity_id = f"binary_sensor.{slugify(NAME)}_{slug}"     # binary_sensor.cozify_energy_<name>
+        # binary_sensor.cozify_han_<name> on a Cozify HAN, binary_sensor.cozify_energy_<name> for other sensors
+        self.entity_id = f"binary_sensor.{slugify(getattr(entry, 'object_prefix', None) or NAME)}_{slug}"
 
     @property
     def icon(self) -> str:

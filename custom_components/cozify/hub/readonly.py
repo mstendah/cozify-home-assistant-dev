@@ -27,8 +27,10 @@ from .coordinator import CozifyHubCoordinator
 from .entity import CozifyHubEntity, CozifyHubLevelEntity, RuleNameMixin
 from .valve import valve_position
 
-# Read-only mode loads only these platforms; the switch platform holds just the read-only switch itself.
-READ_ONLY_PLATFORMS = ["binary_sensor", "event", "sensor", "switch"]
+# Read-only mode loads only these platforms; the switch platform holds just the read-only switch itself (and the
+# appliance learning switches of the meters). Select, text and button are only the appliance learning's, which
+# writes nothing to the hub.
+READ_ONLY_PLATFORMS = ["binary_sensor", "event", "sensor", "switch", "select", "text", "button"]
 
 
 def is_read_only(entry: ConfigEntry) -> bool:

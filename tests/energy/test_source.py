@@ -13,7 +13,7 @@ from homeassistant.util import dt as dt_util
 from custom_components.cozify.energy import source
 from custom_components.cozify.energy.const import DOMAIN
 from custom_components.cozify.energy.source import (
-    HEARTBEAT_S, LiveSource, Meter, Price, hub_meters, kwh, price_currency, price_factor, resolve,
+    HEARTBEAT_S, LiveSource, Meter, Price, kwh, price_currency, price_factor, resolve,
     watts,
 )
 
@@ -118,13 +118,12 @@ async def test_a_cozify_han_is_found_from_its_unique_ids(hass):
     # a price picked by the user goes before the meter's own
     assert resolve(hass, {**HAN_METER, "price": PRICE}).price == PRICE
     assert resolve(hass, {"source": "han", "meter_entry": "other"}) is None
-    assert source.han_entries(hass) == [_han_entry]
 
 
 async def test_a_cozify_han_that_is_not_loaded_is_not_a_meter(hass):
     han, _dev, _ids = _han(hass)
     han.runtime_data = None
-    assert resolve(hass, HAN_METER) is None and source.han_entries(hass) == []
+    assert resolve(hass, HAN_METER) is None
     hub = MockConfigEntry(domain=DOMAIN, data={"kind": "hub"})      # an entry of another kind
     hub.add_to_hass(hass)
     hub.runtime_data = Coordinator()
@@ -210,8 +209,8 @@ async def test_a_hub_meter_gives_its_phases_or_else_its_total(hass):
     assert meter.power == [ids["phase_power_1"], ids["phase_power_2"], ids["phase_power_3"]]
     assert meter.total == ids["active_power"] and meter.energy == ids["total_power"] and meter.devices == {three.id}
 
-    _hub, _one, ids = _hub_device(hass, "cottage_meter", ("power", "total_power"), hub=hub)
-    meter = resolve(hass, _hub_meter(hub, "cottage_meter"))
+    _hub, _one, ids = _hub_device(hass, "circuit_meter", ("power", "total_power"), hub=hub)
+    meter = resolve(hass, _hub_meter(hub, "circuit_meter"))
     assert meter.power == [ids["power"]] and meter.phases == 1 and meter.total == ids["power"]
 
     _hub_device(hass, "door", ("total_power",), hub=hub)
@@ -219,22 +218,25 @@ async def test_a_hub_meter_gives_its_phases_or_else_its_total(hass):
     _hub_device(hass, "unused", ("active_power",), hub=hub, disabled=("active_power",))
     assert resolve(hass, _hub_meter(hub, "unused")) is None
     assert resolve(hass, _hub_meter(hub, "gone")) is None
-    assert list(hub_meters(hass).values()) == ["Cottage meter", "Main meter"]
+    # only the 3-phase meter learns; a meter of one total power is a measured device, like a plug
+    from custom_components.cozify.energy.learning import hub_learnings
+    assert [learning.name for learning in hub_learnings(hub)] == ["Main meter"]
 
 
 async def test_a_reader_shown_by_a_cozify_han_entry_is_read_there(hass):
     hub, _dev, _ids = _hub_device(hass, "han_reader", ("phase_power_1", "phase_power_2", "phase_power_3"))
     hub.runtime_data.han_links = {"han_reader": "han-device"}
     assert resolve(hass, _hub_meter(hub, "han_reader")) is None
-    assert hub_meters(hass) == {}
+    from custom_components.cozify.energy.learning import hub_learnings
+    assert hub_learnings(hub) == []                             # the Cozify HAN entry learns
 
 
 async def test_the_hub_entry_s_updates_are_the_readings(hass, clock):
     hub, _dev, _ids = _hub_device(hass, "main_meter", ("phase_power_1", "phase_power_2", "phase_power_3"),
                                   values={"phase_power_1": 500, "phase_power_2": 300, "phase_power_3": 200})
-    _hub_device(hass, "cottage_meter", ("power",), hub=hub, values={"power": 1.5})
+    _hub_device(hass, "circuit_meter", ("power",), hub=hub, values={"power": 1.5})
     live, got = _live(hass, resolve(hass, _hub_meter(hub, "main_meter")))
-    single, one = _live(hass, resolve(hass, _hub_meter(hub, "cottage_meter")))
+    single, one = _live(hass, resolve(hass, _hub_meter(hub, "circuit_meter")))
     hub.runtime_data.update(hub.runtime_data.data)
     await hass.async_block_till_done()
     assert got == [([500.0, 300.0, 200.0], None)] and one == [([1.5, 0.0, 0.0], None)]

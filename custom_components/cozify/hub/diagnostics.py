@@ -102,9 +102,17 @@ def new_family_devices(c, anon: Anonymizer) -> list[dict[str, Any]]:
 
 def hub_diagnostics(entry) -> dict[str, Any]:
     """The hub part of the diagnostics of an entry (the caller adds the integration and masks what is left)."""
+    from ..energy.report import _options as learning_options
+
     c = getattr(entry, "runtime_data", None)
+    options = dict(entry.options)
+    # the appliance learning of each meter (energy/learning.py): as a learning's problem report has it, without the
+    # appliances described, the rooms or the meter's id
+    meters = options.pop("meters", None) or {}
     out: dict[str, Any] = {"data": async_redact_data(dict(entry.data), TO_REDACT),
-                           "options": async_redact_data(dict(entry.options), TO_REDACT)}
+                           "options": async_redact_data(options, TO_REDACT)}
+    if meters:
+        out["options"]["meters"] = [learning_options(m or {}) for m in meters.values()]
     if c is None:
         return out
     anon = Anonymizer(c)

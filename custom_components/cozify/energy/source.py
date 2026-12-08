@@ -254,33 +254,18 @@ def resolve(hass: HomeAssistant, data) -> Meter | None:
     return meter
 
 
-def han_entries(hass: HomeAssistant) -> list:
-    """The Cozify HAN entries of this integration that are loaded (their readings can be followed)."""
-    return [e for e in hass.config_entries.async_entries(DOMAIN)
-            if e.data.get(KIND) == KIND_HAN and getattr(e, "runtime_data", None) is not None]
-
-
-def hub_meters(hass: HomeAssistant) -> dict[tuple[str, str], str]:
-    """Devices behind a loaded Cozify HUB entry that measure power: (hub entry id, device id) -> name.
-    A reader that a Cozify HAN entry shows is left out: it is offered as that Cozify HAN."""
-    out: dict[tuple[str, str], str] = {}
-    for entry in hass.config_entries.async_entries(DOMAIN):
-        coordinator = getattr(entry, "runtime_data", None) if entry.data.get(KIND) == KIND_HUB else None
-        if coordinator is None:
-            continue
-        for device_id, device in ((coordinator.data or {}).get("devices") or {}).items():
-            if _hub(hass, entry.entry_id, device_id) is not None:
-                out[(entry.entry_id, device_id)] = str(device.get("name") or device_id)
-    return dict(sorted(out.items(), key=lambda kv: kv[1].lower()))
-
-
 class LiveSource:
     """Turns the meter's state changes into samples (p per phase, q per phase or None) for the learning."""
 
-    def __init__(self, hass: HomeAssistant, meter: Meter, feed: Callable[[list[float], list[float] | None], object]):
+    def __init__(self, hass: HomeAssistant, meter: Meter, feed: Callable[[list[float], list[float] | None], object],
+                 adjust: Callable[[list[float], list[float] | None], Sample | None] | None = None):
         self.hass = hass
         self.meter = meter
         self._feed = feed
+        # what is fed is this meter's reading less what other meters measure (the main meter less its group
+        # circuits, learning.py); None from it: the reading is skipped
+        self._adjust = adjust
+        self.latest: tuple[float, list[float], list[float] | None] | None = None   # (monotonic, p, q) as read
         self._seen: set[str] = set()
         self._timer: CALLBACK_TYPE | None = None
         self._unsub: list[CALLBACK_TYPE] = []
@@ -343,6 +328,10 @@ class LiveSource:
             self._timer = async_call_later(self.hass, wait, self._timed)
             return
         sample = self.read()
+        if sample is not None:
+            self.latest = (time.monotonic(), *sample)
+            if self._adjust is not None:
+                sample = self._adjust(*sample)
         if sample is None:
             self.skipped += 1
             if not self.down:

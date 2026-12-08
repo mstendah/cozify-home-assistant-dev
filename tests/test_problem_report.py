@@ -17,7 +17,7 @@ from custom_components.cozify.problem_report import async_setup_report, known_pr
 from .common import MockConfigEntry
 from .energy.conftest import mock_meter  # noqa: F401 - the fixture
 from .energy.test_appliance_learning import _setup as setup_energy
-from .han.conftest import HOST, mock_han, setup_han  # noqa: F401 - the fixture
+from .han.conftest import HAN_INFO, HOST, mock_han, setup_han  # noqa: F401 - the fixture
 from .hub.conftest import HUB_ID, HUB_IP, entry_data, hub_api  # noqa: F401 - the fixture
 
 NAME_HOST = "meter.example.com"
@@ -103,13 +103,15 @@ async def test_known_private_lists_hosts_titles_devices_and_areas(hass, mock_han
     hass.config_entries.async_update_entry(entry, title="Cozify HAN")
     MockConfigEntry(domain=DOMAIN, data={KIND: KIND_HAN, CONF_HOST: NAME_HOST}, title="Cozify HAN").add_to_hass(hass)
     hosts, names = known_private(hass)
-    assert hosts == {HOST, NAME_HOST} and not names               # the product's own names stay readable
+    # the product's own names stay readable; the device named for its serial number is masked
+    serial = f"Cozify HAN {HAN_INFO['serial']}"
+    assert hosts == {HOST, NAME_HOST} and names == {serial}
     area = ar.async_get(hass).async_create("Home")
     device = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)[0]
     dr.async_get(hass).async_update_device(device.id, area_id=area.id)
-    assert known_private(hass)[1] == {"Home"}                     # the device's area
+    assert known_private(hass)[1] == {"Home", serial}             # the device's area
     dr.async_get(hass).async_update_device(device.id, area_id=None, name_by_user="SN-A01-0000")
-    assert known_private(hass)[1] == {"SN-A01-0000"}              # the name the user gave the device
+    assert known_private(hass)[1] == {"SN-A01-0000", serial}      # the name the user gave the device
     await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
 

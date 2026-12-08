@@ -305,13 +305,16 @@ NEW_ENERGY_KEYS = ("nilm_type", "nilm_make", "nilm_model", "nilm_type_custom", "
 
 def test_the_new_keys_are_learning_keys_and_the_han_keys_are_not(hass):
     """A Cozify HAN 1.1 learning take-over moves the keys that start with a learning prefix and no other: the new
-    appliance keys must be among them, and no key a HAN entry makes may be."""
+    appliance keys must be among them, and none of the HAN's own keys may be. The HAN entry also holds its
+    learning's entities (energy/learning.py): those are the learning keys, moved with the learning."""
     assert takeover.LEARNING_PREFIXES == top_takeover.HAN_LEARNING_PREFIXES == ("nilm_", "appliance_")
     assert all(key.startswith(takeover.LEARNING_PREFIXES) for key in NEW_ENERGY_KEYS)
     han_keys = json.loads((Path(__file__).parents[1] / "han" / "fixtures" / "entity_baseline.json").read_text())["entities"]
     old = type("E", (), {"entry_id": "OLD"})()
     new = type("E", (), {"entry_id": "NEW"})()
-    for key in han_keys:
+    own = [key for key in han_keys if not key.startswith(takeover.LEARNING_PREFIXES)]
+    assert own and set(NEW_ENERGY_KEYS) <= set(han_keys) - set(own)     # made by the HAN's learning
+    for key in own:
         assert top_takeover.han_unique_id(old, new, f"OLD_{key}") == f"NEW_{key}", key
     for key in NEW_ENERGY_KEYS:
         assert top_takeover.han_unique_id(old, new, f"OLD_{key}") is None, key

@@ -37,6 +37,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
     rt = runtime_of(entry)
     if rt is None:
         return
+    from .learning import ROLE_DUPLICATE
+    if getattr(getattr(entry, "runtime_data", None), "role", None) == ROLE_DUPLICATE:
+        async_add_entities([CompareSensor(entry, rt)])
 
     async def _backfill(_event=None) -> None:
         await rt.async_backfill_today()
@@ -164,6 +167,21 @@ class NilmBaseSensor(_NilmBase):
                 "energy_month_kwh": (hist.get("month") or {}).get("base_kwh")}
 
 
+class CompareSensor(_NilmBase):
+    """A whole-connection duplicate: its total power less the main meter's (they measure the same connection)."""
+
+    KEY, ICON = "nilm_compare", "mdi:compare-horizontal"
+    is_status = True
+    _attr_native_unit_of_measurement = UnitOfPower.WATT
+    _attr_device_class = SensorDeviceClass.POWER
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    @property
+    def native_value(self):
+        from .learning import compare
+        return compare(self.hass, self._entry)
+
+
 class NilmStatusSensor(_NilmBase):
     """What appliance learning is doing: followed devices, metered devices, hints, the meter's readings."""
 
@@ -183,4 +201,11 @@ class NilmStatusSensor(_NilmBase):
     def extra_state_attributes(self):
         attrs = {k: v for k, v in self._rt.stats.items() if k != "unknown_events"}
         attrs["meter"] = self._rt.meter_status()
+        attrs["learning_id"] = self._entry.entry_id      # the meter in the actions (entry_id)
+        data = getattr(self._entry, "runtime_data", None)
+        if (role := getattr(data, "role", None)) is not None:
+            attrs["role"] = role
+        if getattr(data, "silent_groups", None):
+            # group circuits not subtracted now: silent for over 90 s (a hub offline)
+            attrs["silent_groups"] = sorted(data.silent_groups)
         return attrs

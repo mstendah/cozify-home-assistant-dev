@@ -69,11 +69,21 @@ async def async_fetch_han_info(hass: HomeAssistant, host: str) -> dict[str, Any]
     return info
 
 
+def han_title(info: dict[str, Any] | None) -> str:
+    """A Cozify HAN's name: the device, not its address. "Cozify HAN <serial>" when the HAN tells its serial."""
+    serial = str((info or {}).get("serial") or "").strip()
+    return f"Cozify HAN {serial}" if serial else "Cozify HAN"
+
+
+from ..energy.config_flow import LearningOptions  # noqa: E402 - after han_title, which energy imports nothing of
+
+
 class HanFlow:
     """The config flow steps of a Cozify HAN (mixed into the integration's config flow)."""
 
     _host: str | None = None
     _name: str | None = None
+    _title: str = "Cozify HAN"
 
     async def async_step_han(self, user_input=None):
         """Ask the user for the IP address."""
@@ -93,7 +103,7 @@ class HanFlow:
                     if self._async_update_legacy_entry(info, host):
                         return self.async_abort(reason="already_configured")
                     name = (user_input.get("name") or "").strip()
-                    return self._create_han(name or f"Cozify HAN ({host})", host)
+                    return self._create_han(name or han_title(info), host)
 
         return self.async_show_form(
             step_id="han",
@@ -130,6 +140,7 @@ class HanFlow:
         if self._async_update_legacy_entry(info, host):
             return self.async_abort(reason="already_configured")
         self._host = host
+        self._title = han_title(info)
         self._name = info.get("hostname") or name
         self.context["title_placeholders"] = {"name": self._name}
         return await self.async_step_discovery_confirm()
@@ -164,7 +175,7 @@ class HanFlow:
         """Ask once before adding a discovered HAN."""
         if user_input is not None:
             name = (user_input.get("name") or "").strip()
-            return self._create_han(name or f"Cozify HAN ({self._host})", self._host)
+            return self._create_han(name or self._title, self._host)
         return self.async_show_form(
             step_id="discovery_confirm", data_schema=vol.Schema({vol.Optional("name"): str}),
             description_placeholders={"name": self._name, "host": self._host},
@@ -194,8 +205,8 @@ class HanFlow:
             vol.Required(CONF_HOST, default=entry.data.get(CONF_HOST, "")): str}))
 
 
-class HanOptionsFlow(config_entries.OptionsFlow):
-    """Changing the integration's options."""
+class HanOptionsFlow(LearningOptions, config_entries.OptionsFlow):
+    """Changing the HAN's options, and those of its appliance learning (LearningOptions)."""
 
     def __init__(self) -> None:
         """Start the options flow."""
@@ -206,7 +217,7 @@ class HanOptionsFlow(config_entries.OptionsFlow):
         """Choose what to change: the integration itself, or price and tariffs."""
         from .report import PROBLEM_REPORT
         return self.async_show_menu(step_id="init", menu_options=[
-            "general", "pricing", "alarms", *(["han_report"] if PROBLEM_REPORT else [])])
+            "general", "pricing", "alarms", "learning_menu", *(["han_report"] if PROBLEM_REPORT else [])])
 
     async def async_step_alarms(self, user_input=None):
         """The limits of the fuse and effect tariff alarms. They live in the alarms' own storage, so nothing reloads."""
@@ -226,6 +237,12 @@ class HanOptionsFlow(config_entries.OptionsFlow):
             vol.Optional("effect_limit", default=round(current.effect_limit_w / 1000.0, 1)): box(0, 50, 0.1, "kW"),
             vol.Optional("periods", default=round(current.periods)): box(1, 8, 1, "x 15 min"),
         }))
+
+    async def async_step_learning_menu(self, user_input=None):
+        """The appliance learning of this HAN."""
+        from ..energy.learning import han_learning
+        self._chosen = han_learning(self.config_entry)
+        return self._learning_menu("learning_menu")
 
     async def async_step_han_report(self, user_input=None):
         """Report a problem: what it is about and what happened, in the user's own words."""

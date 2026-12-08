@@ -4,7 +4,7 @@ from __future__ import annotations
 from homeassistant.components.select import SelectEntity
 from homeassistant.helpers.restore_state import RestoreEntity
 
-from .entity import CozifyBaseEntity
+from .entity import CozifyBaseEntity, stable_ids
 
 # Changes only what the dashboard shows: one at a time (nothing is sent to the HAN)
 PARALLEL_UPDATES = 1
@@ -16,7 +16,7 @@ COST_PERIODS = ["today", "24h", "7d", "month", "year"]
 
 async def async_setup_entry(hass, entry, async_add_entities):
     han = entry.runtime_data
-    async_add_entities([CostPeriodSelect(han.coordinator, entry, han.device_info)])
+    async_add_entities(stable_ids("select", [CostPeriodSelect(han.coordinator, entry, han.device_info)]))
 
 
 class CostPeriodSelect(CozifyBaseEntity, RestoreEntity, SelectEntity):

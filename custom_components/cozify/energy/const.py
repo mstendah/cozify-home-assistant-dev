@@ -19,7 +19,6 @@ REACTIVE = "reactive"               # the same for reactive power (optional)
 TOTAL_POWER = "total_power"         # the total power of the house (optional: the phases are added up)
 ENERGY = "energy"                   # the import energy counter (optional)
 PRICE = "price"                     # the total electricity price per kWh (optional)
-TAKEOVER = "learning_from"         # the old Cozify HAN entry (cozify_han) whose appliance learning this entry takes over
 
 HAN_DOMAIN = OLD_HAN_DOMAIN       # the Cozify HAN integration before it became part of this one
 

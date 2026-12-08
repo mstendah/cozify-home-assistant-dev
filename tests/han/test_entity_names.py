@@ -40,7 +40,7 @@ async def test_an_entry_from_before_1_1_1_keeps_english_names(hass, mock_han):
     entry = MockConfigEntry(domain=DOMAIN, data=data, options=options, entry_id="new")   # the old one is gone
     await _start(hass, entry)
     entity_id, name = _power(hass, entry)
-    assert name == "Cozify HAN Power Import Total" and entity_id.startswith("sensor.cozify_han_")
+    assert name == "Cozify HAN SN-TEST Power Import Total" and entity_id.startswith("sensor.cozify_han_")
 
 
 async def test_a_new_entry_has_english_names_in_every_language_and_the_option_switches_them(hass, mock_han):
@@ -49,7 +49,7 @@ async def test_a_new_entry_has_english_names_in_every_language_and_the_option_sw
     entry = MockConfigEntry(domain=DOMAIN, data={KIND: KIND_HAN, CONF_HOST: HOST}, entry_id="new")
     await _start(hass, entry)
     entity_id, name = _power(hass, entry)
-    assert (entity_id, name) == ("sensor.cozify_han_power_import_total", "Cozify HAN Power Import Total")
+    assert (entity_id, name) == ("sensor.cozify_han_power_import_total", "Cozify HAN SN-TEST Power Import Total")
 
     hass.config_entries.async_update_entry(entry, options={**entry.options, ENTITY_NAMES: NAMES_LANGUAGE})
     await hass.async_block_till_done()
@@ -58,7 +58,7 @@ async def test_a_new_entry_has_english_names_in_every_language_and_the_option_sw
 
     hass.config_entries.async_update_entry(entry, options={**entry.options, ENTITY_NAMES: NAMES_ENGLISH})
     await hass.async_block_till_done()
-    assert _power(hass, entry) == (entity_id, "Cozify HAN Power Import Total")
+    assert _power(hass, entry) == (entity_id, "Cozify HAN SN-TEST Power Import Total")
 
 
 async def test_an_entry_imported_from_1_1_1_or_later_keeps_the_language_it_followed(hass, mock_han):

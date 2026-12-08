@@ -1,4 +1,8 @@
-"""A Cozify HUB entry (kind "hub"): an ION, ZEN or DIN hub on the local network and the devices behind it."""
+"""A Cozify HUB entry (kind "hub"): an ION, ZEN or DIN hub on the local network and the devices behind it.
+
+Every 3-phase meter behind the hub learns appliances (../energy/learning.py), on by default: the learning's
+entities are on the meter's device, and its options are the entry's `options["meters"][device id]`.
+"""
 from __future__ import annotations
 
 import asyncio
@@ -8,6 +12,7 @@ import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, entity_registry as er, translation
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_time_interval
 
@@ -49,7 +54,7 @@ from .coordinator import CozifyHubCoordinator
 from .dashboard import async_setup_dashboard
 from ..common import release_device
 from ..takeover import async_take_over
-from .han_link import HAN_READER, find_han_device, hub_device, hub_identifier
+from .han_link import HAN_READER, find_han_device, han_serial, hub_device, hub_identifier
 from .readonly import is_read_only, platforms_for
 
 _LOGGER = logging.getLogger(__name__)
@@ -60,6 +65,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozifyHubConfigEntry) ->
     """Set up a Cozify HUB."""
     # the registry entries of an imported Cozify HUB move here before anything creates entities
     await async_take_over(hass, entry)
+    # ... and what release candidates' appliance learning entries learned for its meters
+    from ..energy.takeover import async_adopt_all
+    await async_adopt_all(hass, entry)
     await _renew_session_first(hass, entry)  # an expired key renewed before the hub is asked with it
     session = async_get_clientsession(hass)
     connection_mode = entry.data.get(CONF_CONNECTION_MODE, CONNECTION_MODE_LOCAL)
@@ -110,6 +118,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozifyHubConfigEntry) ->
     coordinator.loaded_platforms = platforms_for(entry)  # what was loaded is what is unloaded, whatever the mode is then
     coordinator.hub_device_id = _register_hub_device(hass, entry, api)  # before the platforms: their devices are connected via the hub
     _link_han_readers(hass, coordinator)
+    _suggest_han_entries(hass, entry, coordinator)
     was_on = _entity_devices(hass, entry)
     # the English names of the device classes, so that names and entity ids can stay English in any language
     await translation.async_get_translations(hass, "en", "entity_component", set(coordinator.loaded_platforms))
@@ -123,8 +132,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozifyHubConfigEntry) ->
     if connection_mode == CONNECTION_MODE_CLOUD:
         _search_local_periodically(hass, entry)
     _keep_session_periodically(hass, entry)
-    entry.async_on_unload(entry.add_update_listener(_settings_changed(entry)))
+    # appliance learning of the meters behind the hub, after their own entities exist
+    from ..energy.learning import async_start_all, hub_learnings
+    coordinator.options = dict(entry.options)
+    entry.async_on_unload(entry.add_update_listener(_options_changed))
+    await async_start_all(hass, entry, hub_learnings(entry))
     return True
+
+
+async def _options_changed(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """New options (the hub's settings, the learning of a meter): start again. Not for the entry's data, which the
+    coordinator and the session upkeep keep up to date (credentials, firmware version, cloud address); a changed
+    address or connection mode reloads the entry where it is changed (the options flow, discovery, connection.py)."""
+    coordinator = getattr(entry, "runtime_data", None)
+    if coordinator is not None and getattr(coordinator, "options", None) == dict(entry.options):
+        return
+    hass.config_entries.async_schedule_reload(entry.entry_id)
 
 
 async def _renew_session_first(hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -147,19 +170,6 @@ async def _renew_session_first(hass: HomeAssistant, entry: ConfigEntry) -> None:
         result = FAILED
     if result == FAILED and hub_key_expired(entry):
         raise ConfigEntryNotReady("The hub key has expired and the Cozify cloud did not renew it yet")
-
-
-def _settings_changed(entry: ConfigEntry):
-    """Reload when an option changes; not for the entry's data, which the coordinator and the session upkeep keep
-    up to date (credentials, firmware version, cloud address). A changed address or connection mode reloads the
-    entry where it is changed (the options flow, discovery, connection.py)."""
-    seen = dict(entry.options)
-
-    async def listener(hass: HomeAssistant, updated: ConfigEntry) -> None:
-        if dict(updated.options) != seen:
-            await hass.config_entries.async_reload(updated.entry_id)
-
-    return listener
 
 
 @callback
@@ -194,6 +204,38 @@ def _search_local_periodically(hass: HomeAssistant, entry: ConfigEntry) -> None:
 def _link_han_readers(hass: HomeAssistant, coordinator: CozifyHubCoordinator) -> None:
     """Find the HANs that are also Cozify HAN entries (see han_link)."""
     coordinator.han_links = _han_links(hass, coordinator)
+
+
+HAN_DIRECT_ISSUE = "han_direct_"     # issue id prefix: + hub entry id + "_" + the reader's device id
+
+
+@callback
+def _suggest_han_entries(hass: HomeAssistant, entry: ConfigEntry, coordinator: CozifyHubCoordinator) -> None:
+    """A Cozify HAN the hub reads, but that is not set up as a Cozify HAN: suggest adding it directly, which gives
+    faster and more accurate readings (and its appliance learning). Once it is set up (linked, han_link), the
+    suggestion goes; the hub reloads when that happens."""
+    reg = ir.async_get(hass)
+    prefix = f"{HAN_DIRECT_ISSUE}{entry.entry_id}_"
+    wanted = {}
+    for device_id, device in (coordinator.data or {}).get("devices", {}).items():
+        if device.get("type") == HAN_READER and (serial := han_serial(device)) \
+                and device_id not in coordinator.han_links:
+            wanted[prefix + device_id] = serial
+    for issue_id in [i for (domain, i) in list(reg.issues) if domain == DOMAIN and i.startswith(prefix)]:
+        if issue_id not in wanted:
+            ir.async_delete_issue(hass, DOMAIN, issue_id)
+    for issue_id, serial in wanted.items():
+        ir.async_create_issue(hass, DOMAIN, issue_id, is_fixable=False, is_persistent=False,
+                              severity=ir.IssueSeverity.WARNING, translation_key="han_direct",
+                              translation_placeholders={"serial": serial, "hub": entry.title})
+
+
+@callback
+def _clear_han_suggestions(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    prefix = f"{HAN_DIRECT_ISSUE}{entry.entry_id}_"
+    for domain, issue_id in list(ir.async_get(hass).issues):
+        if domain == DOMAIN and issue_id.startswith(prefix):
+            ir.async_delete_issue(hass, DOMAIN, issue_id)
 
 
 def _han_links(hass: HomeAssistant, coordinator: CozifyHubCoordinator) -> dict[str, str]:
@@ -233,8 +275,13 @@ def _remove_linked_hub_devices(hass: HomeAssistant, entry: ConfigEntry, coordina
         own = hub_device(hass, entry.entry_id, device_id)
         if own is None:
             continue
+        learning = (f"hub_{device_id}_nilm_", f"hub_{device_id}_appliance_")
         for entity in _hub_entities(ent_reg, entry, own.id):
-            ent_reg.async_remove(entity.entity_id)
+            if (entity.unique_id or "").startswith(learning):
+                # the reader's learning goes to its Cozify HAN entry (energy/takeover.py): kept, off the device
+                ent_reg.async_update_entity(entity.entity_id, device_id=None)
+            else:
+                ent_reg.async_remove(entity.entity_id)
         if not er.async_entries_for_device(ent_reg, own.id, include_disabled_entities=True):
             release_device(dev_reg, own, entry.entry_id)
 
@@ -291,6 +338,8 @@ def _remove_entities_no_longer_made(hass: HomeAssistant, entry: ConfigEntry, coo
     for entity in er.async_entries_for_config_entry(ent_reg, entry.entry_id):
         if entity.disabled_by:
             continue  # a disabled entity has no state either way; leave it to the user
+        if "_nilm_" in (entity.unique_id or "") or "_appliance_" in (entity.unique_id or ""):
+            continue  # appliance learning's: added after this, and not at all while the learning is off
         state = hass.states.get(entity.entity_id)
         if state is not None and not state.attributes.get("restored"):
             continue  # made in this setup
@@ -304,8 +353,12 @@ def _remove_entities_no_longer_made(hass: HomeAssistant, entry: ConfigEntry, coo
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """A removed hub leaves no relay issue behind (an entry waiting to set up is removed without unloading)."""
+    """A removed hub leaves no relay issue behind (an entry waiting to set up is removed without unloading), and
+    the main meter may now be another one."""
+    from ..energy.learning import async_check_roles
     async_clear_refusal(hass, entry)
+    _clear_han_suggestions(hass, entry)
+    async_check_roles(hass)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: CozifyHubConfigEntry) -> bool:

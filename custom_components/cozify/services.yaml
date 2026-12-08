@@ -26,6 +26,14 @@ label_cycle:
       default: other
       selector:
         text:
+    entry_id:
+      name: Meter
+      description: >-
+        Optional. Which meter's appliance learning (its id, shown as learning_id on the learning status
+        sensor; the dashboard sends it). Empty: the main meter's.
+      required: false
+      selector:
+        text:
 ignore_cycle:
   name: Ignore an appliance event
   description: Hide an unknown event so it is not asked about again.
@@ -38,6 +46,14 @@ ignore_cycle:
           min: 1
           max: 100000000
           mode: box
+    entry_id:
+      name: Meter
+      description: >-
+        Optional. Which meter's appliance learning (its id, shown as learning_id on the learning status
+        sensor; the dashboard sends it). Empty: the main meter's.
+      required: false
+      selector:
+        text:
 learn_from_history:
   name: Learn from history
   description: >-
@@ -67,8 +83,10 @@ learn_from_history:
           domain: sensor
           device_class: power
     entry_id:
-      name: Integration entry
-      description: Optional. Refuse the call unless this appliance learning entry runs (the dashboard sends it).
+      name: Meter
+      description: >-
+        Optional. Which meter's appliance learning (its id, shown as learning_id on the learning status
+        sensor; the dashboard sends it). Empty: the main meter's.
       required: false
       selector:
         text:
@@ -108,6 +126,14 @@ export_cycles:
           min: 1
           max: 2000
           mode: box
+    entry_id:
+      name: Meter
+      description: >-
+        Optional. Which meter's appliance learning (its id, shown as learning_id on the learning status
+        sensor; the dashboard sends it). Empty: the main meter's.
+      required: false
+      selector:
+        text:
 
 # The Cozify HUB's actions: their names and texts are in strings.json (services)
 run_scene:
@@ -165,3 +191,12 @@ export_signatures:
     signature (power per phase, run length, reactive share). Never the names you gave, rooms, ids, times or
     addresses. Nothing is sent: the answer holds a preview and a link to the file, which you can read and attach
     to a pull request to the Cozify repository.
+  fields:
+    entry_id:
+      name: Meter
+      description: >-
+        Optional. Which meter's appliance learning (its id, shown as learning_id on the learning status
+        sensor; the dashboard sends it). Empty: the main meter's.
+      required: false
+      selector:
+        text:
