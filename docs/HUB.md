@@ -56,7 +56,26 @@ different hub answers, the hub is not on the account you signed in with, or the 
 all of the account's hubs (try again). The integration gets the hub's key through the Cozify cloud and then
 talks to the hub directly on the local network.
 
-A Cozify HUB has no options.
+## Options
+
+**Settings → Devices & services → Cozify → Configure** on a hub:
+
+- **Hub address (IP address or host name)**: the local address of the hub. It is checked (the hub that answers
+  there must be this one) before it is saved. Not shown for a hub reached through the Cozify cloud.
+- **Read-only (never write to the hub)**: nothing is ever sent to the hub. Lights, switches, thermostats,
+  curtains, valves, fans, air conditioners and scenes are not made while it is on, and what they showed is shown
+  as sensors and binary sensors instead: the on/off state, the target temperature, a curtain's position, a valve's
+  opening, the ventilation and air conditioner modes, the writable values and whether each rule is enabled. The
+  controlling entities stay in the registry and come back, with their entity ids and history, when read-only is
+  turned off. The same setting is the entity **Read-only mode** on the hub's device.
+- **Entity names**: *English* (the default) or the language of Home Assistant. Entity ids are English either way,
+  and a name you gave yourself is never changed. A name the hub gives (a device, a scene, a rule) is the hub's own
+  text.
+- **Reverse curtain and blind positions**: shown when the hub has curtains. By default a curtain's position is 100
+  minus the hub's lift (the hub's 0 is open). Turn this on for curtains whose lift counts like Home Assistant's
+  position.
+
+A change reloads the integration.
 
 ## How it works
 

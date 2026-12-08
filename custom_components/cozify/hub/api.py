@@ -110,6 +110,10 @@ class CozifyHubAuthError(CozifyHubApiError):
     """Authentication error."""
 
 
+class CozifyHubReadOnlyError(CozifyHubApiError):
+    """A write was refused because the entry is in read-only mode (nothing was sent)."""
+
+
 class CozifyHubConnectionError(CozifyHubApiError):
     """Connection error."""
 
@@ -130,8 +134,10 @@ class CozifyHubApi:
         hub_host: str | None = None,
         api_environment: str = API_ENVIRONMENT_PRODUCTION,
         hub_version: str | None = None,
+        read_only: bool = False,
     ) -> None:
         self._session = session
+        self.read_only = read_only
         self._hub_token = hub_token
         self._connection_mode = connection_mode
         self._cloud_token = cloud_token
@@ -205,6 +211,8 @@ class CozifyHubApi:
         return self.hub_version
 
     async def _request(self, method: str, endpoint: str, data: Any = None, params: dict | None = None) -> Any:
+        if self.read_only and method.upper() != "GET":  # the one place every write passes
+            raise CozifyHubReadOnlyError(f"{method} {endpoint} not sent: read-only mode")
         try:
             return await self._request_once(method, endpoint, data, params)
         except _ApiVersionGone:

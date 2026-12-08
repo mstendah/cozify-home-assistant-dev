@@ -403,12 +403,31 @@
       "report_fits": {
         "title": "Skicka rapporten",
         "description": "**1.** [Öppna mejlet till {address}]({mailto})\n\nDet är ifyllt, och allt i det är vanlig text som du kan läsa: dina egna ord, sedan vad integrationen vet om mätaren, apparaterna och de senaste händelserna. Läs det, ändra vad du vill och skicka.\n\n**2.** Det finns mer än som ryms i ett mejl. Om du kan, [ladda också ner rapportfilen]({file}) och bifoga den. Den är också vanlig text. Länken gäller i 30 minuter.\n\nÖppnades ingen mejlapp? Skriv till **{address}** med ämnet **{subject}** och bifoga filen.\n\nTryck Skicka när du är klar."
+      },
+      "hub_settings": {
+        "title": "Cozify HUB",
+        "description": "När en inställning ändras laddas integrationen om.",
+        "data": {
+          "hub_host": "Hubbens adress (IP-adress eller värdnamn)",
+          "read_only": "Skrivskyddad (skriv aldrig till hubben)",
+          "entity_names": "Entitetsnamn",
+          "invert_covers": "Vänd gardinernas och persiennernas lägen"
+        },
+        "data_description": {
+          "hub_host": "Hubbens lokala adress. Ändra den när hubben har fått en ny adress; den kontrolleras innan den sparas.",
+          "read_only": "Inget skickas till hubben. Lampor, strömbrytare, termostater, gardiner, ventiler, fläktar, luftkonditionering och scener skapas inte medan det är på och kommer tillbaka med sin historik när det stängs av; deras tillstånd visas som sensorer i stället.",
+          "entity_names": "Namn på sensorer och andra entiteter. Entitets-id:n förblir engelska och desamma i båda fallen. Namn du själv har gett ändras aldrig.",
+          "invert_covers": "Slå på om dina gardiner visas som öppna när de är stängda. Gäller läget, öppna och stäng samt den skrivskyddade lägessensorn."
+        }
       }
     },
     "error": {
       "invalid_number": "Skriv ett tal, till exempel 2,5 eller 2.5",
       "invalid_date": "Skriv datumet som dag.månad, till exempel 1.11",
-      "low_not_below_high": "Måste vara högre än det låga priset"
+      "low_not_below_high": "Måste vara högre än det låga priset",
+      "hub_not_found": "Inget svarar på den här adressen. Kontrollera IP-adressen och att hubben är i samma nätverk som Home Assistant.",
+      "not_a_hub": "Något svarar på den här adressen, men det är inte en Cozify HUB.",
+      "wrong_hub": "En annan HUB svarar på den här adressen. Ange den här hubbens adress."
     }
   },
   "entity": {
@@ -439,6 +458,159 @@
           "winter_day": "Vinterdag",
           "other_time": "Övrig tid"
         }
+      },
+      "hub_temperature": {
+        "name": "Temperatur"
+      },
+      "hub_humidity": {
+        "name": "Luftfuktighet"
+      },
+      "hub_pressure": {
+        "name": "Lufttryck"
+      },
+      "hub_lux": {
+        "name": "Belysningsstyrka"
+      },
+      "hub_co2_ppm": {
+        "name": "CO₂"
+      },
+      "hub_voc_ppm": {
+        "name": "VOC"
+      },
+      "hub_active_power": {
+        "name": "Effekt"
+      },
+      "hub_power": {
+        "name": "Effekt"
+      },
+      "hub_active_current": {
+        "name": "Ström"
+      },
+      "hub_total_power": {
+        "name": "Energi"
+      },
+      "hub_power_today": {
+        "name": "Energi idag"
+      },
+      "hub_power_yesterday": {
+        "name": "Energi igår"
+      },
+      "hub_battery": {
+        "name": "Batteri"
+      },
+      "hub_battery_v": {
+        "name": "Batterispänning"
+      },
+      "hub_rssi": {
+        "name": "Signalstyrka"
+      },
+      "hub_flow": {
+        "name": "Vattenflöde"
+      },
+      "hub_flow_volume": {
+        "name": "Vattenvolym"
+      },
+      "hub_flow_temperature": {
+        "name": "Vattentemperatur"
+      },
+      "hub_fresh_temperature": {
+        "name": "Uteluftstemperatur"
+      },
+      "hub_supply_temperature": {
+        "name": "Tilluftstemperatur"
+      },
+      "hub_extract_temperature": {
+        "name": "Frånluftstemperatur"
+      },
+      "hub_heating_demand": {
+        "name": "Värmebehov"
+      },
+      "hub_analog_value": {
+        "name": "Värde"
+      },
+      "hub_last_seen": {
+        "name": "Senast sedd"
+      },
+      "hub_phase_power_1": {
+        "name": "Effekt L1"
+      },
+      "hub_phase_current_1": {
+        "name": "Ström L1"
+      },
+      "hub_phase_voltage_1": {
+        "name": "Spänning L1"
+      },
+      "hub_phase_power_2": {
+        "name": "Effekt L2"
+      },
+      "hub_phase_current_2": {
+        "name": "Ström L2"
+      },
+      "hub_phase_voltage_2": {
+        "name": "Spänning L2"
+      },
+      "hub_phase_power_3": {
+        "name": "Effekt L3"
+      },
+      "hub_phase_current_3": {
+        "name": "Ström L3"
+      },
+      "hub_phase_voltage_3": {
+        "name": "Spänning L3"
+      },
+      "hub_target_temperature": {
+        "name": "Måltemperatur"
+      },
+      "hub_cover_position": {
+        "name": "Läge"
+      },
+      "hub_valve_opening": {
+        "name": "Öppning"
+      },
+      "hub_ventilation_mode": {
+        "name": "Ventilationsläge",
+        "state": {
+          "stopped": "Stoppad",
+          "traveling": "På resa",
+          "away": "Borta",
+          "home": "Hemma",
+          "boost": "Boost"
+        }
+      },
+      "hub_fan_speed": {
+        "name": "Fläktläge",
+        "state": {
+          "off": "Av",
+          "min": "Lägsta",
+          "low": "Låg",
+          "medium": "Medel",
+          "high": "Hög",
+          "max": "Högsta",
+          "auto": "Automatisk"
+        }
+      },
+      "hub_aircon_mode": {
+        "name": "Läge",
+        "state": {
+          "off": "Av",
+          "auto": "Automatisk",
+          "cool": "Kyla",
+          "dry": "Torkning",
+          "heat": "Värme",
+          "lowheat": "Låg värme"
+        }
+      },
+      "hub_setpoint": {
+        "name": "Börvärde"
+      },
+      "hub_value": {
+        "name": "Värde"
+      },
+      "hub_volume": {
+        "name": "Volym"
+      },
+      "hub_microphone_volume": {
+        "name": "Mikrofonvolym"
       }
     },
     "select": {
@@ -543,6 +715,9 @@
       },
       "rule": {
         "name": "Regel: {name}"
+      },
+      "read_only_mode": {
+        "name": "Skrivskyddat läge"
       }
     },
     "event": {
@@ -601,6 +776,50 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "motion": {
+        "name": "Rörelse"
+      },
+      "open": {
+        "name": "Kontakt"
+      },
+      "alert": {
+        "name": "Rök"
+      },
+      "moisture": {
+        "name": "Fukt"
+      },
+      "twilight": {
+        "name": "Skymning"
+      },
+      "low_temp": {
+        "name": "Låg temperatur"
+      },
+      "co_detected": {
+        "name": "Kolmonoxid"
+      },
+      "battery_low": {
+        "name": "Svagt batteri"
+      },
+      "siren_on": {
+        "name": "Siren"
+      },
+      "mute": {
+        "name": "Ljud av"
+      },
+      "microphone_mute": {
+        "name": "Mikrofon av"
+      },
+      "signal": {
+        "name": "Signal"
+      },
+      "fireplace_function": {
+        "name": "Eldstadsfunktion"
+      },
+      "rule": {
+        "name": "Regel: {name}"
+      }
     }
   },
   "exceptions": {
@@ -648,7 +867,8 @@
     },
     "hub_key_refused": {
       "message": "Cozify HUB nekade nyckeln: {error}"
-    }
+    },
+    "hub_read_only": "Den här HUBen är skrivskyddad, så ingenting kan skrivas till den. Stäng av skrivskyddat läge i alternativen för att tillåta det."
   },
   "issues": {
     "unassigned_areas": {

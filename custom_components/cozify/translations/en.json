@@ -403,12 +403,31 @@
       "report_fits": {
         "title": "Send the report",
         "description": "**1.** [Open the mail to {address}]({mailto})\n\nIt is filled in, and everything in it is plain text you can read: your own words, then what the integration knows about the meter, the appliances and the latest events. Read it, change what you like and send.\n\n**2.** There is more than fits in a mail. If you can, also [download the report file]({file}) and attach it. It is plain text too. The link works for 30 minutes.\n\nDid no mail app open? Write to **{address}** with the subject **{subject}** and attach the file.\n\nTap Submit when you are done."
+      },
+      "hub_settings": {
+        "title": "Cozify HUB",
+        "description": "Changing a setting reloads the integration.",
+        "data": {
+          "hub_host": "Hub address (IP address or host name)",
+          "read_only": "Read-only (never write to the hub)",
+          "entity_names": "Entity names",
+          "invert_covers": "Reverse curtain and blind positions"
+        },
+        "data_description": {
+          "hub_host": "The local address of the hub. Change it when the hub has got a new address; it is checked before it is saved.",
+          "read_only": "Nothing is sent to the hub. Lights, switches, thermostats, curtains, valves, fans, air conditioners and scenes are not made while it is on and come back with their history when it is turned off; their state is shown as sensors instead.",
+          "entity_names": "Names of the sensors and other entities. Entity ids stay English and the same either way. Names you gave yourself are never changed.",
+          "invert_covers": "Turn on if your curtains show open when they are closed. Applies to the position, open and close, and the read-only position sensor."
+        }
       }
     },
     "error": {
       "invalid_number": "Write a number, for example 2.5 or 2,5",
       "invalid_date": "Write the date as day.month, for example 1.11",
-      "low_not_below_high": "Must be higher than the low price"
+      "low_not_below_high": "Must be higher than the low price",
+      "hub_not_found": "Nothing answers at this address. Check the IP address and that the HUB is on the same network as Home Assistant.",
+      "not_a_hub": "Something answers at this address, but it is not a Cozify HUB.",
+      "wrong_hub": "A different HUB answers at this address. Enter the address of this HUB."
     }
   },
   "entity": {
@@ -439,6 +458,159 @@
           "winter_day": "Winter day",
           "other_time": "Other time"
         }
+      },
+      "hub_temperature": {
+        "name": "Temperature"
+      },
+      "hub_humidity": {
+        "name": "Humidity"
+      },
+      "hub_pressure": {
+        "name": "Pressure"
+      },
+      "hub_lux": {
+        "name": "Illuminance"
+      },
+      "hub_co2_ppm": {
+        "name": "CO₂"
+      },
+      "hub_voc_ppm": {
+        "name": "VOC"
+      },
+      "hub_active_power": {
+        "name": "Power"
+      },
+      "hub_power": {
+        "name": "Power"
+      },
+      "hub_active_current": {
+        "name": "Current"
+      },
+      "hub_total_power": {
+        "name": "Energy"
+      },
+      "hub_power_today": {
+        "name": "Energy Today"
+      },
+      "hub_power_yesterday": {
+        "name": "Energy Yesterday"
+      },
+      "hub_battery": {
+        "name": "Battery"
+      },
+      "hub_battery_v": {
+        "name": "Battery Voltage"
+      },
+      "hub_rssi": {
+        "name": "Signal Strength"
+      },
+      "hub_flow": {
+        "name": "Water Flow"
+      },
+      "hub_flow_volume": {
+        "name": "Water Volume"
+      },
+      "hub_flow_temperature": {
+        "name": "Water Temperature"
+      },
+      "hub_fresh_temperature": {
+        "name": "Fresh Air Temp"
+      },
+      "hub_supply_temperature": {
+        "name": "Supply Air Temp"
+      },
+      "hub_extract_temperature": {
+        "name": "Extract Air Temp"
+      },
+      "hub_heating_demand": {
+        "name": "Heating Demand"
+      },
+      "hub_analog_value": {
+        "name": "Value"
+      },
+      "hub_last_seen": {
+        "name": "Last Seen"
+      },
+      "hub_phase_power_1": {
+        "name": "Power L1"
+      },
+      "hub_phase_current_1": {
+        "name": "Current L1"
+      },
+      "hub_phase_voltage_1": {
+        "name": "Voltage L1"
+      },
+      "hub_phase_power_2": {
+        "name": "Power L2"
+      },
+      "hub_phase_current_2": {
+        "name": "Current L2"
+      },
+      "hub_phase_voltage_2": {
+        "name": "Voltage L2"
+      },
+      "hub_phase_power_3": {
+        "name": "Power L3"
+      },
+      "hub_phase_current_3": {
+        "name": "Current L3"
+      },
+      "hub_phase_voltage_3": {
+        "name": "Voltage L3"
+      },
+      "hub_target_temperature": {
+        "name": "Target temperature"
+      },
+      "hub_cover_position": {
+        "name": "Position"
+      },
+      "hub_valve_opening": {
+        "name": "Opening"
+      },
+      "hub_ventilation_mode": {
+        "name": "Ventilation mode",
+        "state": {
+          "stopped": "Stopped",
+          "traveling": "Traveling",
+          "away": "Away",
+          "home": "Home",
+          "boost": "Boost"
+        }
+      },
+      "hub_fan_speed": {
+        "name": "Fan mode",
+        "state": {
+          "off": "Off",
+          "min": "Minimum",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High",
+          "max": "Maximum",
+          "auto": "Auto"
+        }
+      },
+      "hub_aircon_mode": {
+        "name": "Mode",
+        "state": {
+          "off": "Off",
+          "auto": "Auto",
+          "cool": "Cool",
+          "dry": "Dry",
+          "heat": "Heat",
+          "lowheat": "Low heat"
+        }
+      },
+      "hub_setpoint": {
+        "name": "Setpoint"
+      },
+      "hub_value": {
+        "name": "Value"
+      },
+      "hub_volume": {
+        "name": "Volume"
+      },
+      "hub_microphone_volume": {
+        "name": "Microphone volume"
       }
     },
     "select": {
@@ -543,6 +715,9 @@
       },
       "rule": {
         "name": "Rule: {name}"
+      },
+      "read_only_mode": {
+        "name": "Read-only mode"
       }
     },
     "event": {
@@ -601,6 +776,50 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "motion": {
+        "name": "Motion"
+      },
+      "open": {
+        "name": "Contact"
+      },
+      "alert": {
+        "name": "Smoke"
+      },
+      "moisture": {
+        "name": "Moisture"
+      },
+      "twilight": {
+        "name": "Twilight"
+      },
+      "low_temp": {
+        "name": "Low Temperature"
+      },
+      "co_detected": {
+        "name": "Carbon Monoxide"
+      },
+      "battery_low": {
+        "name": "Battery Low"
+      },
+      "siren_on": {
+        "name": "Siren"
+      },
+      "mute": {
+        "name": "Mute"
+      },
+      "microphone_mute": {
+        "name": "Microphone mute"
+      },
+      "signal": {
+        "name": "Signal"
+      },
+      "fireplace_function": {
+        "name": "Fireplace function"
+      },
+      "rule": {
+        "name": "Rule: {name}"
+      }
     }
   },
   "exceptions": {
@@ -648,7 +867,8 @@
     },
     "hub_key_refused": {
       "message": "The Cozify HUB refused the key: {error}"
-    }
+    },
+    "hub_read_only": "This HUB is in read-only mode, so nothing can be written to it. Turn off read-only mode in the options to allow it."
   },
   "issues": {
     "unassigned_areas": {

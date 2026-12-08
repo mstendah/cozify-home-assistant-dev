@@ -5,7 +5,7 @@ import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er, translation
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import CozifyHubApi, CozifyHubApiError, hub_mac
@@ -23,12 +23,12 @@ from .const import (
     CONNECTION_MODE_LOCAL,
     DOMAIN,
     MANUFACTURER,
-    PLATFORMS,
 )
 from .coordinator import CozifyHubCoordinator
 from ..common import release_device
 from ..takeover import async_take_over
 from .han_link import HAN_READER, find_han_device, hub_device, hub_identifier
+from .readonly import is_read_only, platforms_for
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -48,6 +48,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozifyHubConfigEntry) ->
         cloud_token=entry.data.get(CONF_CLOUD_TOKEN) if connection_mode == CONNECTION_MODE_CLOUD else None,
         api_environment=entry.data.get(CONF_API_ENVIRONMENT, API_ENVIRONMENT_PRODUCTION),
         hub_version=entry.data.get(CONF_HUB_VERSION),
+        read_only=is_read_only(entry),
     )
     coordinator = CozifyHubCoordinator(
         hass, api,
@@ -63,17 +64,37 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozifyHubConfigEntry) ->
     if api.hub_version and api.hub_version != entry.data.get(CONF_HUB_VERSION):
         hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_HUB_VERSION: api.hub_version})
     entry.runtime_data = coordinator
+    coordinator.loaded_platforms = platforms_for(entry)  # what was loaded is what is unloaded, whatever the mode is then
     coordinator.hub_device_id = _register_hub_device(hass, entry, api)  # before the platforms: their devices are connected via the hub
     _link_han_readers(hass, coordinator)
     was_on = _entity_devices(hass, entry)
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    # the English names of the device classes, so that names and entity ids can stay English in any language
+    await translation.async_get_translations(hass, "en", "entity_component", set(coordinator.loaded_platforms))
+    await hass.config_entries.async_forward_entry_setups(entry, coordinator.loaded_platforms)
     _remove_entities_no_longer_made(hass, entry, coordinator)
     _remove_linked_hub_devices(hass, entry, coordinator)
     _set_linked_visibility(hass, entry, coordinator, was_on)
     changed = _han_change_listener(hass, entry, coordinator)
     entry.async_on_unload(hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, changed))
     changed(None)  # a change while the platforms were set up, before the listener
+    entry.async_on_unload(entry.add_update_listener(_settings_changed(entry)))
     return True
+
+
+def _settings(entry: ConfigEntry) -> tuple[dict, str | None]:
+    return dict(entry.options), entry.data.get(CONF_HUB_HOST)
+
+
+def _settings_changed(entry: ConfigEntry):
+    """Reload when a setting changes (the options, the hub's address); not for the credentials and the
+    firmware version the coordinator keeps in the entry's data."""
+    seen = _settings(entry)
+
+    async def listener(hass: HomeAssistant, updated: ConfigEntry) -> None:
+        if _settings(updated) != seen:
+            await hass.config_entries.async_reload(updated.entry_id)
+
+    return listener
 
 
 @callback
@@ -170,6 +191,8 @@ def _remove_entities_no_longer_made(hass: HomeAssistant, entry: ConfigEntry, coo
     """Remove the entities an older release made that this one does not (a light's colour temperature read as a
     temperature sensor, a thermostat's separate switch), for devices the hub still has. A device the hub does not
     list right now keeps its entities. Generic entities (``hub_{device id}_x_{attribute}``) are never removed here."""
+    if is_read_only(entry):
+        return  # the controlling entities are not made in this mode; they stay for when it ends
     ent_reg, dev_reg = er.async_get(hass), dr.async_get(hass)
     present = set(coordinator.data["devices"])
     for entity in er.async_entries_for_config_entry(ent_reg, entry.entry_id):
@@ -182,11 +205,11 @@ def _remove_entities_no_longer_made(hass: HomeAssistant, entry: ConfigEntry, coo
         hub_ids = {ident for domain, ident in (device.identifiers if device else ()) if domain == DOMAIN}
         if any(entity.unique_id.startswith(f"{ident}_x_") for ident in hub_ids):
             continue  # a generic entity of an attribute the hub documents: it exists only while the hub reports it
-        if hub_ids & {hub_identifier(d) for d in present}:
+        if hub_ids & ({hub_identifier(d) for d in present} | {hub_identifier(coordinator.hub_id)}):
             _LOGGER.info("Removing %s: this release no longer provides it", entity.entity_id)
             ent_reg.async_remove(entity.entity_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: CozifyHubConfigEntry) -> bool:
     """Unload a Cozify HUB."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    return await hass.config_entries.async_unload_platforms(entry, entry.runtime_data.loaded_platforms)

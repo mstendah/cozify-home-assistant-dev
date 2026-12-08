@@ -118,6 +118,8 @@ class CozifyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.rules: dict[str, Any] = {}
         # the registry id of the hub's own device, the parent of the devices behind it (set at setup)
         self.hub_device_id: str | None = None
+        # the platforms set up for this entry (they depend on the mode), unloaded the same way
+        self.loaded_platforms: list[str] = []
         self.hub_id: str | None = entry.data.get(CONF_HUB_ID) or entry.unique_id
         self._timestamp = 0  # what the hub's last delta covered; the next poll asks for what is newer
         # counts the polls that changed something the hub reported: entities read the raw state (what the

@@ -132,7 +132,7 @@ the devices or in your Cozify account. Appliance learning keeps its database in 
 
 ## Options and dashboards
 
-**Settings → Devices & services → Cozify → Configure** on an entry opens its options; a Cozify HUB has none. The ready-made
+**Settings → Devices & services → Cozify → Configure** on an entry opens its options; a Cozify HUB's are its address, read-only mode, entity names and the direction of curtains. The ready-made
 dashboards are under **Settings → Dashboards → Add dashboard**: *Cozify HAN* for the meter and *Cozify Energy* for
 appliance learning. The options and the dashboards' settings are on the [Cozify HAN](docs/HAN.md#options) and
 [appliance learning](docs/APPLIANCE_LEARNING.md#options) pages.

@@ -13,8 +13,9 @@ from homeassistant.util import dt as dt_util
 
 from . import spec
 from .coordinator import CozifyHubCoordinator
-from .entity import CozifyHubEntity, setup_device_platform
+from .entity import CozifyHubEntity, setup_device_platform, sync_hub_objects
 from .entity_defs import CONTROL_CAPABILITIES, CURATED_ATTRS, BinaryDef, applicable_binary_sensors
+from .readonly import RuleBinarySensor, is_read_only, mirror_binary_sensors
 from .sensor import humanize
 
 PARALLEL_UPDATES = 0  # read from the coordinator
@@ -45,26 +46,40 @@ def generic_binary_defs(coordinator: CozifyHubCoordinator, device_id: str) -> li
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry,
                              async_add_entities: AddEntitiesCallback) -> None:
-    def build(coordinator: CozifyHubCoordinator, device_id: str) -> list[CozifyHubBinarySensor]:
+    read_only = is_read_only(entry)
+
+    def build(coordinator: CozifyHubCoordinator, device_id: str) -> list[Any]:
         if device_id in coordinator.han_links:
             return []  # the Cozify HAN integration shows this reader
         device = coordinator.data["devices"][device_id]
-        return ([CozifyHubBinarySensor(coordinator, device_id, d) for d in applicable_binary_sensors(device)]
-                + [CozifyHubGenericBinarySensor(coordinator, device_id, d)
-                   for d in generic_binary_defs(coordinator, device_id)])
+        entities: list[Any] = ([CozifyHubBinarySensor(coordinator, device_id, d)
+                                for d in applicable_binary_sensors(device)]
+                               + [CozifyHubGenericBinarySensor(coordinator, device_id, d)
+                                  for d in generic_binary_defs(coordinator, device_id)])
+        if read_only:  # what would control something is shown as a binary sensor (readonly.py)
+            entities += mirror_binary_sensors(coordinator, device_id)
+        return entities
 
     setup_device_platform(entry, async_add_entities, build)
+    if read_only:  # the hub's rules, which are switches in full control
+        sync_hub_objects(entry, async_add_entities, hass, lambda c: c.rules, RuleBinarySensor, "binary_sensor",
+                         lambda rule_id: f"hub_{entry.runtime_data.hub_id}_rule_state_{rule_id}")
 
 
 class CozifyHubBinarySensor(CozifyHubEntity, BinarySensorEntity):
-    """A curated Cozify HUB binary sensor."""
+    """A curated Cozify HUB binary sensor. Its name is the translation ``entity.binary_sensor.{key}.name``; one
+    without a name is named by its device class."""
+
+    _translated = True
 
     def __init__(self, coordinator: CozifyHubCoordinator, device_id: str, definition: BinaryDef) -> None:
         super().__init__(coordinator, device_id)
         self._def = definition
         self._attr_unique_id = f"hub_{device_id}_{definition.key}"
-        if definition.name is not None:  # shown after the device name; without one the device class names it
-            self._attr_name = definition.name
+        if self._translated and definition.name is not None:  # shown after the device name
+            self._attr_translation_key = definition.key
+        elif definition.name is not None:
+            self._attr_name = definition.name  # the hub's own attribute name
         self._attr_device_class = definition.device_class
         self._attr_entity_category = definition.category
         self._attr_entity_registry_enabled_default = definition.enabled
@@ -100,7 +115,10 @@ class CozifyHubBinarySensor(CozifyHubEntity, BinarySensorEntity):
 
 
 class CozifyHubGenericBinarySensor(CozifyHubBinarySensor):
-    """A binary sensor of a documented attribute without a curated definition, read from the raw state."""
+    """A binary sensor of a documented attribute without a curated definition, read from the raw state, named
+    after the hub's attribute (not translated)."""
+
+    _translated = False
 
     @property
     def _reading(self) -> dict[str, Any]:

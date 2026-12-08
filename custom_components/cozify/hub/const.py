@@ -57,6 +57,13 @@ CONF_HUB_VERSION = "hub_version"  # firmware version the hub last reported, e.g.
 # Options (entry.options; an entry without them behaves as the defaults say)
 # Curtains whose position counts the other way round: by default 0 % lift is open and the position is 100 - lift.
 CONF_INVERT_COVERS = "invert_covers"
+# Read-only mode: nothing is ever written to the hub; what would control something is shown as a sensor.
+CONF_READ_ONLY = "read_only"
+# Entity names: English (the default, also for entries that never had the option) or the language of Home Assistant.
+# Entity ids are English either way, and a name the user gave an entity is never touched (docs/ENTITY_NAMES_STANDARD.md).
+CONF_ENTITY_NAMES = "entity_names"
+NAMES_ENGLISH = "english"
+NAMES_LANGUAGE = "language"
 
 # Platforms
 PLATFORMS = [

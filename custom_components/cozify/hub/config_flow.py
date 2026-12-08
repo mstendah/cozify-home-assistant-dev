@@ -10,7 +10,7 @@ import logging
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.config_entries import SOURCE_IGNORE, SOURCE_REAUTH, ConfigFlowResult
+from homeassistant.config_entries import SOURCE_IGNORE, SOURCE_REAUTH, ConfigFlowResult, OptionsFlow
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import SelectOptionDict, SelectSelector, SelectSelectorConfig, SelectSelectorMode
 
@@ -25,8 +25,13 @@ from .const import (
     CONF_HUB_ID,
     CONF_HUB_NAME,
     CONF_HUB_TOKEN,
+    CONF_ENTITY_NAMES,
     CONF_HUB_VERSION,
+    CONF_INVERT_COVERS,
+    CONF_READ_ONLY,
     CONNECTION_MODE_LOCAL,
+    NAMES_ENGLISH,
+    NAMES_LANGUAGE,
     KIND,
     KIND_HUB,
 )
@@ -332,3 +337,59 @@ class HubFlow:
                 **({CONF_HUB_VERSION: self._hub_version} if self._hub_version else {}),
             },
         )
+
+
+class HubOptionsFlow(OptionsFlow):
+    """The options of a Cozify HUB: its address, read-only mode, how entities are named and the direction of
+    curtains. An entry that never had options behaves as the defaults here say."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self.async_step_hub_settings(user_input)
+
+    async def async_step_hub_settings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        entry = self.config_entry
+        options, data = entry.options, entry.data
+        local = data.get(CONF_CONNECTION_MODE, CONNECTION_MODE_LOCAL) == CONNECTION_MODE_LOCAL
+        coordinator = getattr(entry, "runtime_data", None)
+        has_covers = bool(options.get(CONF_INVERT_COVERS)) or (
+            coordinator is not None and any("LIFT" in coordinator.capabilities(d) for d in coordinator.devices))
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            host = (user_input.get(CONF_HUB_HOST) or "").strip()
+            if local and host and host != data.get(CONF_HUB_HOST):
+                errors = await self._check_host(host)
+            if not errors:
+                new_options = {
+                    **options,
+                    CONF_READ_ONLY: bool(user_input[CONF_READ_ONLY]),
+                    CONF_ENTITY_NAMES: user_input[CONF_ENTITY_NAMES],
+                    **({CONF_INVERT_COVERS: bool(user_input[CONF_INVERT_COVERS])} if has_covers else {}),
+                }
+                if local and host and host != data.get(CONF_HUB_HOST):
+                    # the address is part of the entry's data: change both at once, so the entry reloads once
+                    self.hass.config_entries.async_update_entry(
+                        entry, data={**data, CONF_HUB_HOST: host}, options=new_options)
+                return self.async_create_entry(data=new_options)
+
+        schema: dict[Any, Any] = {}
+        if local:
+            schema[vol.Required(CONF_HUB_HOST, default=data.get(CONF_HUB_HOST) or "")] = str
+        schema[vol.Required(CONF_READ_ONLY, default=bool(options.get(CONF_READ_ONLY, False)))] = bool
+        schema[vol.Required(CONF_ENTITY_NAMES, default=options.get(CONF_ENTITY_NAMES, NAMES_ENGLISH))] = SelectSelector(
+            SelectSelectorConfig(options=[NAMES_ENGLISH, NAMES_LANGUAGE], translation_key=CONF_ENTITY_NAMES,
+                                 mode=SelectSelectorMode.LIST))
+        if has_covers:
+            schema[vol.Required(CONF_INVERT_COVERS, default=bool(options.get(CONF_INVERT_COVERS, False)))] = bool
+        return self.async_show_form(step_id="hub_settings", data_schema=vol.Schema(schema), errors=errors)
+
+    async def _check_host(self, host: str) -> dict[str, str]:
+        """Errors when the address does not answer as this entry's hub (nothing is saved before it does)."""
+        info = await CozifyHubAuth(async_get_clientsession(self.hass)).get_hub_info_local(host)
+        hub_id = info.get("hubId", "")
+        if not info.get("reachable"):
+            return {"base": "hub_not_found"}
+        if not hub_id:
+            return {"base": "not_a_hub"}
+        if hub_id != (self.config_entry.data.get(CONF_HUB_ID) or self.config_entry.unique_id):
+            return {"base": "wrong_hub"}
+        return {}

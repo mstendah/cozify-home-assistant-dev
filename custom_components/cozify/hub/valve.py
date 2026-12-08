@@ -18,6 +18,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry,
         [CozifyHubValve(c, device_id)] if c.data["devices"][device_id].get("state_type") == "STATE_VALVE" else []))
 
 
+def valve_position(raw: object, percent_scale: bool = False) -> int | None:
+    """Home Assistant's position (0-100) from the hub's openPct: a fraction 0-1, or 0-100 for a valve that
+    reports more than 1 (or when ``percent_scale`` says so)."""
+    try:
+        value = float(raw)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+    return max(0, min(100, round(value if percent_scale or value > 1 else value * 100)))
+
+
 class CozifyHubValve(CozifyHubEntity, ValveEntity):
     """A valve. The hub's openPct is documented as a fraction 0–1. A valve that reports more than 1 uses
     0–100 and is commanded in that scale. Open and close are positions 100 and 0, which Home Assistant sends
@@ -38,12 +48,9 @@ class CozifyHubValve(CozifyHubEntity, ValveEntity):
     @property
     def current_valve_position(self) -> int | None:
         raw = self._device.get("open_fraction")
-        if raw is None:
-            return None
-        if raw > 1:
-            self._percent_scale = True
-        percent = raw if self._percent_scale else raw * 100
-        return max(0, min(100, round(percent)))
+        if isinstance(raw, (int, float)) and raw > 1:
+            self._percent_scale = True  # remembered: 1 on a valve that counts 0-100 is 1 %, not full
+        return valve_position(raw, self._percent_scale)
 
     async def async_set_valve_position(self, position: int) -> None:
         await self._send(self.coordinator.api.set_valve_position(

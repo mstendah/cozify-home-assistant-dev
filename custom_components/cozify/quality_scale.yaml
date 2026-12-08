@@ -102,7 +102,7 @@ rules:
   entity-disabled-by-default: todo
   entity-translations:
     status: todo
-    comment: Appliance learning's entities are translated; Cozify HAN and Cozify HUB entities have English names.
+    comment: Appliance learning's and a Cozify HUB's entities are translated (English, Swedish, Finnish; a HUB's names a user types or the hub gives stay as they are); a Cozify HAN's entities take their names from a data file.
   exception-translations: todo
   icon-translations: todo
   reconfiguration-flow:

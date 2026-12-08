@@ -19,10 +19,10 @@ from homeassistant.helpers import selector
 from homeassistant.loader import IntegrationNotFound, async_get_integration
 
 from . import takeover
-from .const import DOMAIN, KIND, KIND_ENERGY, KIND_HAN
+from .const import DOMAIN, KIND, KIND_ENERGY, KIND_HAN, KIND_HUB
 from .energy.config_flow import EnergyFlow, EnergyOptionsFlow
 from .han.config_flow import HanFlow, HanOptionsFlow
-from .hub.config_flow import HubFlow
+from .hub.config_flow import HubFlow, HubOptionsFlow
 
 OLD_NAMES = {"cozify_han": "Cozify HAN", "cozify_hub": "Cozify HUB"}
 
@@ -42,13 +42,15 @@ class CozifyConfigFlow(HanFlow, HubFlow, EnergyFlow, config_entries.ConfigFlow, 
     def async_get_options_flow(config_entry: config_entries.ConfigEntry) -> config_entries.OptionsFlow:
         if config_entry.data.get(KIND) == KIND_ENERGY:
             return EnergyOptionsFlow()
+        if config_entry.data.get(KIND) == KIND_HUB:
+            return HubOptionsFlow()
         return HanOptionsFlow()
 
     @classmethod
     @callback
     def async_supports_options_flow(cls, config_entry: config_entries.ConfigEntry) -> bool:
-        """A Cozify HUB has no options."""
-        return config_entry.data.get(KIND) in (KIND_HAN, KIND_ENERGY)
+        """Every kind has options."""
+        return config_entry.data.get(KIND) in (KIND_HAN, KIND_HUB, KIND_ENERGY)
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None):
         """What to add."""

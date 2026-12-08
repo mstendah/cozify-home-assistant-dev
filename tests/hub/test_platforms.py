@@ -236,7 +236,7 @@ async def test_switch(hass, hub_http, ids):
     ]
     # devices with a platform of their own are not switches as well
     switches = {k for k, v in ids.items() if v.startswith("switch.")}
-    assert switches == {"hub_dev-plug", "hub_dev-away"}
+    assert switches == {"hub_dev-plug", "hub_dev-away", f"hub_{HUB_ID}_read_only"}
 
 
 async def test_scene(hass, hub_http, ids):

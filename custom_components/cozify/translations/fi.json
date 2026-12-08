@@ -403,12 +403,31 @@
       "report_fits": {
         "title": "Lähetä raportti",
         "description": "**1.** [Avaa viesti osoitteeseen {address}]({mailto})\n\nSe on täytetty valmiiksi, ja kaikki siinä on tavallista tekstiä, jonka voit lukea: omat sanasi ja sen jälkeen se, mitä integraatio tietää mittarista, laitteista ja viimeisimmistä tapahtumista. Lue se, muuta mitä haluat ja lähetä.\n\n**2.** Tietoa on enemmän kuin viestiin mahtuu. Jos voit, [lataa myös raporttitiedosto]({file}) ja liitä se. Sekin on tavallista tekstiä. Linkki toimii 30 minuuttia.\n\nEikö sähköpostisovellus auennut? Kirjoita osoitteeseen **{address}** aiheella **{subject}** ja liitä tiedosto.\n\nPaina Lähetä, kun olet valmis."
+      },
+      "hub_settings": {
+        "title": "Cozify HUB",
+        "description": "Asetuksen muuttaminen lataa integraation uudelleen.",
+        "data": {
+          "hub_host": "Keskittimen osoite (IP-osoite tai isäntänimi)",
+          "read_only": "Vain luku (ei kirjoiteta koskaan keskittimeen)",
+          "entity_names": "Entiteettien nimet",
+          "invert_covers": "Käännä verhojen ja kaihtimien asennot"
+        },
+        "data_description": {
+          "hub_host": "Keskittimen paikallinen osoite. Muuta se, kun keskittimellä on uusi osoite; se tarkistetaan ennen tallennusta.",
+          "read_only": "Keskittimeen ei lähetetä mitään. Valoja, kytkimiä, termostaatteja, verhoja, venttiileitä, tuulettimia, ilmastointilaitteita ja tunnelmia ei luoda, kun tämä on päällä, ja ne palaavat historiansa kanssa, kun se kytketään pois; niiden tila näytetään antureina.",
+          "entity_names": "Anturien ja muiden entiteettien nimet. Entiteettien tunnisteet pysyvät englanninkielisinä ja samoina kummassakin tapauksessa. Itse antamiasi nimiä ei koskaan muuteta.",
+          "invert_covers": "Kytke päälle, jos verhosi näkyvät avoimina, kun ne ovat kiinni. Koskee asentoa, avaamista ja sulkemista sekä vain luku -asentoanturia."
+        }
       }
     },
     "error": {
       "invalid_number": "Kirjoita luku, esimerkiksi 2,5 tai 2.5",
       "invalid_date": "Kirjoita päivämäärä muodossa päivä.kuukausi, esimerkiksi 1.11",
-      "low_not_below_high": "Oltava suurempi kuin matala hinta"
+      "low_not_below_high": "Oltava suurempi kuin matala hinta",
+      "hub_not_found": "Osoitteessa ei vastaa mikään. Tarkista IP-osoite ja että keskitin on samassa verkossa kuin Home Assistant.",
+      "not_a_hub": "Osoitteessa vastaa jokin, mutta se ei ole Cozify HUB.",
+      "wrong_hub": "Osoitteessa vastaa toinen HUB. Anna tämän HUBin osoite."
     }
   },
   "entity": {
@@ -439,6 +458,159 @@
           "winter_day": "Talvipäivä",
           "other_time": "Muu aika"
         }
+      },
+      "hub_temperature": {
+        "name": "Lämpötila"
+      },
+      "hub_humidity": {
+        "name": "Kosteus"
+      },
+      "hub_pressure": {
+        "name": "Ilmanpaine"
+      },
+      "hub_lux": {
+        "name": "Valaistusvoimakkuus"
+      },
+      "hub_co2_ppm": {
+        "name": "CO₂"
+      },
+      "hub_voc_ppm": {
+        "name": "VOC"
+      },
+      "hub_active_power": {
+        "name": "Teho"
+      },
+      "hub_power": {
+        "name": "Teho"
+      },
+      "hub_active_current": {
+        "name": "Virta"
+      },
+      "hub_total_power": {
+        "name": "Energia"
+      },
+      "hub_power_today": {
+        "name": "Energia tänään"
+      },
+      "hub_power_yesterday": {
+        "name": "Energia eilen"
+      },
+      "hub_battery": {
+        "name": "Akku"
+      },
+      "hub_battery_v": {
+        "name": "Akun jännite"
+      },
+      "hub_rssi": {
+        "name": "Signaalin voimakkuus"
+      },
+      "hub_flow": {
+        "name": "Veden virtaus"
+      },
+      "hub_flow_volume": {
+        "name": "Vesimäärä"
+      },
+      "hub_flow_temperature": {
+        "name": "Veden lämpötila"
+      },
+      "hub_fresh_temperature": {
+        "name": "Ulkoilman lämpötila"
+      },
+      "hub_supply_temperature": {
+        "name": "Tuloilman lämpötila"
+      },
+      "hub_extract_temperature": {
+        "name": "Poistoilman lämpötila"
+      },
+      "hub_heating_demand": {
+        "name": "Lämmöntarve"
+      },
+      "hub_analog_value": {
+        "name": "Arvo"
+      },
+      "hub_last_seen": {
+        "name": "Viimeksi nähty"
+      },
+      "hub_phase_power_1": {
+        "name": "Teho L1"
+      },
+      "hub_phase_current_1": {
+        "name": "Virta L1"
+      },
+      "hub_phase_voltage_1": {
+        "name": "Jännite L1"
+      },
+      "hub_phase_power_2": {
+        "name": "Teho L2"
+      },
+      "hub_phase_current_2": {
+        "name": "Virta L2"
+      },
+      "hub_phase_voltage_2": {
+        "name": "Jännite L2"
+      },
+      "hub_phase_power_3": {
+        "name": "Teho L3"
+      },
+      "hub_phase_current_3": {
+        "name": "Virta L3"
+      },
+      "hub_phase_voltage_3": {
+        "name": "Jännite L3"
+      },
+      "hub_target_temperature": {
+        "name": "Tavoitelämpötila"
+      },
+      "hub_cover_position": {
+        "name": "Asento"
+      },
+      "hub_valve_opening": {
+        "name": "Avautuma"
+      },
+      "hub_ventilation_mode": {
+        "name": "Ilmanvaihdon tila",
+        "state": {
+          "stopped": "Pysäytetty",
+          "traveling": "Matkalla",
+          "away": "Poissa",
+          "home": "Kotona",
+          "boost": "Tehostus"
+        }
+      },
+      "hub_fan_speed": {
+        "name": "Puhaltimen tila",
+        "state": {
+          "off": "Pois",
+          "min": "Pienin",
+          "low": "Matala",
+          "medium": "Keskitaso",
+          "high": "Korkea",
+          "max": "Suurin",
+          "auto": "Automaattinen"
+        }
+      },
+      "hub_aircon_mode": {
+        "name": "Tila",
+        "state": {
+          "off": "Pois",
+          "auto": "Automaattinen",
+          "cool": "Jäähdytys",
+          "dry": "Kuivaus",
+          "heat": "Lämmitys",
+          "lowheat": "Vähäinen lämmitys"
+        }
+      },
+      "hub_setpoint": {
+        "name": "Asetusarvo"
+      },
+      "hub_value": {
+        "name": "Arvo"
+      },
+      "hub_volume": {
+        "name": "Äänenvoimakkuus"
+      },
+      "hub_microphone_volume": {
+        "name": "Mikrofonin äänenvoimakkuus"
       }
     },
     "select": {
@@ -543,6 +715,9 @@
       },
       "rule": {
         "name": "Sääntö: {name}"
+      },
+      "read_only_mode": {
+        "name": "Vain luku -tila"
       }
     },
     "event": {
@@ -601,6 +776,50 @@
           }
         }
       }
+    },
+    "binary_sensor": {
+      "motion": {
+        "name": "Liike"
+      },
+      "open": {
+        "name": "Kosketin"
+      },
+      "alert": {
+        "name": "Savu"
+      },
+      "moisture": {
+        "name": "Kosteus"
+      },
+      "twilight": {
+        "name": "Hämärä"
+      },
+      "low_temp": {
+        "name": "Matala lämpötila"
+      },
+      "co_detected": {
+        "name": "Hiilimonoksidi"
+      },
+      "battery_low": {
+        "name": "Akku vähissä"
+      },
+      "siren_on": {
+        "name": "Sireeni"
+      },
+      "mute": {
+        "name": "Mykistys"
+      },
+      "microphone_mute": {
+        "name": "Mikrofonin mykistys"
+      },
+      "signal": {
+        "name": "Signaali"
+      },
+      "fireplace_function": {
+        "name": "Takkatoiminto"
+      },
+      "rule": {
+        "name": "Sääntö: {name}"
+      }
     }
   },
   "exceptions": {
@@ -648,7 +867,8 @@
     },
     "hub_key_refused": {
       "message": "Cozify HUB hylkasi avaimen: {error}"
-    }
+    },
+    "hub_read_only": "Tämä HUB on vain luku -tilassa, joten siihen ei voi kirjoittaa. Kytke vain luku -tila pois asetuksista, jotta se sallitaan."
   },
   "issues": {
     "unassigned_areas": {

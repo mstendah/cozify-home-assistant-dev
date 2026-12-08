@@ -15,6 +15,7 @@ from . import spec
 from .coordinator import CozifyHubCoordinator
 from .entity import CozifyHubEntity, setup_device_platform
 from .entity_defs import CONTROL_CAPABILITIES, CURATED_ATTRS, SensorDef, applicable_sensors
+from .readonly import invert_covers, is_read_only, mirror_sensors
 
 PARALLEL_UPDATES = 0  # read from the coordinator
 
@@ -60,26 +61,35 @@ def generic_sensor_defs(coordinator: CozifyHubCoordinator, device_id: str) -> li
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry,
                              async_add_entities: AddEntitiesCallback) -> None:
-    def build(coordinator: CozifyHubCoordinator, device_id: str) -> list[CozifyHubSensor]:
+    read_only, invert = is_read_only(entry), invert_covers(entry)
+
+    def build(coordinator: CozifyHubCoordinator, device_id: str) -> list[Any]:
         device = coordinator.data["devices"][device_id]
         linked = device_id in coordinator.han_links  # measurements come from the Cozify HAN integration
         entities = [CozifyHubSensor(coordinator, device_id, d) for d in applicable_sensors(device)
                     if not (linked and d.category is not EntityCategory.DIAGNOSTIC)]
         entities += [CozifyHubGenericSensor(coordinator, device_id, d)
                      for d in generic_sensor_defs(coordinator, device_id)]
+        if read_only and not linked:  # what would control something is shown as a sensor (readonly.py)
+            entities += mirror_sensors(coordinator, device_id, invert)
         return entities
 
     setup_device_platform(entry, async_add_entities, build)
 
 
 class CozifyHubSensor(CozifyHubEntity, SensorEntity):
-    """A curated Cozify HUB sensor."""
+    """A curated Cozify HUB sensor. Its name is the translation ``entity.sensor.hub_{key}.name``."""
+
+    _translated = True
 
     def __init__(self, coordinator: CozifyHubCoordinator, device_id: str, definition: SensorDef) -> None:
         super().__init__(coordinator, device_id)
         self._def = definition
         self._attr_unique_id = f"hub_{device_id}_{definition.key}"
-        self._attr_name = definition.name  # shown after the device name
+        if self._translated:
+            self._attr_translation_key = f"hub_{definition.key}"  # the name, shown after the device name
+        else:
+            self._attr_name = definition.name  # the hub's own attribute name
         self._attr_device_class = definition.device_class
         self._attr_native_unit_of_measurement = definition.unit
         self._attr_state_class = definition.state_class
@@ -109,7 +119,10 @@ class CozifyHubSensor(CozifyHubEntity, SensorEntity):
 
 
 class CozifyHubGenericSensor(CozifyHubSensor):
-    """A sensor of a documented attribute without a curated definition: read from the device's raw state."""
+    """A sensor of a documented attribute without a curated definition: read from the device's raw state. Named
+    after the hub's attribute, which is the one text that is not translated."""
+
+    _translated = False
 
     @property
     def _reading(self) -> dict[str, Any]:
