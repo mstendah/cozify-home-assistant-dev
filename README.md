@@ -142,7 +142,7 @@ appliance learning. The options and the dashboards' settings are on the [Cozify 
 Each product's own problems are on its page: [Cozify HAN](docs/HAN.md#troubleshooting), [Cozify HUB](docs/HUB.md#troubleshooting), [appliance learning](docs/APPLIANCE_LEARNING.md#troubleshooting).
 
 - **The move waits:** the old Cozify HAN or Cozify HUB entry is still in use. Disable it; the move finishes by itself.
-- **Report a problem:** *Configure → Report a problem* (on a Cozify HAN or appliance learning entry) prepares a mail to Cozify support with what the integration knows. Read the mail and the report file before you send them; appliance names can be left out on the same page.
+- **Report a problem:** *Configure → Report a problem* (on a Cozify HAN, a Cozify HUB or an appliance learning entry) prepares a mail to Cozify support with what the integration knows. Read the mail and the report file before you send them; a HUB report carries the hub ID on purpose, so that support can find the hub, and nothing else that names it; appliance names can be left out on the same page.
 - Debug logging in `configuration.yaml`:
   ```yaml
   logger:

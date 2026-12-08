@@ -246,7 +246,9 @@
           "house": "House and rooms: name, which rooms this meter measures",
           "household": "Household: heating and the big appliances you have",
           "learning": "Devices that help: hints, known loads, devices to leave out",
-          "report": "Report a problem: a finished mail to support"
+          "report": "Report a problem: a finished mail to support",
+          "hub_settings": "Settings: address, read-only, entity names",
+          "hub_report": "Report a problem: a finished mail to support"
         }
       },
       "general": {
@@ -403,6 +405,18 @@
         "data_description": {
           "report_text": "What you did, what you expected and what you saw instead.",
           "report_names": "With the names a fault such as the dishwasher being called a washing machine can be found. Turn off to send them as appliance 1, appliance 2."
+        }
+      },
+      "hub_report": {
+        "title": "Report a problem",
+        "description": "Tell what is wrong in your own words. The next page gives you a finished mail to {address} with the data needed to find the fault. Nothing is sent from here: your own mail app sends it, and you see everything first.\n\nSent on purpose: the ID of this HUB, so that support can find it. Never included: other serial numbers, network addresses, MAC addresses, Wi-Fi name, passwords or keys, mail addresses, entity ids, and the names of rooms, devices, rules and scenes (they are written as device 1, rule 1 and so on).\n\nCozify supports this integration on a best-effort basis. It is a contribution to the ecosystem by Cozify and open to the community for further development.",
+        "data": {
+          "report_area": "What is it about?",
+          "report_when": "When did it happen?",
+          "report_text": "What happened?"
+        },
+        "data_description": {
+          "report_text": "What you did, what you expected and what you saw instead."
         }
       },
       "report_fits": {
@@ -975,6 +989,18 @@
         "values": "Power, energy or phases show wrong values",
         "price": "Price or cost is wrong",
         "connection": "The connection to the meter",
+        "dashboard": "The dashboard",
+        "other": "Something else"
+      }
+    },
+    "hub_report_area": {
+      "options": {
+        "devices": "A device is missing, wrong or does not answer",
+        "new_device": "A device type that is not supported well",
+        "rules": "Rules",
+        "scenes": "Scenes",
+        "values": "Wrong values",
+        "connection": "The connection to the HUB",
         "dashboard": "The dashboard",
         "other": "Something else"
       }

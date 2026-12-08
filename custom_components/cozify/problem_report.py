@@ -6,10 +6,14 @@ are one for the whole integration.
 """
 from __future__ import annotations
 
+import base64
 from collections import deque
 from datetime import timedelta
+import json
 import logging
 import re
+from urllib.parse import quote
+import zlib
 
 from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
@@ -29,6 +33,7 @@ BEGIN = "-----BEGIN COZIFY HOMEASSISTANT REPORT-----"
 END = "-----END COZIFY HOMEASSISTANT REPORT-----"
 MAILTO_MAX = 6000                        # longer links are cut by some mail apps
 LINK_VALID = timedelta(minutes=30)
+FILES_KEPT = 5                           # report files kept for download at the same time
 WHENS = {"hour": 3600, "today": None, "day": 86400, "week": 7 * 86400}
 WHEN_EN = {"hour": "within the last hour", "today": "today", "day": "within the last 24 hours",
            "week": "within the last week"}
@@ -195,3 +200,30 @@ class ReportView(HomeAssistantView):
         filename, text = got
         return web.Response(text=text, content_type="text/plain", charset="utf-8",
                             headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+
+
+# --- the report as text: the parts every kind writes the same way (docs/PROBLEM_REPORT_STANDARD.md) ---------
+
+def mailto(subject: str, body: str) -> str:
+    return f"mailto:{SUPPORT}?subject={quote(subject, safe='')}&body={quote(body, safe='')}"
+
+
+def encode(report: dict) -> str:
+    """The whole report as JSON between two marker lines: readable, and a tool can find it."""
+    return "\n".join([BEGIN, json.dumps(report, ensure_ascii=False, indent=1, default=str), END])
+
+
+def decode(text: str) -> dict:
+    """The report in a saved file or mail, also when the mail app quoted it ("> ") or used CRLF.
+
+    The data between the markers is plain JSON. Reports from early development builds had it packed (base64 of
+    zlib); those are still read.
+    """
+    lines = [re.sub(r"^(?:>\s?)+", "", ln) for ln in text.replace("\r", "").split("\n")]
+    marks = [ln.strip() for ln in lines]
+    start, end = marks.index(BEGIN), marks.index(END)
+    inner = lines[start + 1:end]
+    if "".join(inner).lstrip().startswith("{"):
+        return json.loads("\n".join(inner))
+    packed = "".join(ln.strip() for ln in inner).replace("-", "+").replace("_", "/")
+    return json.loads(zlib.decompress(base64.b64decode(packed)).decode("utf-8"))

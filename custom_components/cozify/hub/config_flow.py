@@ -14,6 +14,7 @@ from homeassistant.config_entries import SOURCE_IGNORE, SOURCE_REAUTH, ConfigFlo
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
+from homeassistant.helpers import selector
 from homeassistant.helpers.selector import SelectOptionDict, SelectSelector, SelectSelectorConfig, SelectSelectorMode
 
 from .api import CozifyHubAuth, CozifyHubAuthError, CozifyHubConnectionError, hub_key_claims, hub_mac
@@ -395,7 +396,41 @@ class HubOptionsFlow(OptionsFlow):
     curtains. An entry that never had options behaves as the defaults here say."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        return await self.async_step_hub_settings(user_input)
+        """Choose what to do: change the settings, or report a problem."""
+        from .report import PROBLEM_REPORT
+        if not PROBLEM_REPORT:
+            return await self.async_step_hub_settings(user_input)
+        return self.async_show_menu(step_id="init", menu_options=["hub_settings", "hub_report"])
+
+    async def async_step_hub_report(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Report a problem: what it is about and what happened, in the user's own words."""
+        from . import report
+
+        if user_input is not None:
+            self._report = await report.async_build(
+                self.hass, self.config_entry, user_input["report_area"], user_input["report_when"],
+                user_input.get("report_text") or "")
+            return await self.async_step_report_send()
+        pick = lambda key, values: selector.SelectSelector(selector.SelectSelectorConfig(  # noqa: E731
+            options=list(values), translation_key=key, mode=selector.SelectSelectorMode.DROPDOWN))
+        return self.async_show_form(step_id="hub_report", data_schema=vol.Schema({
+            vol.Required("report_area", default="devices"): pick("hub_report_area", report.AREAS),
+            vol.Required("report_when", default="day"): pick("report_when", report.WHENS),
+            vol.Optional("report_text"): selector.TextSelector(selector.TextSelectorConfig(multiline=True)),
+        }), description_placeholders={"address": report.SUPPORT})
+
+    async def async_step_report_send(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The finished mail and the file. Nothing is sent from here: the user's mail app does it."""
+        from . import report
+
+        if user_input is not None:      # nothing changed: closing must not reload the integration
+            return self.async_create_entry(title="", data=dict(self.config_entry.options))
+        made = self._report
+        return self.async_show_form(step_id="report_fits", data_schema=vol.Schema({}),
+                                    description_placeholders={"mailto": made["mailto"], "file": made["file_url"],
+                                                              "address": report.SUPPORT, "subject": made["subject"]})
+
+    async_step_report_fits = async_step_report_send
 
     async def async_step_hub_settings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         entry = self.config_entry

@@ -21,6 +21,8 @@ def answer(**over):
 
 async def open_form(hass, entry):
     result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] is FlowResultType.MENU and result["menu_options"] == ["hub_settings", "hub_report"]
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "hub_settings"})
     assert (result["type"], result["step_id"]) == (FlowResultType.FORM, "hub_settings")
     return result
 

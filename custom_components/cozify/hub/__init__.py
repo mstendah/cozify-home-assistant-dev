@@ -64,6 +64,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozifyHubConfigEntry) ->
     if api.hub_version and api.hub_version != entry.data.get(CONF_HUB_VERSION):
         hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_HUB_VERSION: api.hub_version})
     entry.runtime_data = coordinator
+    from .report import async_setup_report
+    async_setup_report(hass)    # report a problem: the mail and file are prepared here, sent by the user
     coordinator.loaded_platforms = platforms_for(entry)  # what was loaded is what is unloaded, whatever the mode is then
     coordinator.hub_device_id = _register_hub_device(hass, entry, api)  # before the platforms: their devices are connected via the hub
     _link_han_readers(hass, coordinator)

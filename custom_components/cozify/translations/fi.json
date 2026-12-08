@@ -246,7 +246,9 @@
           "house": "Talo ja huoneet: nimi, mitkä huoneet tämä mittari mittaa",
           "household": "Kotitalous: lämmitys ja isot laitteet",
           "learning": "Avustavat laitteet: vihjeet, tunnetut kuormat, pois jätettävät",
-          "report": "Ilmoita viasta: valmis sähköposti tukeen"
+          "report": "Ilmoita viasta: valmis sähköposti tukeen",
+          "hub_settings": "Asetukset: osoite, vain luku, entiteettien nimet",
+          "hub_report": "Ilmoita ongelmasta: valmis sähköposti tukeen"
         }
       },
       "general": {
@@ -403,6 +405,18 @@
         "data_description": {
           "report_text": "Mitä teit, mitä odotit ja mitä näit sen sijaan.",
           "report_names": "Nimien avulla löytyy vika, jossa esimerkiksi astianpesukone tunnistetaan pyykinpesukoneeksi. Poista valinta, niin ne lähetetään muodossa appliance 1, appliance 2."
+        }
+      },
+      "hub_report": {
+        "title": "Ilmoita ongelmasta",
+        "description": "Kerro omin sanoin, mikä on vialla. Seuraavalla sivulla on valmis sähköposti osoitteeseen {address} ja vian löytämiseen tarvittavat tiedot. Täältä ei lähetetä mitään: oma sähköpostisovelluksesi lähettää sen, ja näet kaiken ensin.\n\nLähetetään tarkoituksella: tämän HUBin tunnus, jotta tuki löytää sen. Ei koskaan mukana: muut sarjanumerot, verkkoosoitteet, MAC-osoitteet, Wi-Fi-verkon nimi, salasanat tai avaimet, sähköpostiosoitteet, entiteettien tunnukset sekä huoneiden, laitteiden, sääntöjen ja tilanteiden nimet (ne kirjoitetaan muodossa device 1, rule 1 ja niin edelleen).\n\nCozify tukee tätä integraatiota parhaan kyvyn mukaan. Se on Cozifyn panos ekosysteemiin ja avoin yhteisön jatkokehitykselle.",
+        "data": {
+          "report_area": "Mitä asia koskee?",
+          "report_when": "Milloin se tapahtui?",
+          "report_text": "Mitä tapahtui?"
+        },
+        "data_description": {
+          "report_text": "Mitä teit, mitä odotit ja mitä näit sen sijaan."
         }
       },
       "report_fits": {
@@ -977,6 +991,18 @@
         "connection": "Yhteys mittariin",
         "dashboard": "Kojelauta",
         "other": "Jokin muu"
+      }
+    },
+    "hub_report_area": {
+      "options": {
+        "devices": "Laite puuttuu, on väärin tai ei vastaa",
+        "new_device": "Laitetyyppi, jota ei tueta hyvin",
+        "rules": "Säännöt",
+        "scenes": "Tilanteet",
+        "values": "Väärät arvot",
+        "connection": "Yhteys HUBiin",
+        "dashboard": "Kojelauta",
+        "other": "Jotain muuta"
       }
     },
     "entity_names": {

@@ -6,7 +6,9 @@
     python tools/decode_report.py mail.txt --fixture tests/fixtures/report_dishwasher.json
 
 Works on the mail as text (also quoted with ">" or with CRLF line ends) and on the downloaded
-report file. The same block is used by every kind of Cozify entry (Cozify HAN, Cozify HUB, appliance learning); the field
+report file. Three forms are read: the JSON between the BEGIN and END lines (the standard, version 3), the packed
+block between the same lines (development builds before 1.1.0), and the JSON after a "Complete data:" line (the
+Cozify HUB development builds, which had no marker lines). The same block is used by every kind of Cozify entry (Cozify HAN, Cozify HUB, appliance learning); the field
 "product" says which one it is. Needs only Python, nothing from Home Assistant.
 """
 from __future__ import annotations
@@ -22,13 +24,32 @@ BEGIN = "-----BEGIN COZIFY HOMEASSISTANT REPORT-----"
 END = "-----END COZIFY HOMEASSISTANT REPORT-----"
 
 
+MARK = "Complete data:"
+
+
+def decode_marked(lines: list[str]) -> dict | None:
+    """The JSON after the last "Complete data:" line (the user's own words cannot come after it)."""
+    stripped = [re.sub(r"^[>\s]+", "", ln).strip() for ln in lines]
+    for index in range(len(stripped) - 1, -1, -1):
+        if stripped[index] == MARK:
+            try:
+                value, _ = json.JSONDecoder().raw_decode("\n".join(stripped[index + 1:]).lstrip())
+            except ValueError:
+                continue
+            if isinstance(value, dict):
+                return value
+    return None
+
+
 def decode(text: str) -> dict:
     lines = [re.sub(r"^(?:>\s?)+", "", ln) for ln in text.replace("\r", "").split("\n")]
     marks = [ln.strip() for ln in lines]
-    try:
-        start, end = marks.index(BEGIN), marks.index(END)
-    except ValueError:
-        raise SystemExit("No JSON found. The mail itself is plain text; the JSON is in the report file.")
+    if BEGIN not in marks or END not in marks:
+        found = decode_marked(lines)
+        if found is None:
+            raise SystemExit("No JSON found. The mail itself is plain text; the JSON is in the report file.")
+        return found
+    start, end = marks.index(BEGIN), marks.index(END)
     inner = lines[start + 1:end]
     if "".join(inner).lstrip().startswith("{"):          # plain JSON (1.1.0)
         return json.loads("\n".join(inner))

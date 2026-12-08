@@ -2,7 +2,7 @@
 
 When something is wrong, you can send a report to Cozify's support with the data needed to find the fault already in it.
 
-1. Open *Settings → Devices & services → Cozify → Configure* on the entry the problem is in (a Cozify HAN or appliance learning) *→ Report a problem*. The dashboards have a button that takes you to the integration page.
+1. Open *Settings → Devices & services → Cozify → Configure* on the entry the problem is in (a Cozify HAN, a Cozify HUB or appliance learning) *→ Report a problem*. The dashboards have a button that takes you to the integration page.
 2. Choose what it is about and when it happened, and write what happened in your own words.
 3. On the next page, press *Open the mail*. Your mail app opens a finished mail to support@cozify.fi. Read it, add anything you like, and send it.
 
@@ -15,14 +15,14 @@ The feature is in every build, the production one too. A constant (`PROBLEM_REPO
 ## What the report contains
 
 - Versions of the integration and Home Assistant, language, time zone and currency.
-- The meter as the integration sees it: for a Cozify HAN its firmware, connection, readings and price; for appliance learning which kind of meter, the power now, whether its readings arrive, and today's consumption. Never entity ids.
+- The meter as the integration sees it: for a Cozify HAN its firmware, connection, readings and price; for a Cozify HUB its firmware, connection and access, how many devices of each type it has, which devices do not answer, rules, scenes and the latest warnings, and for the devices of new families their raw state; for appliance learning which kind of meter, the power now, whether its readings arrive, and today's consumption. Never entity ids.
 - Your settings in the integration (which features are on; not names or addresses).
 - The integration's own warnings and errors since Home Assistant started.
 - For appliance learning: your appliances and how each is known, today's split, the events in the period you chose (time, power per phase, length, the name given and why), measured devices, the household answers, and what you have told about your appliances.
 
 ## What it never contains
 
-Serial number, MAC and IP addresses, Wi-Fi name, passwords or keys, mail addresses, entity ids, and the names of rooms and other devices.
+The one exception is deliberate: a report from a Cozify HUB carries the hub's own ID, so that support can find the hub. Other than that: serial number, MAC and IP addresses, Wi-Fi name, passwords or keys, mail addresses, entity ids, and the names of rooms and other devices. A hub's devices, rooms, rules and scenes are written as "device 1", "room 1", "rule 1", "scene 1".
 
 For appliance learning, the names of your appliances are included, because a fault such as "the dishwasher is called a washing machine" cannot be found without them. Turn off *Include the names of my appliances* to send them as "appliance 1", "appliance 2".
 
