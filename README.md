@@ -77,7 +77,9 @@ you write about an appliance (its name, brand and model, and your description) a
 the description. No readings, room names or addresses are sent. With a cloud AI service those words leave your home.
 The other optional exception is also off by default: **Use the shared appliance library (optional)** reads a file of
 appliance signatures from the Cozify repository on GitHub, about once a day, once Cozify has published one. Nothing
-about your home is sent, the file is only downloaded.
+about your home is sent, the file is only downloaded. Contributing is your own decision: the action
+`cozify.export_signatures` makes a file of appliance types, brands, models and rounded numbers (never your names, rooms or
+addresses) that you can read and attach to a pull request; nothing is sent from Home Assistant.
 **[More about appliance learning →](docs/APPLIANCE_LEARNING.md)**
 
 ## Requirements

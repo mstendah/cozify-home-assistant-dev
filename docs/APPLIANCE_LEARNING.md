@@ -56,6 +56,7 @@ These work while appliance learning runs; otherwise they say so.
 | `cozify.label_cycle` | Names an appliance event: `cycle_id`, `name`, `category`. |
 | `cozify.ignore_cycle` | Leaves an event out of the learning: `cycle_id`. |
 | `cozify.learn_from_history` | Finds events in the readings Home Assistant has already recorded: `days`, optional `phase_entities` and `entry_id`. |
+| `cozify.export_signatures` | Makes a file of what may be shared about your learned appliances (type, brand and model if you wrote them, rounded numbers) for a pull request to the Cozify repository, and a preview. Nothing is sent. See [SHARED_LIBRARY.md](SHARED_LIBRARY.md). |
 | `cozify.export_cycles` | Returns the learned events as a response, for checking or for a problem report: optional `days`, `offset`, `limit`. |
 
 ## Setting it up
@@ -217,7 +218,7 @@ The model is a small random forest saved as JSON and evaluated in plain Python o
 
 Signatures other homes have contributed can be read into the learning, after the built-in library and never
 replacing it: [SHARED_LIBRARY.md](SHARED_LIBRARY.md). The switch **Use the shared appliance library (optional)** is
-off by default, and nothing is requested from the network until Cozify has published a library.
+off by default, and nothing is requested from the network until Cozify has published a library. You can also contribute your own with the action `cozify.export_signatures`, which only makes a file for you to read and attach to a pull request.
 
 ## Naming events from a dashboard
 

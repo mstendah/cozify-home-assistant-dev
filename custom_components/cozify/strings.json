@@ -1028,6 +1028,9 @@
     },
     "name_taken": {
       "message": "That name is already used by another appliance."
+    },
+    "nothing_to_contribute": {
+      "message": "Nothing to contribute yet: no appliance has been named at least five times, with a type that can be shared."
     }
   },
   "issues": {

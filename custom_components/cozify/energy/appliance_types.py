@@ -11,6 +11,7 @@ TYPES = {
     "electric_heater": "heating", "tv": "other", "computer": "other", "vacuum_cleaner": "other", "other": "other",
 }
 TYPE_KEYS = list(TYPES)
+TYPE_KEY_SET = frozenset(TYPES)
 KIND_TYPE = {       # the catalogue's kind -> type
     "sauna": "sauna_heater", "ev": "ev_charger", "air_heat_pump": "air_heat_pump", "coffee_machine": "coffee_machine",
     "dishwasher": "dishwasher", "dryer": "tumble_dryer", "fridge": "refrigerator", "freezer": "freezer",

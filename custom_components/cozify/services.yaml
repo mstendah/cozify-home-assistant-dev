@@ -157,3 +157,11 @@ send_command:
   fields:
     config_entry_id: {required: false, selector: {config_entry: {integration: cozify}}}
     commands: {required: true, selector: {object: {}}}
+export_signatures:
+  name: Export signatures for the shared library
+  description: >-
+    Make a file with what the learning has learned about your appliances that may be shared: for each appliance
+    named at least five times its type, its brand and model if you wrote them, and the rounded numbers of its
+    signature (power per phase, run length, reactive share). Never the names you gave, rooms, ids, times or
+    addresses. Nothing is sent: the answer holds a preview and a link to the file, which you can read and attach
+    to a pull request to the Cozify repository.

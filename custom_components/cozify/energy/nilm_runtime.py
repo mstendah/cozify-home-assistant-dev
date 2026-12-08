@@ -33,6 +33,7 @@ from .nilm import series as series_mod
 from .nilm.meters import LATE_WINDOW_S, Meters, TrendTracker, cycle_bucket
 from .nilm.signatures import name_fits
 from .nilm.store import signature_id
+from .contribute import async_export
 from .library_sync import community_entries
 from .source import Meter, Price, kwh as to_kwh, watts as to_watts
 
@@ -2168,6 +2169,12 @@ def async_register_services(hass: HomeAssistant) -> None:
                 "measured": sorted(cur.metered_appliances()),
                 "hints": await hass.async_add_executor_job(cur.hint_rows)}
 
+    async def _contribute(call: ServiceCall) -> ServiceResponse:
+        return await async_export(hass, _runtime())
+
+    if not hass.services.has_service(DOMAIN, "export_signatures"):
+        hass.services.async_register(DOMAIN, "export_signatures", _contribute, vol.Schema({}),
+                                     supports_response=SupportsResponse.ONLY)
     if not hass.services.has_service(DOMAIN, "label_cycle"):
         hass.services.async_register(DOMAIN, "label_cycle", _label, SERVICE_LABEL)
         hass.services.async_register(DOMAIN, "ignore_cycle", _ignore, SERVICE_IGNORE)

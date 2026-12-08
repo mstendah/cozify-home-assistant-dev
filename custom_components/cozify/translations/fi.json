@@ -1028,6 +1028,9 @@
     },
     "name_taken": {
       "message": "Nimi on jo toisen laitteen käytössä."
+    },
+    "nothing_to_contribute": {
+      "message": "Ei vielä mitään jaettavaa: yhtäkään laitetta ei ole nimetty vähintään viisi kertaa jaettavalla tyypillä."
     }
   },
   "issues": {

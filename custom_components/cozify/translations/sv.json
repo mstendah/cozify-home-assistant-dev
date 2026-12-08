@@ -1028,6 +1028,9 @@
     },
     "name_taken": {
       "message": "Namnet används redan av en annan apparat."
+    },
+    "nothing_to_contribute": {
+      "message": "Inget att bidra med än: ingen apparat har namngetts minst fem gånger med en typ som kan delas."
     }
   },
   "issues": {
