@@ -241,6 +241,7 @@
         "menu_options": {
           "general": "Integraatio: päivitysväli, livevirta, entiteettien nimet",
           "pricing": "Hinta ja tariffit: marginaali, siirto, vero, maksut",
+          "alarms": "Hälytykset: pääsulake ja tehomaksu",
           "han_report": "Ilmoita viasta: valmis sähköposti tukeen",
           "describe": "Kerro laitteesta: mikä, miten, milloin, merkki",
           "house": "Talo ja huoneet: nimi, mitkä huoneet tämä mittari mittaa",
@@ -323,6 +324,15 @@
         "data_description": {
           "cheap_hours": "Halpa sähkö nyt on päällä näinä vuorokauden halvimpina tunteina.",
           "price_low": "Hinnan värit kojelaudalla."
+        }
+      },
+      "alarms": {
+        "title": "Hälytysrajat",
+        "description": "Varoittaa, kun yksi vaihe kuormittaa yli tämän osuuden pääsulakkeesta 10 sekunnin ajan. Tehomaksuhälytys seuraa viimeisten peräkkäisten 15 minuutin jaksojen keskitehoa (4 = 60 minuuttia, Energiaviraston määräyksen mukaan viimeistään vuodesta 2029) ja varoittaa, kun se on ylittämässä rajan. Maksu koskee 8 kW ylittävää osaa, joten se on oletus; arvolla 0 raja on kuukauden suurin arvo. Jotkin verkkoyhtiöt käyttävät jo eri sääntöä: aseta jaksojen määrä ja raja oman verkkoyhtiösi mukaan.",
+        "data": {
+          "warn_pct": "Varoita tällä osuudella pääsulakkeesta (%)",
+          "effect_limit": "Tehomaksuhälytyksen raja (kW, 0 = kuukauden suurin arvo)",
+          "periods": "Peräkkäisten 15 minuutin jaksojen määrä (4 = 60 minuuttia)"
         }
       },
       "han_report": {
@@ -457,6 +467,9 @@
       "hub_not_found": "Osoitteessa ei vastaa mikään. Tarkista IP-osoite ja että keskitin on samassa verkossa kuin Home Assistant.",
       "not_a_hub": "Osoitteessa vastaa jokin, mutta se ei ole Cozify HUB.",
       "wrong_hub": "Osoitteessa vastaa toinen HUB. Anna tämän HUBin osoite."
+    },
+    "abort": {
+      "alarms_not_ready": "Hälytykset eivät ole vielä valmiit. Yritä uudelleen minuutin kuluttua."
     }
   },
   "entity": {

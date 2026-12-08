@@ -69,7 +69,7 @@ async def test_the_file_has_it_all_and_the_options_reload_nothing(hass, hass_cli
     client = await hass_client()
     coordinator = entry.runtime_data.coordinator
     flow = await hass.config_entries.options.async_init(entry.entry_id)
-    assert flow["menu_options"] == ["general", "pricing", "han_report"]
+    assert flow["menu_options"] == ["general", "pricing", "alarms", "han_report"]
     step = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "han_report"})
     assert step["type"] is FlowResultType.FORM and step["step_id"] == "han_report"
     step = await hass.config_entries.options.async_configure(step["flow_id"], {

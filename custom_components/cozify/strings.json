@@ -241,6 +241,7 @@
         "menu_options": {
           "general": "Integration: update interval, live stream, entity names",
           "pricing": "Price and tariffs: margin, transfer, tax, fees",
+          "alarms": "Alarms: fuse overload and effect tariff limits",
           "han_report": "Report a problem: a finished mail to support",
           "describe": "Tell about an appliance: what, how, when, brand",
           "house": "House and rooms: name, which rooms this meter measures",
@@ -323,6 +324,15 @@
         "data_description": {
           "cheap_hours": "Cheap Electricity Now is on during this many of the day's cheapest hours.",
           "price_low": "The colours of the price on the dashboard."
+        }
+      },
+      "alarms": {
+        "title": "Alarm limits",
+        "description": "Warns when a phase carries more than this share of the main fuse for 10 seconds. The effect tariff alarm watches the average power of the last 15-minute periods in a row (4 = 60 minutes, as in the Energy Authority regulation, which applies at the latest from 2029) and warns when it is heading above the limit. By law the fee is for the part above 8 kW, so that is the default; with 0 the limit is the highest value of this month. Some grid companies already use another rule: set the number of periods and the limit to match your grid company.",
+        "data": {
+          "warn_pct": "Warn at this share of the main fuse (%)",
+          "effect_limit": "Effect tariff alarm limit (kW, 0 = the highest value this month)",
+          "periods": "Number of 15-minute periods in a row (4 = 60 minutes)"
         }
       },
       "han_report": {
@@ -457,6 +467,9 @@
       "hub_not_found": "Nothing answers at this address. Check the IP address and that the HUB is on the same network as Home Assistant.",
       "not_a_hub": "Something answers at this address, but it is not a Cozify HUB.",
       "wrong_hub": "A different HUB answers at this address. Enter the address of this HUB."
+    },
+    "abort": {
+      "alarms_not_ready": "The alarms are not ready yet. Try again in a minute."
     }
   },
   "entity": {

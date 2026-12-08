@@ -7,6 +7,24 @@
   }
  },
  "entities": {
+  "alarm_effect": {
+   "device_class": "problem",
+   "entity_category": null,
+   "entity_id": "binary_sensor.cozify_han_effect_tariff_alarm",
+   "friendly_name": "Cozify HAN Effect Tariff Alarm",
+   "original_name": "Effect Tariff Alarm",
+   "platform": "binary_sensor",
+   "unit": null
+  },
+  "alarm_fuse": {
+   "device_class": "problem",
+   "entity_category": null,
+   "entity_id": "binary_sensor.cozify_han_fuse_overload",
+   "friendly_name": "Cozify HAN Fuse Overload",
+   "original_name": "Fuse Overload",
+   "platform": "binary_sensor",
+   "unit": null
+  },
   "cheap_now": {
    "device_class": null,
    "entity_category": null,
@@ -564,6 +582,96 @@
    "original_name": "Serial Number",
    "platform": "sensor",
    "unit": null
+  },
+  "setting_alarm_effect_limit_w": {
+   "device_class": null,
+   "entity_category": "config",
+   "entity_id": "number.cozify_han_effect_tariff_limit",
+   "friendly_name": "Cozify HAN Effect Tariff Limit",
+   "original_name": "Effect Tariff Limit",
+   "platform": "number",
+   "unit": "kW"
+  },
+  "setting_alarm_periods": {
+   "device_class": null,
+   "entity_category": "config",
+   "entity_id": "number.cozify_han_effect_tariff_periods",
+   "friendly_name": "Cozify HAN Effect Tariff Periods",
+   "original_name": "Effect Tariff Periods",
+   "platform": "number",
+   "unit": "x 15 min"
+  },
+  "setting_alarm_warn_pct": {
+   "device_class": null,
+   "entity_category": "config",
+   "entity_id": "number.cozify_han_alarm_warning_level",
+   "friendly_name": "Cozify HAN Alarm Warning Level",
+   "original_name": "Alarm Warning Level",
+   "platform": "number",
+   "unit": "%"
+  },
+  "setting_dashboard_advanced": {
+   "device_class": null,
+   "entity_category": "config",
+   "entity_id": "switch.cozify_han_advanced_dashboard",
+   "friendly_name": "Cozify HAN Advanced Dashboard",
+   "original_name": "Advanced Dashboard",
+   "platform": "switch",
+   "unit": null
+  },
+  "setting_electricity_tax": {
+   "device_class": null,
+   "entity_category": "config",
+   "entity_id": "number.cozify_han_electricity_tax",
+   "friendly_name": "Cozify HAN Electricity Tax",
+   "original_name": "Electricity Tax",
+   "platform": "number",
+   "unit": "c/kWh"
+  },
+  "setting_fee_energy_month": {
+   "device_class": null,
+   "entity_category": "config",
+   "entity_id": "number.cozify_han_energy_monthly_fee",
+   "friendly_name": "Cozify HAN Energy Monthly Fee",
+   "original_name": "Energy Monthly Fee",
+   "platform": "number",
+   "unit": "EUR/month"
+  },
+  "setting_fee_transfer_month": {
+   "device_class": null,
+   "entity_category": "config",
+   "entity_id": "number.cozify_han_transfer_monthly_fee",
+   "friendly_name": "Cozify HAN Transfer Monthly Fee",
+   "original_name": "Transfer Monthly Fee",
+   "platform": "number",
+   "unit": "EUR/month"
+  },
+  "setting_prefer_sse": {
+   "device_class": null,
+   "entity_category": "config",
+   "entity_id": "switch.cozify_han_live_stream",
+   "friendly_name": "Cozify HAN Live Stream",
+   "original_name": "Live Stream",
+   "platform": "switch",
+   "unit": null
+  },
+  "setting_price_margin": {
+   "device_class": null,
+   "entity_category": "config",
+   "entity_id": "number.cozify_han_price_margin",
+   "friendly_name": "Cozify HAN Price Margin",
+   "original_name": "Price Margin",
+   "platform": "number",
+   "unit": "c/kWh"
+  },
+  "setting_update_interval": {
+   "device_class": null,
+   "entity_category": "config",
+   "entity_id": "number.cozify_han_update_interval",
+   "friendly_name": "Cozify HAN Update Interval",
+   "original_name": "Update Interval",
+   "platform": "number",
+   "unit": "s"
   },
   "ts": {
    "device_class": "timestamp",

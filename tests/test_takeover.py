@@ -13,6 +13,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 
 from custom_components.cozify import takeover
+from custom_components.cozify.energy import takeover as learning
 from custom_components.cozify.config_flow import CozifyConfigFlow
 from custom_components.cozify.const import DOMAIN, MOVED_FROM, TAKEOVER
 
@@ -323,6 +324,13 @@ def test_the_unique_ids_of_the_kinds_never_meet():
     assert takeover.han_unique_id(old_han, new, "01OLDHAN_pi_1") == "01NEW_pi_1"
     assert takeover.han_unique_id(old_han, new, "01OLDHAN_nilm_status") is None        # the learning's own
     assert takeover.han_unique_id(old_han, new, "someone_else") is None
+    # the settings and alarms of a Cozify HAN have no learning prefix: they would pass through unchanged
+    for key in ("alarm_fuse", "alarm_effect", "setting_alarm_warn_pct", "setting_alarm_effect_limit_w",
+                "setting_alarm_periods", "setting_update_interval", "setting_price_margin", "setting_electricity_tax",
+                "setting_fee_energy_month", "setting_fee_transfer_month", "setting_dashboard_advanced",
+                "setting_prefer_sse"):
+        assert takeover.han_unique_id(old_han, new, f"01OLDHAN_{key}") == f"01NEW_{key}"
+        assert not key.startswith(learning.LEARNING_PREFIXES)
     assert takeover.hub_unique_id(old_hub, new, "dev-1_power") == "hub_dev-1_power"
     assert takeover.hub_unique_id(old_hub, new, "cozify_hub_scene_s1") == "hub_scene_s1"
     v1 = MockConfigEntry(domain="cozify_hub", version=1)

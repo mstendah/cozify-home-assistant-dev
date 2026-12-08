@@ -50,7 +50,7 @@ async def made(hass, mock_han):
 
 def test_the_baseline_covers_the_platforms_of_the_han():
     base = json.loads(BASELINE.read_text())
-    assert {e["platform"] for e in base["entities"].values()} >= {"sensor", "binary_sensor", "select"}
+    assert {e["platform"] for e in base["entities"].values()} >= {"sensor", "binary_sensor", "select", "number", "switch"}
     assert len(base["entities"]) > 20
 
 

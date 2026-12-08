@@ -59,7 +59,7 @@ rules:
   log-when-unavailable: done
   parallel-updates:
     status: done
-    comment: 0 for the platforms that only report (sensor, binary_sensor, event), 1 for the ones that act (the rest, number included).
+    comment: 0 for the platforms that only report (sensor, binary_sensor, event; the alarm sensors of a Cozify HAN included), 1 for the ones that act (the rest; a Cozify HAN's number and switch settings included).
   reauthentication-flow:
     status: done
     comment: A Cozify HUB signs in to the Cozify cloud and has a reauthentication flow; the other kinds sign in to nothing.

@@ -19,13 +19,12 @@ from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .pricing import DEFAULTS as PRICE_DEFAULTS, parse_day_month
-from .const import DEFAULT_PREFER_SSE, ENTITY_NAMES, KIND, KIND_HAN, NAMES_ENGLISH, NAMES_LANGUAGE
+from .const import DEFAULT_INTERVAL, DEFAULT_PREFER_SSE, ENTITY_NAMES, KIND, KIND_HAN, NAMES_ENGLISH, NAMES_LANGUAGE
 from .identity import async_find_legacy_entry, unique_id_from_info
 
 _LOGGER = logging.getLogger(__name__)
 
 # Default
-DEFAULT_INTERVAL = 5
 
 
 DECIMAL_KEYS = ("price_margin", "fee_energy_month", "transfer_price", "transfer_price_other",
@@ -205,7 +204,26 @@ class HanOptionsFlow(config_entries.OptionsFlow):
         """Choose what to change: the integration itself, or price and tariffs."""
         from .report import PROBLEM_REPORT
         return self.async_show_menu(step_id="init", menu_options=[
-            "general", "pricing", *(["han_report"] if PROBLEM_REPORT else [])])
+            "general", "pricing", "alarms", *(["han_report"] if PROBLEM_REPORT else [])])
+
+    async def async_step_alarms(self, user_input=None):
+        """The limits of the fuse and effect tariff alarms. They live in the alarms' own storage, so nothing reloads."""
+        alarms = getattr(getattr(self.config_entry, "runtime_data", None), "alarms", None)
+        if alarms is None:
+            return self.async_abort(reason="alarms_not_ready")
+        if user_input is not None:
+            alarms.set_option("warn_pct", float(user_input["warn_pct"]))
+            alarms.set_option("effect_limit_w", float(user_input["effect_limit"]) * 1000.0)
+            alarms.set_option("periods", float(user_input["periods"]))
+            return self.async_create_entry(title="", data=dict(self.config_entry.options))
+        box = lambda low, high, step, unit: selector.NumberSelector(selector.NumberSelectorConfig(  # noqa: E731
+            min=low, max=high, step=step, unit_of_measurement=unit, mode=selector.NumberSelectorMode.BOX))
+        current = alarms.alarms
+        return self.async_show_form(step_id="alarms", data_schema=vol.Schema({
+            vol.Optional("warn_pct", default=round(current.warn_pct)): box(50, 99, 1, "%"),
+            vol.Optional("effect_limit", default=round(current.effect_limit_w / 1000.0, 1)): box(0, 50, 0.1, "kW"),
+            vol.Optional("periods", default=round(current.periods)): box(1, 8, 1, "x 15 min"),
+        }))
 
     async def async_step_han_report(self, user_input=None):
         """Report a problem: what it is about and what happened, in the user's own words."""

@@ -13,6 +13,7 @@ Cozify HAN part of the [Cozify integration](../README.md): what it gives, how it
 - **Automatic discovery:** Home Assistant finds the Cozify HAN on your network and follows it if its IP address changes. The HAN is recognised by its own unique identifier (the `uuid` it reports at `http://<address>/han`), however it was found or added.
 - **Electricity Price:** The price currently in use by the HAN (the spot price when spot pricing is enabled on the device), including the known price slots.
 - **Price and cost:** The price you really pay (spot margin, transfer tariff, tax, monthly fees), the cost of today and this month, and a *Cheap Electricity Now* sensor. Set up under **Configure → Price and tariffs**.
+- **Alarms:** *Fuse Overload* and *Effect Tariff Alarm* problem sensors, and the event `cozify_alarm` on every change of level, for notifications of your own. See [Alarms](#alarms).
 - **Ready-made dashboard:** Power, price, phases and consumption in a few clicks.
 
 ## Setting it up
@@ -52,6 +53,14 @@ The address can be changed later with **Reconfigure** (⋮ on the entry); discov
 | **Cheap hours per day** | 6 | *Cheap Electricity Now* is on during this many of the day's cheapest hours (1 to 23). |
 | **Price is low below (c/kWh)** / **Price is high from (c/kWh)** | 10 / 20 | The price colours of the dashboard; low must be below high. |
 
+**Alarms** (the limits of the two alarms; they are kept by the integration, so changing them reloads nothing).
+
+| Option | Default | What it does |
+|---|---|---|
+| **Warn at this share of the main fuse (%)** | 90 | The warning level, as a share of the main fuse and of the effect tariff limit (50 to 99). |
+| **Effect tariff alarm limit (kW, 0 = the highest value this month)** | 8 | The line for the effect tariff alarm. With 0 the line is the highest value of this month so far. |
+| **Number of 15-minute periods in a row (4 = 60 minutes)** | 4 | How many periods the average covers (1 to 8). |
+
 **Report a problem**: **What is it about?**, **When did it happen?** and **What happened?**. The next page gives a finished mail to Cozify support and a report file; nothing is sent from Home Assistant.
 
 ## Dashboard
@@ -67,6 +76,22 @@ strategy:
   luxury: true      # glowing cards when button-card (Marketplace) is installed
   language: en      # en, fi or sv; leave out to follow Home Assistant
 ```
+
+## Alarms
+
+Two problem sensors watch the meter. *Fuse Overload* is on while a phase carries more than the warning share of the main
+fuse (read from the HAN's configuration) for 10 seconds. *Effect Tariff Alarm* follows the average power of the last
+quarter hours in a row (four, as in the Energy Authority regulation), projected to the end of the running quarter, and
+is on when it is heading for the limit; the month's highest average is kept over restarts. Both have the level `ok`,
+`warning` or `alarm` in their attributes.
+
+Every change of level fires the event `cozify_alarm` with `entry_id`, `alarm` (`fuse` or `effect`), `level` and the
+numbers behind it (`phase_a`, `fuse_a`, `percent` for the fuse; `projected_w`, `limit_w`, `window_average_w`,
+`periods` for the effect tariff). Use it as the trigger of an automation to send a notification.
+
+The limits are also numbers (*Alarm Warning Level*, *Effect Tariff Limit*, *Effect Tariff Periods*). Like the other
+settings entities (*Update Interval*, the four price extras, *Advanced Dashboard*, *Live Stream*) they are hidden in
+the device view by default; the dashboard's Settings tab uses them and so can automations.
 
 ## Electricity price sensor
 

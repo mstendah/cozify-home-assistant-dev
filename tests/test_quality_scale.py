@@ -65,6 +65,7 @@ def test_every_platform_sets_parallel_updates():
     from custom_components.cozify.han import PLATFORMS as HAN
     from custom_components.cozify.hub.const import PLATFORMS as HUB
 
+    assert {"number", "switch"} <= {str(p) for p in HAN}       # the settings of a Cozify HAN act: one at a time
     readers = {"sensor", "binary_sensor", "event"}
     platforms = {str(p) for p in (*HAN, *HUB, *ENERGY)}
     assert readers <= platforms

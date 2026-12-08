@@ -20,6 +20,7 @@ try:    # Home Assistant 2026.12+: the coordinator logs an unreachable device on
 except ImportError:     # older releases log the first failure (once) themselves
     UpdateFailedUnreachable = UpdateFailed
 
+from .const import DEFAULT_INTERVAL
 from .identity import AnotherHan, async_reconcile, is_another_han, uuid_from_info
 
 _LOGGER = logging.getLogger(__name__)
@@ -45,6 +46,7 @@ class HanData:
     # The device's identifiers and connections for the entities' device info (identity.async_reconcile)
     device_identifiers: set[tuple[str, str]] = field(default_factory=set)
     device_connections: set[tuple[str, str]] = field(default_factory=set)
+    alarms: Any = None                # AlarmRuntime (alarm_entities.py): the fuse and effect tariff alarms
 
 
 type HanConfigEntry = ConfigEntry[HanData]
@@ -201,7 +203,7 @@ async def async_setup_han(hass: HomeAssistant, entry: ConfigEntry) -> HanData:
 
     coordinator = None
 
-    scan_interval = entry.options.get("update_interval", 5)
+    scan_interval = entry.options.get("update_interval", DEFAULT_INTERVAL)
 
     coordinator = DataUpdateCoordinator(
         hass,

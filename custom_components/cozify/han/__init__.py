@@ -11,10 +11,11 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
 from ..takeover import async_take_over
+from .alarm_entities import AlarmRuntime
 from .coordinator import HanConfigEntry, async_setup_han
 from .dashboard import async_setup_dashboard
 
-PLATFORMS = ["sensor", "binary_sensor", "select"]
+PLATFORMS = ["sensor", "binary_sensor", "select", "number", "switch"]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: HanConfigEntry) -> bool:
@@ -22,6 +23,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: HanConfigEntry) -> bool:
     await async_take_over(hass, entry)
     # Read the HAN first: if it does not answer, Home Assistant retries the setup later
     entry.runtime_data = await async_setup_han(hass, entry)
+    # The alarms read every update of the meter; their entities are on the binary sensor and number platforms
+    entry.runtime_data.alarms = AlarmRuntime(hass, entry, entry.runtime_data.coordinator)
+    await entry.runtime_data.alarms.async_start()
     # Reloads only when the options change (compared with the options the entry was loaded with)
     entry.async_on_unload(entry.add_update_listener(update_listener))
 
@@ -45,4 +49,7 @@ async def update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded and getattr(entry, "runtime_data", None) is not None and entry.runtime_data.alarms is not None:
+        await entry.runtime_data.alarms.async_stop()      # the platforms first, then what feeds them
+    return unloaded
