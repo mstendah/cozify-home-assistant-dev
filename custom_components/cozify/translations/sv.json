@@ -868,7 +868,48 @@
     "hub_key_refused": {
       "message": "Cozify HUB nekade nyckeln: {error}"
     },
-    "hub_read_only": "Den här HUBen är skrivskyddad, så ingenting kan skrivas till den. Stäng av skrivskyddat läge i alternativen för att tillåta det."
+    "hub_read_only": {
+      "message": "Den här hubben är skrivskyddad, så ingenting kan skrivas till den. Stäng av skrivskyddat läge i integrationens alternativ för att tillåta det."
+    },
+    "no_loaded_hub": {
+      "message": "Ingen inläst Cozify HUB hittades. Lägg till integrationen eller vänta tills den har lästs in."
+    },
+    "several_hubs": {
+      "message": "Flera hubbar är konfigurerade. Ange config_entry_id för att välja en."
+    },
+    "not_found": {
+      "message": "\"{ref}\" hittades inte på hubben."
+    },
+    "ambiguous": {
+      "message": "\"{ref}\" motsvarar fler än ett objekt på hubben. Använd id i stället."
+    },
+    "confirm_required": {
+      "message": "Sätt confirm till true för att ta bort en hubbregel."
+    },
+    "path_not_allowed": {
+      "message": "{path} finns inte i allowlist_external_dirs."
+    },
+    "no_devices_given": {
+      "message": "Ange entity_ids för Cozify-entiteter eller device_ids."
+    },
+    "rule_invalid": {
+      "message": "Regeln kunde inte installeras."
+    },
+    "rule_source_too_large": {
+      "message": "Regelns källkod är för stor."
+    },
+    "rule_source_no_class": {
+      "message": "Källkoden måste definiera en klass som ärver från Rule."
+    },
+    "rule_source_no_type": {
+      "message": "Regelklassen behöver ett type-attribut, till exempel type = \"MY_RULE\"."
+    },
+    "rule_no_custom_feature": {
+      "message": "Den här hubben har inte funktionen CUSTOM_RULES."
+    },
+    "no_rule_source": {
+      "message": "Ange regelns källkod eller sökvägen till en .py-fil."
+    }
   },
   "issues": {
     "unassigned_areas": {
@@ -938,6 +979,192 @@
         "english": "Engelska",
         "language": "Home Assistants språk"
       }
+    },
+    "on_off": {
+      "options": {
+        "on": "På",
+        "off": "Av"
+      }
+    }
+  },
+  "services": {
+    "run_scene": {
+      "name": "Kör scen",
+      "description": "Slå på eller av en hubbscen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubb (behövs om flera är konfigurerade)."
+        },
+        "scene": {
+          "name": "Scen",
+          "description": "Scenens namn eller id."
+        },
+        "state": {
+          "name": "Tillstånd",
+          "description": "Slå på eller av."
+        }
+      }
+    },
+    "set_rule_state": {
+      "name": "Ändra regelns tillstånd",
+      "description": "Aktivera eller inaktivera en hubbregel.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "rule": {
+          "name": "Regel",
+          "description": "Regelns namn eller id."
+        },
+        "state": {
+          "name": "Tillstånd",
+          "description": "Slå på eller av."
+        }
+      }
+    },
+    "delete_rule": {
+      "name": "Ta bort regel",
+      "description": "Ta bort en regelinstans från hubben.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "rule": {
+          "name": "Regel",
+          "description": "Regelns namn eller id."
+        },
+        "confirm": {
+          "name": "Bekräfta",
+          "description": "Måste vara true."
+        }
+      }
+    },
+    "deploy_custom_rule": {
+      "name": "Installera egen regel",
+      "description": "Installera eller uppgradera en egen Python-regel på hubben. Befintliga instanser skapas på nytt med sina inställningar.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "source": {
+          "name": "Källkod",
+          "description": "Regelns källkod."
+        },
+        "file": {
+          "name": "Fil",
+          "description": "Sökväg till en .py-fil (måste finnas i allowlist_external_dirs)."
+        },
+        "preserve_instances": {
+          "name": "Behåll instanser",
+          "description": "Skapa befintliga instanser på nytt efter installationen."
+        },
+        "turn_on": {
+          "name": "Slå på",
+          "description": "Slå på de återskapade instanserna."
+        },
+        "instance": {
+          "name": "Ny instans",
+          "description": "Inställningar för en ny instans (inputs/outputs/extras/name)."
+        }
+      }
+    },
+    "get_rule_log": {
+      "name": "Hämta regellogg",
+      "description": "Läs hubbens regellogg (tider i UTC).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "rule_type": {
+          "name": "Regeltyp",
+          "description": "Valfritt filter på regeltyp."
+        }
+      }
+    },
+    "get_rule_proposals": {
+      "name": "Hämta regelförslag",
+      "description": "Fråga hubben vilka regler den föreslår för enheter.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "entity_ids": {
+          "name": "Entiteter",
+          "description": "Cozify-entiteter."
+        },
+        "device_ids": {
+          "name": "Enhets-id",
+          "description": "Cozify-enheternas id."
+        },
+        "room": {
+          "name": "Rum",
+          "description": "Rummets id."
+        },
+        "max": {
+          "name": "Maximalt antal",
+          "description": "Maximalt antal förslag."
+        }
+      }
+    },
+    "create_rule_from_proposal": {
+      "name": "Skapa regel från förslag",
+      "description": "Skapa en hubbregel från ett förslag som get_rule_proposals har returnerat.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "proposal": {
+          "name": "Förslag",
+          "description": "Ett förslagsobjekt."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Valfritt nytt regelnamn."
+        }
+      }
+    },
+    "suggest_workload_split": {
+      "name": "Föreslå arbetsfördelning",
+      "description": "Analysera automationer och rekommendera vilka som bör köras i hubben, i Home Assistant eller delas upp.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "notify": {
+          "name": "Avisera",
+          "description": "Skapa också en bestående avisering."
+        }
+      }
+    },
+    "send_command": {
+      "name": "Skicka råkommando",
+      "description": "Skicka råa enhetskommandon enligt Cozifys API-dokumentation (PUT /devices/command).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "commands": {
+          "name": "Kommandon",
+          "description": "Lista med kommandoobjekt."
+        }
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "scene_activated": "Hubbscenen \"{subtype}\" slogs på",
+      "scene_deactivated": "Hubbscenen \"{subtype}\" slogs av",
+      "rule_enabled": "Hubbregeln \"{subtype}\" aktiverades",
+      "rule_disabled": "Hubbregeln \"{subtype}\" inaktiverades"
     }
   }
 }

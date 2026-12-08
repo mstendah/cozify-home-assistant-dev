@@ -868,7 +868,48 @@
     "hub_key_refused": {
       "message": "The Cozify HUB refused the key: {error}"
     },
-    "hub_read_only": "This HUB is in read-only mode, so nothing can be written to it. Turn off read-only mode in the options to allow it."
+    "hub_read_only": {
+      "message": "This HUB is in read-only mode, so nothing can be written to it. Turn off read-only mode in the options to allow it."
+    },
+    "no_loaded_hub": {
+      "message": "No loaded Cozify HUB was found. Add the integration or wait until it has loaded."
+    },
+    "several_hubs": {
+      "message": "Several hubs are configured. Pass config_entry_id to choose one."
+    },
+    "not_found": {
+      "message": "\"{ref}\" was not found on the hub."
+    },
+    "ambiguous": {
+      "message": "\"{ref}\" matches more than one item on the hub. Use the id instead."
+    },
+    "confirm_required": {
+      "message": "Set confirm to true to delete a hub rule."
+    },
+    "path_not_allowed": {
+      "message": "{path} is not in allowlist_external_dirs."
+    },
+    "no_devices_given": {
+      "message": "Give entity_ids of Cozify entities or device_ids."
+    },
+    "rule_invalid": {
+      "message": "The rule could not be deployed."
+    },
+    "rule_source_too_large": {
+      "message": "The rule source code is too large."
+    },
+    "rule_source_no_class": {
+      "message": "The source code must define a class that derives from Rule."
+    },
+    "rule_source_no_type": {
+      "message": "The rule class needs a type attribute, for example type = \"MY_RULE\"."
+    },
+    "rule_no_custom_feature": {
+      "message": "This hub does not have the CUSTOM_RULES feature."
+    },
+    "no_rule_source": {
+      "message": "Give the rule source code, or the path of a .py file."
+    }
   },
   "issues": {
     "unassigned_areas": {
@@ -938,6 +979,192 @@
         "english": "English",
         "language": "Home Assistant's language"
       }
+    },
+    "on_off": {
+      "options": {
+        "on": "On",
+        "off": "Off"
+      }
+    }
+  },
+  "services": {
+    "run_scene": {
+      "name": "Run scene",
+      "description": "Turn a hub scene on or off.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hub",
+          "description": "Hub (needed if several are configured)."
+        },
+        "scene": {
+          "name": "Scene",
+          "description": "Scene name or id."
+        },
+        "state": {
+          "name": "State",
+          "description": "Switch on or off."
+        }
+      }
+    },
+    "set_rule_state": {
+      "name": "Set rule state",
+      "description": "Enable or disable a hub rule.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hub",
+          "description": "Hub."
+        },
+        "rule": {
+          "name": "Rule",
+          "description": "Rule name or id."
+        },
+        "state": {
+          "name": "State",
+          "description": "Switch on or off."
+        }
+      }
+    },
+    "delete_rule": {
+      "name": "Delete rule",
+      "description": "Delete a rule instance from the hub.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hub",
+          "description": "Hub."
+        },
+        "rule": {
+          "name": "Rule",
+          "description": "Rule name or id."
+        },
+        "confirm": {
+          "name": "Confirm",
+          "description": "Must be true."
+        }
+      }
+    },
+    "deploy_custom_rule": {
+      "name": "Deploy custom rule",
+      "description": "Install or upgrade a Python custom rule on the hub. Existing instances are recreated with their settings.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hub",
+          "description": "Hub."
+        },
+        "source": {
+          "name": "Source",
+          "description": "Rule source code."
+        },
+        "file": {
+          "name": "File",
+          "description": "Path to a .py file (must be in allowlist_external_dirs)."
+        },
+        "preserve_instances": {
+          "name": "Preserve instances",
+          "description": "Recreate existing instances after install."
+        },
+        "turn_on": {
+          "name": "Turn on",
+          "description": "Turn recreated instances on."
+        },
+        "instance": {
+          "name": "New instance",
+          "description": "Config for one new instance (inputs/outputs/extras/name)."
+        }
+      }
+    },
+    "get_rule_log": {
+      "name": "Get rule log",
+      "description": "Read the hub rule log (UTC times).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hub",
+          "description": "Hub."
+        },
+        "rule_type": {
+          "name": "Rule type",
+          "description": "Optional rule type filter."
+        }
+      }
+    },
+    "get_rule_proposals": {
+      "name": "Get rule proposals",
+      "description": "Ask the hub which rules it suggests for devices.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hub",
+          "description": "Hub."
+        },
+        "entity_ids": {
+          "name": "Entities",
+          "description": "Cozify entities."
+        },
+        "device_ids": {
+          "name": "Device ids",
+          "description": "Cozify device ids."
+        },
+        "room": {
+          "name": "Room",
+          "description": "Room id."
+        },
+        "max": {
+          "name": "Maximum",
+          "description": "Maximum proposals."
+        }
+      }
+    },
+    "create_rule_from_proposal": {
+      "name": "Create rule from proposal",
+      "description": "Create a hub rule from a proposal returned by get_rule_proposals.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hub",
+          "description": "Hub."
+        },
+        "proposal": {
+          "name": "Proposal",
+          "description": "A proposal object."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Optional new rule name."
+        }
+      }
+    },
+    "suggest_workload_split": {
+      "name": "Suggest workload split",
+      "description": "Analyse automations and recommend which should run on the hub, in Home Assistant, or split.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hub",
+          "description": "Hub."
+        },
+        "notify": {
+          "name": "Notify",
+          "description": "Also create a persistent notification."
+        }
+      }
+    },
+    "send_command": {
+      "name": "Send raw command",
+      "description": "Send raw device commands as documented in the Cozify API (PUT /devices/command).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hub",
+          "description": "Hub."
+        },
+        "commands": {
+          "name": "Commands",
+          "description": "List of command objects."
+        }
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "scene_activated": "Hub scene \"{subtype}\" switched on",
+      "scene_deactivated": "Hub scene \"{subtype}\" switched off",
+      "rule_enabled": "Hub rule \"{subtype}\" enabled",
+      "rule_disabled": "Hub rule \"{subtype}\" disabled"
     }
   }
 }

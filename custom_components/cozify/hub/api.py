@@ -31,6 +31,9 @@ _LOGGER = logging.getLogger(__name__)
 TIMEOUT = aiohttp.ClientTimeout(total=15)
 LOCAL_INFO_TIMEOUT = aiohttp.ClientTimeout(total=5)
 
+# Requests that change nothing on the hub although they are not GETs: allowed in read-only mode.
+READ_ONLY_SAFE = {("POST", "rules/proposals")}
+
 
 def _version_parts(version: str | None) -> tuple[int, ...] | None:
     """``"1.14.12.20"`` → ``(1, 14, 12, 20)``; None when it is not a version."""
@@ -149,6 +152,11 @@ class CozifyHubApi:
         self._api_version = api_version(hub_version)
 
     @property
+    def is_local(self) -> bool:
+        """Whether the hub is reached on the local network (else through the Cozify cloud)."""
+        return self._connection_mode == CONNECTION_MODE_LOCAL
+
+    @property
     def features(self) -> list[int]:
         """The feature codes the hub reports (``spec.feature_name``), empty until its description is read."""
         features = self.hub_info.get("features")
@@ -211,7 +219,8 @@ class CozifyHubApi:
         return self.hub_version
 
     async def _request(self, method: str, endpoint: str, data: Any = None, params: dict | None = None) -> Any:
-        if self.read_only and method.upper() != "GET":  # the one place every write passes
+        if self.read_only and method.upper() != "GET" and (method.upper(), endpoint) not in READ_ONLY_SAFE:
+            # the one place every write passes
             raise CozifyHubReadOnlyError(f"{method} {endpoint} not sent: read-only mode")
         try:
             return await self._request_once(method, endpoint, data, params)
@@ -369,10 +378,37 @@ class CozifyHubApi:
 
     # ── Rule Commands ──
 
+    async def rules(self) -> dict[str, Any]:
+        return await self._request("GET", "rules")
+
     async def rule_command(self, rule_id: str, on: bool) -> None:
         """Enable or disable a rule in the hub."""
         await self._request("PUT", "rules/command",
                             [{"id": rule_id, "type": "RULE_ON_COMMAND" if on else "RULE_OFF_COMMAND"}])
+
+    async def delete_rule(self, rule_id: str) -> None:
+        await self._request("DELETE", "rules", params={"ruleId": rule_id})
+
+    async def rule_templates(self) -> Any:
+        return await self._request("GET", "rules/templates")
+
+    async def install_rule_template(self, source: str) -> Any:
+        """Install a custom rule. Installing a type that exists DELETES its instances (see ``rules.py``)."""
+        return await self._request("POST", "rules/template", params={"ruleLogic": source})
+
+    async def rule_log(self, rule_type: str | None = None) -> Any:
+        return await self._request("GET", "rules/log", params={"ruleType": rule_type} if rule_type else None)
+
+    async def rule_proposals(self, device_ids: list[str], room: str | None, max_num: int = 5) -> Any:
+        """The rules the hub suggests for some devices (a POST that changes nothing on the hub)."""
+        command: dict[str, Any] = {"type": "CMD_GET_PROPOSALS", "deviceIds": device_ids, "maxNum": max_num}
+        if room:
+            command["room"] = room
+        return await self._request("POST", "rules/proposals", [command])
+
+    async def save_rule(self, config: dict[str, Any], on_config: dict[str, Any] | None = None) -> Any:
+        body = {"rules": [config], "onConfiguration": on_config or {"type": "RULE_ON_CFG", "scenes": [], "timers": []}}
+        return await self._request("PUT", "rules", body)
 
 
 class CozifyHubAuth:

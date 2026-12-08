@@ -868,7 +868,48 @@
     "hub_key_refused": {
       "message": "Cozify HUB hylkasi avaimen: {error}"
     },
-    "hub_read_only": "Tämä HUB on vain luku -tilassa, joten siihen ei voi kirjoittaa. Kytke vain luku -tila pois asetuksista, jotta se sallitaan."
+    "hub_read_only": {
+      "message": "Tämä keskitin on vain luku -tilassa, joten siihen ei voi kirjoittaa mitään. Poista vain luku -tila käytöstä integraation asetuksissa, jos haluat sallia sen."
+    },
+    "no_loaded_hub": {
+      "message": "Ladattua Cozify HUB -keskitintä ei löytynyt. Lisää integraatio tai odota, että se on latautunut."
+    },
+    "several_hubs": {
+      "message": "Useita keskittimiä on määritetty. Valitse yksi antamalla config_entry_id."
+    },
+    "not_found": {
+      "message": "\"{ref}\" ei löytynyt keskittimestä."
+    },
+    "ambiguous": {
+      "message": "\"{ref}\" vastaa useampaa kohdetta keskittimessä. Käytä sen sijaan tunnistetta."
+    },
+    "confirm_required": {
+      "message": "Aseta confirm arvoon true poistaaksesi keskittimen säännön."
+    },
+    "path_not_allowed": {
+      "message": "Polku {path} ei ole allowlist_external_dirs-luettelossa."
+    },
+    "no_devices_given": {
+      "message": "Anna Cozify-entiteettien entity_ids tai device_ids."
+    },
+    "rule_invalid": {
+      "message": "Sääntöä ei voitu asentaa."
+    },
+    "rule_source_too_large": {
+      "message": "Säännön lähdekoodi on liian suuri."
+    },
+    "rule_source_no_class": {
+      "message": "Lähdekoodin täytyy määrittää luokka, joka periytyy luokasta Rule."
+    },
+    "rule_source_no_type": {
+      "message": "Sääntöluokalla täytyy olla type-attribuutti, esimerkiksi type = \"MY_RULE\"."
+    },
+    "rule_no_custom_feature": {
+      "message": "Tässä keskittimessä ei ole CUSTOM_RULES-ominaisuutta."
+    },
+    "no_rule_source": {
+      "message": "Anna säännön lähdekoodi tai .py-tiedoston polku."
+    }
   },
   "issues": {
     "unassigned_areas": {
@@ -938,6 +979,192 @@
         "english": "Englanti",
         "language": "Home Assistantin kieli"
       }
+    },
+    "on_off": {
+      "options": {
+        "on": "Päällä",
+        "off": "Pois"
+      }
+    }
+  },
+  "services": {
+    "run_scene": {
+      "name": "Suorita tilanne",
+      "description": "Kytke keskittimen tilanne päälle tai pois.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin (tarvitaan, jos useita on määritetty)."
+        },
+        "scene": {
+          "name": "Tilanne",
+          "description": "Tilanteen nimi tai tunniste."
+        },
+        "state": {
+          "name": "Tila",
+          "description": "Kytke päälle tai pois."
+        }
+      }
+    },
+    "set_rule_state": {
+      "name": "Aseta säännön tila",
+      "description": "Ota keskittimen sääntö käyttöön tai poista se käytöstä.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "rule": {
+          "name": "Sääntö",
+          "description": "Säännön nimi tai tunniste."
+        },
+        "state": {
+          "name": "Tila",
+          "description": "Kytke päälle tai pois."
+        }
+      }
+    },
+    "delete_rule": {
+      "name": "Poista sääntö",
+      "description": "Poista säännön esiintymä keskittimestä.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "rule": {
+          "name": "Sääntö",
+          "description": "Säännön nimi tai tunniste."
+        },
+        "confirm": {
+          "name": "Vahvista",
+          "description": "Täytyy olla true."
+        }
+      }
+    },
+    "deploy_custom_rule": {
+      "name": "Asenna oma sääntö",
+      "description": "Asenna tai päivitä oma Python-sääntö keskittimeen. Olemassa olevat esiintymät luodaan uudelleen asetuksineen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "source": {
+          "name": "Lähdekoodi",
+          "description": "Säännön lähdekoodi."
+        },
+        "file": {
+          "name": "Tiedosto",
+          "description": "Polku .py-tiedostoon (täytyy olla allowlist_external_dirs-luettelossa)."
+        },
+        "preserve_instances": {
+          "name": "Säilytä esiintymät",
+          "description": "Luo olemassa olevat esiintymät uudelleen asennuksen jälkeen."
+        },
+        "turn_on": {
+          "name": "Kytke päälle",
+          "description": "Kytke uudelleen luodut esiintymät päälle."
+        },
+        "instance": {
+          "name": "Uusi esiintymä",
+          "description": "Yhden uuden esiintymän asetukset (inputs/outputs/extras/name)."
+        }
+      }
+    },
+    "get_rule_log": {
+      "name": "Hae sääntöloki",
+      "description": "Lue keskittimen sääntöloki (ajat UTC-aikana).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "rule_type": {
+          "name": "Säännön tyyppi",
+          "description": "Valinnainen säännön tyypin suodatin."
+        }
+      }
+    },
+    "get_rule_proposals": {
+      "name": "Hae sääntöehdotukset",
+      "description": "Kysy keskittimeltä, mitä sääntöjä se ehdottaa laitteille.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "entity_ids": {
+          "name": "Entiteetit",
+          "description": "Cozify-entiteetit."
+        },
+        "device_ids": {
+          "name": "Laitetunnisteet",
+          "description": "Cozify-laitteiden tunnisteet."
+        },
+        "room": {
+          "name": "Huone",
+          "description": "Huoneen tunniste."
+        },
+        "max": {
+          "name": "Enimmäismäärä",
+          "description": "Ehdotusten enimmäismäärä."
+        }
+      }
+    },
+    "create_rule_from_proposal": {
+      "name": "Luo sääntö ehdotuksesta",
+      "description": "Luo keskittimen sääntö ehdotuksesta, jonka get_rule_proposals palautti.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "proposal": {
+          "name": "Ehdotus",
+          "description": "Ehdotusobjekti."
+        },
+        "name": {
+          "name": "Nimi",
+          "description": "Valinnainen uusi säännön nimi."
+        }
+      }
+    },
+    "suggest_workload_split": {
+      "name": "Ehdota työnjakoa",
+      "description": "Analysoi automaatiot ja suosittele, mitkä kannattaa ajaa keskittimessä, Home Assistantissa vai jakaa kahtia.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "notify": {
+          "name": "Ilmoita",
+          "description": "Luo myös pysyvä ilmoitus."
+        }
+      }
+    },
+    "send_command": {
+      "name": "Lähetä raakakomento",
+      "description": "Lähetä raakoja laitekomentoja Cozifyn API-dokumentaation mukaisesti (PUT /devices/command).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "commands": {
+          "name": "Komennot",
+          "description": "Luettelo komentoobjekteista."
+        }
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "scene_activated": "Keskittimen tilanne \"{subtype}\" kytkettiin päälle",
+      "scene_deactivated": "Keskittimen tilanne \"{subtype}\" kytkettiin pois",
+      "rule_enabled": "Keskittimen sääntö \"{subtype}\" otettiin käyttöön",
+      "rule_disabled": "Keskittimen sääntö \"{subtype}\" poistettiin käytöstä"
     }
   }
 }

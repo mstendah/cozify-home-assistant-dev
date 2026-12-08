@@ -21,6 +21,7 @@ from homeassistant.helpers.typing import ConfigType
 from . import energy, han, hub
 from .const import DOMAIN, KIND, KIND_ENERGY, KIND_HAN, KIND_HUB
 from .energy.nilm_runtime import async_register_services
+from .hub.services import async_register_services as async_register_hub_services
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -30,6 +31,7 @@ KINDS = {KIND_HAN: han, KIND_HUB: hub, KIND_ENERGY: energy}
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the integration's actions once, whatever entries there are."""
     async_register_services(hass)
+    async_register_hub_services(hass)
     return True
 
 

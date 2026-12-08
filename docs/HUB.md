@@ -77,6 +77,25 @@ talks to the hub directly on the local network.
 
 A change reloads the integration.
 
+## Actions and triggers
+
+Under Developer tools → Actions (all take an optional `config_entry_id` when there are several hubs):
+
+| Action | What it does |
+|---|---|
+| `cozify.run_scene` | Turn a scene of the hub on or off, by name or id. |
+| `cozify.set_rule_state` | Enable or disable a rule of the hub. |
+| `cozify.delete_rule` | Delete a rule; `confirm` must be true. |
+| `cozify.deploy_custom_rule` | Install or upgrade a custom rule (source text or a file in an allowed folder); its instances are recreated with their settings. |
+| `cozify.get_rule_log` | Read the hub's rule log. |
+| `cozify.get_rule_proposals` | Ask the hub which rules it suggests for devices (also in read-only mode: nothing is changed). |
+| `cozify.create_rule_from_proposal` | Create a rule from such a proposal. |
+| `cozify.suggest_workload_split` | Look at your automations and say which could run in the hub, which need Home Assistant and which should be split. |
+| `cozify.send_command` | Send raw device commands as the hub API documents them. |
+
+Everything that writes is refused in read-only mode. The hub's own device also offers automation triggers
+for a scene switched on or off and a rule enabled or disabled (also in read-only mode).
+
 ## How it works
 
 - Sign-in: e-mail and one-time code → a Cozify cloud token → the hubs' own keys, from both Cozify clouds

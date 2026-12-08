@@ -42,6 +42,22 @@ EVENT_HUB = "cozify_hub_event"
 # Dispatcher signal for an alert of one device: formatted with the hub id and the device id.
 SIGNAL_ALERT = "cozify_hub_alert_{}_{}"
 
+# The hub's actions (services.yaml); the appliance learning has actions of its own in the same domain
+SERVICE_RUN_SCENE = "run_scene"
+SERVICE_SET_RULE_STATE = "set_rule_state"
+SERVICE_DELETE_RULE = "delete_rule"
+SERVICE_DEPLOY_CUSTOM_RULE = "deploy_custom_rule"
+SERVICE_GET_RULE_LOG = "get_rule_log"
+SERVICE_GET_RULE_PROPOSALS = "get_rule_proposals"
+SERVICE_CREATE_RULE_FROM_PROPOSAL = "create_rule_from_proposal"
+SERVICE_SUGGEST_WORKLOAD_SPLIT = "suggest_workload_split"
+SERVICE_SEND_COMMAND = "send_command"
+SERVICES = (
+    SERVICE_RUN_SCENE, SERVICE_SET_RULE_STATE, SERVICE_DELETE_RULE, SERVICE_DEPLOY_CUSTOM_RULE,
+    SERVICE_GET_RULE_LOG, SERVICE_GET_RULE_PROPOSALS, SERVICE_CREATE_RULE_FROM_PROPOSAL,
+    SERVICE_SUGGEST_WORKLOAD_SPLIT, SERVICE_SEND_COMMAND,
+)
+
 # Configuration keys
 CONF_CONNECTION_MODE = "connection_mode"
 CONF_API_ENVIRONMENT = "api_environment"

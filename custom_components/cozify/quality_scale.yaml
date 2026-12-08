@@ -45,7 +45,7 @@ rules:
   # Silver
   action-exceptions:
     status: done
-    comment: A command a Cozify HUB does not take fails the action with a translated HomeAssistantError (hub_error, hub_key_refused).
+    comment: A command a Cozify HUB does not take fails the action with a translated HomeAssistantError (hub_error, hub_key_refused, hub_read_only); the hub actions fail with ServiceValidationError for what the caller got wrong (not_found, confirm_required, ...).
   config-entry-unloading: done
   docs-configuration-parameters: done
   docs-installation-parameters: done
