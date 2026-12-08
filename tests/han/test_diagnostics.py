@@ -9,12 +9,12 @@ from .conftest import setup_han as _setup
 
 async def test_diagnostics_hide_everything_private(hass, mock_han):
     mock_han()
-    entry = await _setup(hass, {"house_name": "Villa Hemlig"})
+    entry = await _setup(hass, {"house_name": "Example House"})
     out = await async_get_config_entry_diagnostics(hass, entry)
     text = json.dumps(out, ensure_ascii=False)
     assert out["entry"]["minor_version"] == entry.minor_version and out["last_update_success"] is True
     assert out["device"]["status"] and out["sensors"]
-    private = {HOST, "Villa Hemlig", HAN_INFO["uuid"]}
+    private = {HOST, "Example House", HAN_INFO["uuid"]}
     for src in (HAN_INFO, CONFIG):
         for key, value in src.items():
             if any(w in key.lower() for w in ("mac", "serial", "ssid", "host", "uuid", "name")) \

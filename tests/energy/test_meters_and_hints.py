@@ -45,11 +45,11 @@ def test_phase_shares_are_learned_and_subtracted():
 
 def test_unlearned_device_is_not_subtracted_but_names_a_matching_step():
     m = Meters()
-    m.add("sensor.plug_power", "Garagevärme")
+    m.add("sensor.plug_power", "Garage heater")
     m.set_value("sensor.plug_power", 100.0, 0.0)
     m.set_value("sensor.plug_power", 110.0, 1180.0)
     assert m.residual([1500.0, 100.0, 100.0]) == [1500.0, 100.0, 100.0]
-    assert m.match(105.0, 1200.0) == "Garagevärme"
+    assert m.match(105.0, 1200.0) == "Garage heater"
     assert m.match(105.0, 2500.0) is None            # different size
     assert m.match(400.0, 1200.0) is None            # too far in time
 
@@ -74,14 +74,14 @@ def test_discovered_hint_needs_repetition_then_names_automatically(tmp_path):
     store = Store(tmp_path / "h.db")
     eng = NilmEngine(store)
     eng.library.sigs = []                                # no starter guesses in the way
-    eng.hint_name = lambda e: "Garagevärme"
+    eng.hint_name = lambda e: "Garage heater"
     first = _cycle_with_hint(eng, store, 1000.0, "switch.garage")
     assert first.label is None                           # once could be chance
     second = _cycle_with_hint(eng, store, 5000.0, "switch.garage")
-    assert second.label == "Garagevärme" and second.status == "new"     # suggestion
+    assert second.label == "Garage heater" and second.status == "new"     # suggestion
     for i in range(3):
         last = _cycle_with_hint(eng, store, 9000.0 + i * 4000, "switch.garage")
-    assert last.label == "Garagevärme" and last.status == "auto"        # names itself
+    assert last.label == "Garage heater" and last.status == "auto"        # names itself
 
 
 def test_device_the_meter_never_answers_is_not_suggested(tmp_path):
@@ -91,24 +91,24 @@ def test_device_the_meter_never_answers_is_not_suggested(tmp_path):
     eng.library.sigs = []
     eng.hint_name = lambda e: e
     for i in range(60):                                  # 60 changes, no power event near any of them
-        store.add_context(100000.0 + i * 600, "sensor.rosebo_lv", "heating")
+        store.add_context(100000.0 + i * 600, "sensor.example_heating", "heating")
     for i in range(8):                                   # a lamp that does match the meter
         t = 200000.0 + i * 4000
         store.add_context(t, "switch.garage", "on")
         store.add_cycle(Cycle(t + 2, t + 300, [1200.0, 0, 0], [0, 0, 0], 2.0))
-    assert eng.update_reliability(0.0) == {"sensor.rosebo_lv"}
-    store.add_context(500000.0, "sensor.rosebo_lv", "heating")
+    assert eng.update_reliability(0.0) == {"sensor.example_heating"}
+    store.add_context(500000.0, "sensor.example_heating", "heating")
     store.add_context(500000.0, "switch.garage", "on")
     eng._close(Cycle(500000.0, 500300.0, [1200.0, 0, 0], [0, 0, 0], 2.0))
     t2 = 510000.0
-    store.add_context(t2, "sensor.rosebo_lv", "heating")
+    store.add_context(t2, "sensor.example_heating", "heating")
     store.add_context(t2, "switch.garage", "on")
     got = eng._close(Cycle(t2, t2 + 300, [1200.0, 0, 0], [0, 0, 0], 2.0))
     assert got.label == "switch.garage"                  # never the one the meter does not answer
-    eng.trusted_hints = {"sensor.rosebo_lv"}             # unless the user listed it themselves
+    eng.trusted_hints = {"sensor.example_heating"}             # unless the user listed it themselves
     t3 = 520000.0
-    store.add_context(t3, "sensor.rosebo_lv", "heating")
-    assert eng._close(Cycle(t3, t3 + 300, [1200.0, 0, 0], [0, 0, 0], 2.0)).label == "sensor.rosebo_lv"
+    store.add_context(t3, "sensor.example_heating", "heating")
+    assert eng._close(Cycle(t3, t3 + 300, [1200.0, 0, 0], [0, 0, 0], 2.0)).label == "sensor.example_heating"
 
 
 def test_late_temperature_hint_suggests_earlier_cycle(tmp_path):
@@ -131,9 +131,9 @@ async def test_metered_device_names_the_cycle(hass, mock_meter, tmp_path):
     hass.config.config_dir = str(tmp_path)
     reg = er.async_get(hass)
     plug = reg.async_get_or_create("sensor", "shelly", "plug-1", suggested_object_id="garage_heater_power",
-                                   original_device_class="power", original_name="Garagevärme effekt")
+                                   original_device_class="power", original_name="Garage heater effekt")
     hass.states.async_set(plug.entity_id, "0", {"unit_of_measurement": "W", "device_class": "power",
-                                                "friendly_name": "Garagevärme effekt"})
+                                                "friendly_name": "Garage heater effekt"})
     entry = MockConfigEntry(domain=DOMAIN, data=METER_DATA,
                             options={"appliance_learning": True}, entry_id="meter_entry")
     entry.add_to_hass(hass)
@@ -158,9 +158,9 @@ async def test_metered_device_names_the_cycle(hass, mock_meter, tmp_path):
         for _ in range(30):
             await process(rt, {"realtime": meter(100)})
     await hass.async_block_till_done()
-    assert detected and detected[-1].data["label"] == "Garagevärme"
+    assert detected and detected[-1].data["label"] == "Garage heater"
     row = rt.store.db.execute("SELECT label, label_src, status FROM cycles").fetchone()
-    assert tuple(row) == ("Garagevärme", "metered", "auto")
+    assert tuple(row) == ("Garage heater", "metered", "auto")
 
 
 async def test_excluded_area_is_not_followed(hass, mock_meter, tmp_path):
@@ -383,13 +383,13 @@ def test_charger_is_shown_at_once_but_a_car_only_when_followed():
 def test_standby_is_not_running_and_a_charger_start_is_not_another_appliance():
     """1.13.3: a plug idling at 54 W is off; an on-step a charger explains is not shown as the sauna."""
     m = Meters()
-    m.add("sensor.tv", "TV-skåpet")
+    m.add("sensor.tv", "TV cabinet")
     m.set_value("sensor.tv", 0, 250.0)
     assert m.running(m.meters["sensor.tv"])
     m.set_value("sensor.tv", 60, 54.0)
     assert not m.running(m.meters["sensor.tv"])
     m2 = Meters()                                            # after a restart: no peak known yet
-    m2.add("sensor.tv", "TV-skåpet")
+    m2.add("sensor.tv", "TV cabinet")
     m2.set_value("sensor.tv", 0, 0.0)                        # unavailable at first, then its real level
     m2.set_value("sensor.tv", 40, 54.0)
     m2.meter_sample(4000.0, [100, 100, 100])

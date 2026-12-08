@@ -106,13 +106,13 @@ async def test_diagnostics_of_a_hub_leave_out_the_account_and_the_keys(hass, hub
 async def test_diagnostics_of_appliance_learning_tell_how_its_meter_is_read(hass, mock_meter, tmp_path):  # noqa: F811
     mock_meter()
     hass.config.config_dir = str(tmp_path)
-    entry = MockConfigEntry(domain=DOMAIN, data=METER_DATA, options={"house_name": "Villa Hemlig"})
+    entry = MockConfigEntry(domain=DOMAIN, data=METER_DATA, options={"house_name": "Example House"})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     out = await async_get_config_entry_diagnostics(hass, entry)
     assert out["entry"]["kind"] == "energy" and out["entry"]["source"] == "entities"
-    assert out["learning"] is not None and "Villa Hemlig" not in json.dumps(out)
+    assert out["learning"] is not None and "Example House" not in json.dumps(out)
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
 

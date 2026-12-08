@@ -310,8 +310,8 @@ async def test_indoor_units_become_one_heat_pump_with_its_own_name(hass, mock_me
     assert rt.store.meter_names()["sensor.c_current_power"] == "Heat pump (Panasonic)"   # kept over a restart
     # the name you give it is kept when one more unit joins later
     await rt.async_rename("Heat pump (Panasonic)", "Panasonic AC Multisplitter")
-    rt.meters.add("sensor.d_current_power", "Gästrummet", role="climate")
-    rt._names["sensor.d_current_power"] = rt._device_name["sensor.d_current_power"] = "Gästrummet"
+    rt.meters.add("sensor.d_current_power", "Guest room", role="climate")
+    rt._names["sensor.d_current_power"] = rt._device_name["sensor.d_current_power"] = "Guest room"
     for _ in range(3):
         rt.meters._twin_hit("sensor.c_current_power", "sensor.d_current_power")
     assert rt.meters.meters["sensor.d_current_power"].name == "Panasonic AC Multisplitter"

@@ -103,4 +103,4 @@ Swedish, Finnish and English. No apostrophes in the texts of the pages (they bre
 
 ## Reading a report
 
-The mail is read as it is, by support and by the developer, and can be pasted into a chat as it is. `python tools/decode_report.py report-file.txt` prints the JSON from the file. It also accepts a file that was quoted (`> `) or has CRLF line ends, reports from development builds before 1.1.0, which had the data packed, and the JSON after a `Complete data:` line (Cozify HUB development builds). `--fixture path.json` saves it as a test fixture with the user's text removed. The tool needs only Python and is the same for every product.
+The mail is read as it is, by support and by the developer, and can be pasted into a chat as it is. `python tools/decode_report.py report-file.txt` prints the JSON from the file. It also accepts a file that was quoted (`> `) or has CRLF line ends, reports from before 1.1.0, which had the data packed, and the JSON after a `Complete data:` line (the form of an earlier Cozify HUB report). `--fixture path.json` saves it as a test fixture with the user's text removed. The tool needs only Python and is the same for every product.

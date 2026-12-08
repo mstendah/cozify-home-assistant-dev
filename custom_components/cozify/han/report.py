@@ -63,6 +63,19 @@ def _sensors(hass: HomeAssistant, entry) -> dict:
     return out
 
 
+def _alarms(entry) -> dict | None:
+    """The alarms' state as numbers and levels only: what a report about a false or missing alarm needs."""
+    runtime = getattr(getattr(entry, "runtime_data", None), "alarms", None)
+    alarms = getattr(runtime, "alarms", None)
+    if alarms is None:
+        return None
+    return {"fuse_level": alarms.fuse_level, "fuse_a": alarms.fuse_a, "phase_a": round(alarms.phase_a, 1),
+            "fuse_percent": round(alarms.fuse_ratio * 100), "effect_level": alarms.effect_level,
+            "window_average_w": round(alarms.window_avg_w), "projected_w": round(alarms.projected_w),
+            "limit_w": round(alarms.limit_w), "periods": int(alarms.periods), "month_peak_w": round(alarms.peak_w),
+            "own_limit": alarms.effect_limit_w > 0, "warning_at_percent": alarms.warn_pct}
+
+
 def _options(options) -> dict:
     out: dict = {}
     for key, value in dict(options).items():
@@ -99,7 +112,7 @@ async def async_build(hass: HomeAssistant, entry, area: str, when: str, text: st
     issues = sorted({i.translation_key or i.issue_id.split("_")[0]
                      for (domain, _), i in ir.async_get(hass).issues.items() if domain == DOMAIN and i.active})
     common = {"meter": _sensors(hass, entry), "options": _options(entry.options), "issues": issues, "log": log,
-              "meters_configured": len(entries(hass, KIND_HAN))}
+              "meters_configured": len(entries(hass, KIND_HAN)), "alarms": _alarms(entry)}
 
     async def data(limit: int) -> dict:
         return json.loads(scrub(json.dumps({**base, "data": common}, ensure_ascii=False, default=str)))
@@ -152,6 +165,10 @@ def summary(report: dict) -> str:
         stream.get("reconnects") is not None and f"{stream.get('reconnects')} reconnects",
         stream.get("last_error") and f"last error: {stream['last_error']}")
     add("Now", meter.get("pi_0"), meter.get("price_total"), meter.get("cost_today") and f"cost today {meter['cost_today']}")
+    al = d.get("alarms") or {}
+    add("Alarms", al and f"fuse {al.get('fuse_level')} ({al.get('fuse_percent')} % of {al.get('fuse_a')} A)",
+        al and f"effect {al.get('effect_level')} (window {al.get('window_average_w')} W of {al.get('limit_w')} W,"
+               f" month peak {al.get('month_peak_w')} W)")
     add("Meters set up", d.get("meters_configured"))
     add("Open issues", *(d.get("issues") or []))
     log = d.get("log") or []
@@ -180,7 +197,7 @@ def encode(report: dict) -> str:
 def decode(text: str) -> dict:
     """The report in a saved file or mail, also when the mail app quoted it ("> ") or used CRLF.
 
-    From 1.1.0 the data between the markers is plain JSON. Reports from earlier development builds had it packed
+    From 1.1.0 the data between the markers is plain JSON. Earlier reports had it packed
     (base64 of zlib); those are still read.
     """
     lines = [re.sub(r"^(?:>\s?)+", "", ln) for ln in text.replace("\r", "").split("\n")]

@@ -21,7 +21,9 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.util import dt as dt_util
 
 from ..common import entries
+from .ai import AI_ENTITY
 from .const import DOMAIN, KIND_ENERGY, SOURCE
+from .library_sync import current
 from .naming import runtime_of as nilm_for
 from .source import watts
 
@@ -56,12 +58,20 @@ def _sensors(hass: HomeAssistant, entry) -> dict:
     return out
 
 
+def _library(hass: HomeAssistant) -> dict | None:
+    """The shared library as counts and words: on or off, how many entries are in use, how the last read went."""
+    lib = current(hass)
+    return lib.status() if lib is not None else None
+
+
 def _options(options) -> dict:
     out: dict = {}
     for key, value in dict(options).items():
         if key in ("described", "household_models", "household_heating", "household_appliances"):
             continue                    # the household part has its own section
-        if any(p in key for p in _PRIVATE):
+        if key == AI_ENTITY:
+            out["ai_task"] = bool(value)           # whether one is set, never which
+        elif any(p in key for p in _PRIVATE):
             out[key] = len(value) if isinstance(value, (list, dict, str)) else bool(value)
         elif isinstance(value, (bool, int, float)) or value is None:
             out[key] = value
@@ -160,7 +170,7 @@ async def async_build(hass: HomeAssistant, entry, area: str, when: str, text: st
     issues = sorted({i.translation_key or i.issue_id.split("_")[0]
                      for (domain, _), i in ir.async_get(hass).issues.items() if domain == DOMAIN and i.active})
     common = {"meter": _sensors(hass, entry), "options": _options(entry.options), "issues": issues, "log": log,
-              "meters_configured": len(entries(hass, KIND_ENERGY))}
+              "meters_configured": len(entries(hass, KIND_ENERGY)), "shared_library": _library(hass)}
 
     async def data(limit: int) -> dict:
         learning = await hass.async_add_executor_job(_learning, hass, entry, since, limit, alias, names)
@@ -213,6 +223,10 @@ def summary(report: dict) -> str:
     add("Readings", meter.get("samples") is not None and f"{meter.get('samples')} samples",
         meter.get("skipped") and f"{meter['skipped']} skipped (a value missing)")
     add("Now", meter.get("power_w") and f"{meter['power_w']} W")
+    lib = d.get("shared_library") or {}
+    if lib:
+        add("Shared library", "read on" if lib.get("pull_on") else "read off", f"{lib.get('entries')} entries in use",
+            lib.get("state"), None if lib.get("configured") else "no repository set")
     add("Meters set up", d.get("meters_configured"))
     if learning:
         today = learning.get("today") or {}
@@ -295,7 +309,7 @@ def encode(report: dict) -> str:
 def decode(text: str) -> dict:
     """The report in a saved file or mail, also when the mail app quoted it ("> ") or used CRLF.
 
-    From 1.1.0 the data between the markers is plain JSON. Reports from earlier development builds had it packed
+    From 1.1.0 the data between the markers is plain JSON. Earlier reports had it packed
     (base64 of zlib); those are still read.
     """
     lines = [re.sub(r"^(?:>\s?)+", "", ln) for ln in text.replace("\r", "").split("\n")]

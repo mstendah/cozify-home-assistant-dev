@@ -15,10 +15,10 @@ The feature is in every build, the production one too. A constant (`PROBLEM_REPO
 ## What the report contains
 
 - Versions of the integration and Home Assistant, language, time zone and currency.
-- The meter as the integration sees it: for a Cozify HAN its firmware, connection, readings and price; for a Cozify HUB its firmware, connection and access, how many devices of each type it has, which devices do not answer, rules, scenes and the latest warnings, and for the devices of new families their raw state; for appliance learning which kind of meter, the power now, whether its readings arrive, and today's consumption. Never entity ids.
+- The meter as the integration sees it: for a Cozify HAN its firmware, connection, readings and price; for a Cozify HUB its firmware, connection and access, how many devices of each type it has, which devices do not answer, rules, scenes and the latest warnings, and for the devices of new families their raw state; for appliance learning which kind of meter, the power now, whether its readings arrive, and today's consumption; for a Cozify HAN also the state of its two alarms as levels and numbers (the share of the fuse, the window average, the limit and this month's peak). Never entity ids.
 - Your settings in the integration (which features are on; not names or addresses).
 - The integration's own warnings and errors since Home Assistant started.
-- For appliance learning: your appliances and how each is known, today's split, the events in the period you chose (time, power per phase, length, the name given and why), measured devices, the household answers, and what you have told about your appliances.
+- For appliance learning: whether the shared appliance library is switched on, how many of its entries are in use and how the last read went (words and numbers, never an address), and whether an AI Task is set (never which one); your appliances and how each is known, today's split, the events in the period you chose (time, power per phase, length, the name given and why), measured devices, the household answers, and what you have told about your appliances.
 
 ## What it never contains
 

@@ -47,13 +47,13 @@ async def test_matched_series_names_the_runs_and_new_ones(hass, mock_meter, tmp_
     shift = time.time() - 2 * 86400 - 600
     for s, e in runs:
         rt.store.add_cycle(Cycle(s + shift, e + shift, [0, 120.0, 0], [0, 40.0, 0], 1.0))
-    rt._names["sensor.kitchen_fridge_temperature"] = "Kylskåpet"
+    rt._names["sensor.kitchen_fridge_temperature"] = "The fridge"
     rules = await rt.async_match_series(temps={"sensor.kitchen_fridge_temperature": [(t + shift, v) for t, v in temps]})
-    assert [r["name"] for r in rules.values()] == ["Kylskåpet"]
+    assert [r["name"] for r in rules.values()] == ["The fridge"]
     assert rt.store.count("auto") == len(runs) and rt.store.count("new") == 0
     await hass.async_add_executor_job(rt.refresh_stats)
-    assert "Kylskåpet" in rt.appliances() and rt.source("Kylskåpet") == "recognised"
-    assert rt._namer(Cycle(time.time(), None, [0, 118.0, 0], [0, 40.0, 0], 1.0)) == "Kylskåpet"   # the next run too
+    assert "The fridge" in rt.appliances() and rt.source("The fridge") == "recognised"
+    assert rt._namer(Cycle(time.time(), None, [0, 118.0, 0], [0, 40.0, 0], 1.0)) == "The fridge"   # the next run too
     assert rt.store.load_series()
 
 

@@ -10,7 +10,8 @@ rules:
     comment: >-
       A Cozify HAN is read every 5 s by default (the user's choice in the options), with the HAN's event stream
       in between; a Cozify HUB every 2 s on the local network and 5 s through the cloud, asking the hub only for what changed; appliance learning
-      polls nothing and follows the meter's state changes.
+      polls nothing and follows the meter's state changes (the optional shared appliance library is read at most once a day, only when the
+      user has switched it on and only once a repository is set).
   brands: done
   common-modules: done
   config-flow: done

@@ -39,3 +39,18 @@ def test_the_marketplace_installs_the_release_zip():
     assert hacs["zip_release"] is True and hacs["filename"] == f"{domain}.zip"
     workflow = (_ROOT / ".github" / "workflows" / "release.yml").read_text()
     assert f'"$RUNNER_TEMP/{domain}.zip"' in workflow and f"cd custom_components/{domain}" in workflow
+
+
+def test_no_private_names_in_the_tree():
+    """Names of a real home, a person or a personal host never belong in the public repository. The words are
+    written in two parts so that this file does not match itself."""
+    words = ["rose" + "bo", "grön" + "bo", "laxv" + "ägen", "absolutely" + ".fi", "villa " + "hemlig", "mstend" + "ah",
+             "stend" + "ahl", "kal" + "le@"]
+    found = []
+    for name in pr_check.tracked_files():
+        path = _ROOT / name
+        if path.suffix not in {".py", ".md", ".json", ".js", ".mjs", ".yaml", ".yml", ".txt", ".html"} or not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore").lower()
+        found += [f"{name}: {w}" for w in words if w in text]
+    assert found == []

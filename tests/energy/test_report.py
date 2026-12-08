@@ -30,14 +30,14 @@ async def _learning_home(hass, mock_meter, tmp_path, n=5):
     from homeassistant.setup import async_setup_component
     assert await async_setup_component(hass, "http", {})
     mock_meter()
-    entry = await _setup(hass, {"appliance_learning": True, "house_name": "Villa Hemlig",
+    entry = await _setup(hass, {"appliance_learning": True, "house_name": "Example House",
                                 "appliance_context_entities": ["switch.garage_heater"]}, tmp_path)
     rt = entry.runtime_data.nilm
     import time
     now = time.time()
     for i in range(n):
         cid = rt.store.add_cycle(Cycle(now - 3000 + i * 300, now - 2400 + i * 300, [1950.0, 0.0, 0.0], [0.0] * 3, 1.0))
-        rt.engine.label(cid, "Diskmaskin", "kitchen")
+        rt.engine.label(cid, "Dishwasher", "kitchen")
     rt.engine.refresh_personal()
     await rt.async_appliances_changed()
     return entry, rt
@@ -47,28 +47,28 @@ async def _learning_home(hass, mock_meter, tmp_path, n=5):
 async def test_the_report_has_what_is_needed_and_nothing_private(hass, hass_client, mock_meter, tmp_path):
     entry, rt = await _learning_home(hass, mock_meter, tmp_path)
     made = await report.async_build(hass, entry, "appliances", "day",
-                                    "Diskmaskinen kallas tvättmaskin. Skriv till mig på kalle@example.com", True)
+                                    "The dishwasher is called a washing machine. Write to me at someone@example.com", True)
     assert made["subject"].startswith("Cozify Energy HomeAssistant: appliance recognition (")
     assert made["fits"] and len(made["mailto"]) <= report.MAILTO_MAX
     q = parse_qs(urlparse(made["mailto"]).query)
     assert made["mailto"].startswith("mailto:support@cozify.fi?") and q["subject"] == [made["subject"]]
     body = q["body"][0]
-    assert "What happened:\nDiskmaskinen kallas tvättmaskin" in body        # the user's words, in clear text on top
+    assert "What happened:\nThe dishwasher is called a washing machine" in body        # the user's words, in clear text on top
     assert report.BEGIN not in body and "eNr" not in body              # 1.23.1: nothing packed, all of it readable
-    assert "Latest events (" in body and "Diskmaskin (user, labelled)" in body
+    assert "Latest events (" in body and "Dishwasher (user, labelled)" in body
     got = made["report"]
     assert got["schema"] == 1 and got["product"] == "energy" and got["kind"] == "problem"
     assert got["integration"]["domain"] == DOMAIN and got["report"]["area"] == "appliances"
     learning = got["data"]["learning"]
-    assert "Diskmaskin" in [a["name"] for a in learning["appliances"]]
+    assert "Dishwasher" in [a["name"] for a in learning["appliances"]]
     assert learning["events"] and learning["event_columns"][:3] == ["id", "start", "end"]
     assert got["data"]["meter"] and got["data"]["options"]["appliance_learning"] is True
     whole = json.dumps(made["report"], ensure_ascii=False) + body
-    for secret in (*_private(), "Villa Hemlig", "switch.garage_heater", entry.entry_id):
+    for secret in (*_private(), "Example House", "switch.garage_heater", entry.entry_id):
         assert secret not in whole, secret
     # what the user writes is theirs and stays readable on top; in the data block it is scrubbed like the rest
-    assert "kalle@example.com" not in json.dumps(made["report"], ensure_ascii=False)
-    assert got["data"]["options"]["house_name"] == len("Villa Hemlig")      # that it is set, not what it is
+    assert "someone@example.com" not in json.dumps(made["report"], ensure_ascii=False)
+    assert got["data"]["options"]["house_name"] == len("Example House")      # that it is set, not what it is
 
 
 @on
@@ -89,15 +89,15 @@ async def test_what_does_not_fit_in_the_mail_is_in_the_file(hass, hass_client, m
     entry, rt = await _learning_home(hass, mock_meter, tmp_path, n=120)
     made = await report.async_build(hass, entry, "other", "day", "kort text", True)
     assert len(made["mailto"]) <= report.MAILTO_MAX and "More is in the report file" in made["body"]
-    assert made["body"].count("Diskmaskin (") < 120          # the latest events only; the file has them all
-    long = await report.async_build(hass, entry, "other", "day", "lång text " * 900, True)
-    assert "lång text lång text" in long["body"] and len(long["mailto"]) > report.MAILTO_MAX   # the user's words are never cut
+    assert made["body"].count("Dishwasher (") < 120          # the latest events only; the file has them all
+    long = await report.async_build(hass, entry, "other", "day", "long text " * 900, True)
+    assert "long text long text" in long["body"] and len(long["mailto"]) > report.MAILTO_MAX   # the user's words are never cut
     client = await hass_client()
     resp = await client.get(made["file_url"])
     assert resp.status == 200 and "attachment" in resp.headers["Content-Disposition"]
     text = await resp.text()
     assert text.startswith("Subject: Cozify Energy HomeAssistant: other (") and report.decode(text)["report"]["area"] == "other"
-    assert text.count("Diskmaskin (user, labelled)") >= 100 and '"schema": 1' in text and "eNr" not in text
+    assert text.count("Dishwasher (user, labelled)") >= 100 and '"schema": 1' in text and "eNr" not in text
     assert (await client.get(f"/api/{DOMAIN}/report/nope")).status == 404
 
 
@@ -109,7 +109,7 @@ async def test_the_guide_in_the_options_reloads_nothing(hass, mock_meter, tmp_pa
     step = await hass.config_entries.options.async_configure(flow["flow_id"], {"next_step_id": "report"})
     assert step["type"] is FlowResultType.FORM and step["step_id"] == "report"
     step = await hass.config_entries.options.async_configure(step["flow_id"], {
-        "report_area": "values", "report_when": "hour", "report_text": "Effekten visar noll", "report_names": True})
+        "report_area": "values", "report_when": "hour", "report_text": "The power shows zero", "report_names": True})
     assert step["step_id"] == "report_fits"
     ph = step["description_placeholders"]
     assert ph["mailto"].startswith("mailto:support@cozify.fi?subject=Cozify%20Energy%20HomeAssistant%3A%20wrong%20values")
@@ -155,20 +155,20 @@ def test_texts_have_no_apostrophes_and_every_language_has_the_steps():
 
 @on
 async def test_rooms_and_other_devices_are_never_named(hass, mock_meter, tmp_path):
-    """1.22.1: a hint is a device in a room ("Kontor, Kalle"); it is not the appliance the report is about."""
+    """1.22.1: a hint is a device in a room ("Office, Sam"); it is not the appliance the report is about."""
     import time
     entry, rt = await _learning_home(hass, mock_meter, tmp_path)
-    rt._names["sensor.kontoret_inside_temperature"] = "Kontor, Kalle"
+    rt._names["sensor.kontoret_inside_temperature"] = "Office, Sam"
     cyc = Cycle(time.time() - 900, time.time() - 800, [0.0, 2100.0, 0.0], [0.0] * 3, 1.0)
     rt.store.add_assoc("1:42", {"sensor.kontoret_inside_temperature"})
     cid = rt.store.add_cycle(cyc)
-    rt.store.set_suggestion(cid, "Kontor, Kalle")
+    rt.store.set_suggestion(cid, "Office, Sam")
     made = await report.async_build(hass, entry, "appliances", "day", "x", True)
     whole = json.dumps(made["report"], ensure_ascii=False)
-    assert "Kalle" not in whole and "Kontor" not in whole
+    assert "Sam" not in whole and "Office" not in whole
     learning = made["report"]["data"]["learning"]
     assert any(h["name"].startswith("device ") for h in learning["hints"])
-    assert "Diskmaskin" in whole                                  # the user's appliances are still named
+    assert "Dishwasher" in whole                                  # the user's appliances are still named
 
 
 @on
@@ -184,16 +184,34 @@ async def test_no_address_of_any_spelling_among_the_meter_values(hass, mock_mete
 async def test_the_mail_is_plain_text_from_top_to_bottom(hass, mock_meter, tmp_path):
     """1.22.3: the user sees what is sent, and support can read the ticket without a tool."""
     entry, rt = await _learning_home(hass, mock_meter, tmp_path)
-    made = await report.async_build(hass, entry, "appliances", "day", "Diskmaskinen kallas tvättmaskin", True)
+    made = await report.async_build(hass, entry, "appliances", "day", "The dishwasher is called a washing machine", True)
     body = parse_qs(urlparse(made["mailto"]).query)["body"][0]
     top = body
-    assert "Summary of the data:" in top and "Diskmaskin [named]" in top and "Events: " in top and "named by the user" in top
+    assert "Summary of the data:" in top and "Dishwasher [named]" in top and "Events: " in top and "named by the user" in top
     assert top.index("What happened:") < top.index("Summary of the data:")
     assert made["fits"] and len(made["mailto"]) <= report.MAILTO_MAX
-    for secret in (*_private(), "Villa Hemlig", entry.entry_id):
+    for secret in (*_private(), "Example House", entry.entry_id):
         assert secret not in top
     hidden = await report.async_build(hass, entry, "appliances", "day", "x", False)
-    assert "Diskmaskin" not in hidden["body"] and "appliance 1 [named]" in hidden["body"]
+    assert "Dishwasher" not in hidden["body"] and "appliance 1 [named]" in hidden["body"]
     file_text = hass.data[DOMAIN]["reports"][list(hass.data[DOMAIN]["reports"])[-1]][1]
     assert "as JSON for the developer" in file_text and '"schema": 1' in file_text
     assert report.decode(file_text)["product"] == "energy"          # the tool finds the JSON in the file
+
+
+@on
+async def test_the_shared_library_and_the_ai_task_are_in_the_report_without_names(hass, mock_meter, tmp_path):
+    from custom_components.cozify.energy import library_sync
+    entry, rt = await _learning_home(hass, mock_meter, tmp_path)
+    assert report._options({"ai_task_entity": "ai_task.my_private_task", "x": 1}) == {"ai_task": True, "x": 1}
+    assert report._options({"ai_task_entity": ""}) == {"ai_task": False}
+    made = await report.async_build(hass, entry, "appliances", "day", "x", False)
+    data = made["report"]["data"]
+    assert data["shared_library"]["state"] == "dormant" and data["shared_library"]["configured"] is False
+    assert data["shared_library"]["pull_on"] is False and data["shared_library"]["entries"] == 0
+    assert "ai_task_entity" not in data["options"]
+    assert "Shared library: read off, 0 entries in use, dormant, no repository set" in report.summary(made["report"])
+    # without the library (nothing loaded) the report just leaves it out
+    hass.data[DOMAIN].pop(library_sync.KEY)
+    gone = await report.async_build(hass, entry, "appliances", "day", "x", False)
+    assert gone["report"]["data"]["shared_library"] is None and "Shared library" not in report.summary(gone["report"])

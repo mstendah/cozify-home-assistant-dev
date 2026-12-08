@@ -22,7 +22,7 @@ REPORT = {"schema": 3, "product": "hub", "integration": {"version": "1.0.0"},
 
 
 def _marked(report=REPORT):
-    """The form of the Cozify HUB development builds: no marker lines, "Complete data:" and indented JSON."""
+    """The form of an earlier Cozify HUB report: no marker lines, "Complete data:" and indented JSON."""
     return "Subject: s\n\nWhat happened:\nfree words\n\nComplete data:\n" + textwrap.indent(json.dumps(report, indent=2), "  ") + "\n"
 
 
@@ -43,7 +43,7 @@ def test_the_packed_block_of_early_builds_is_read():
     assert tool.decode(text) == problem_report.decode(text) == REPORT
 
 
-def test_the_complete_data_form_of_the_hub_development_builds_is_read():
+def test_the_complete_data_form_of_an_earlier_hub_report_is_read():
     assert tool.decode(_marked()) == REPORT
     quoted = "".join(f"> {ln}\n" for ln in _marked().split("\n"))
     assert tool.decode(quoted) == REPORT
