@@ -84,17 +84,14 @@ def test_usage_pattern_describes_a_fridge_and_a_sauna():
     assert series.usage_pattern([(0, 600)], hour) is None
 
 
-async def test_fridge_from_temperature_is_derived_and_keeps_its_name(hass, mock_meter, tmp_path):
-    """1.17.1: it is not measured by a device, and its name is the sensor's, so there is nothing to rename."""
+async def test_fridge_from_temperature_is_derived_and_takes_a_name_of_your_own(hass, mock_meter, tmp_path):
+    """It is not measured by a device: the temperature sensor keeps its own name, the appliance takes yours."""
     mock_meter()
     entry = await _setup(hass, {"appliance_learning": True}, tmp_path)
     rt = entry.runtime_data.nilm
-    rt.thermal = {"Kylskåpet": {"entity": "sensor.f", "power_w": 40, "kwh": 0.2, "cost": None, "pattern": None,
-                                "running": False, "runs_today": 3}}
-    assert rt.source("Kylskåpet") == "derived"
-    rt.async_edit(name="Kylskåpet")
-    await hass.async_block_till_done()
-    assert hass.states.get("text.cozify_energy_new_appliance_name").state == "unavailable"
-    rt.async_edit(name=None)
+    rt.thermal = {"Fridge": {"entity": "sensor.f", "power_w": 40, "kwh": 0.2, "cost": None, "pattern": None,
+                             "running": False, "runs_today": 3}}
+    assert rt.source("Fridge") == "derived"
+    rt.async_edit(name="Fridge")
     await hass.async_block_till_done()
     assert hass.states.get("text.cozify_energy_new_appliance_name").state != "unavailable"

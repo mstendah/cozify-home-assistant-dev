@@ -26,7 +26,9 @@ if (!registered || registered.name !== "Cozify Energy") failures.push("the strat
 // every entity key dashboard.meters() sends; the views must read no other
 const KEYS = ["nilm_unknown", "nilm_last", "nilm_active", "nilm_today", "nilm_base", "nilm_status", "nilm_pick",
   "nilm_category", "nilm_edit", "nilm_period", "nilm_name", "nilm_edit_name", "nilm_label", "nilm_ignore", "nilm_skip",
-  "nilm_rename", "nilm_confirm", "nilm_forget", "nilm_choice_1", "nilm_choice_2", "nilm_choice_3"];
+  "nilm_rename", "nilm_confirm", "nilm_forget", "nilm_choice_1", "nilm_choice_2", "nilm_choice_3",
+  "nilm_make", "nilm_model", "nilm_type", "nilm_type_custom", "nilm_edit_make", "nilm_edit_model", "nilm_edit_type",
+  "nilm_edit_type_custom"];
 const source = (await import("node:fs")).readFileSync(file, "utf8");
 const TEXTS = (() => {
   const at = source.indexOf("const STR = {");

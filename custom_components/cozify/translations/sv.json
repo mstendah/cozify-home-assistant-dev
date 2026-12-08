@@ -679,6 +679,58 @@
           "month": "Månad",
           "year": "År"
         }
+      },
+      "nilm_type": {
+        "name": "Händelsens typ",
+        "state": {
+          "washing_machine": "Tvättmaskin",
+          "tumble_dryer": "Torktumlare",
+          "dishwasher": "Diskmaskin",
+          "oven": "Ugn",
+          "hob": "Spishäll",
+          "microwave_oven": "Mikrovågsugn",
+          "refrigerator": "Kylskåp",
+          "freezer": "Frys",
+          "coffee_machine": "Kaffemaskin",
+          "kettle": "Vattenkokare",
+          "toaster": "Brödrost",
+          "sauna_heater": "Bastuaggregat",
+          "ev_charger": "Elbilsladdare",
+          "air_heat_pump": "Luftvärmepump",
+          "water_heater": "Varmvattenberedare",
+          "floor_heating": "Golvvärme",
+          "electric_heater": "Elelement",
+          "tv": "TV",
+          "computer": "Dator",
+          "vacuum_cleaner": "Dammsugare",
+          "other": "Annat (skriv nedan)"
+        }
+      },
+      "nilm_edit_type": {
+        "name": "Apparatens typ",
+        "state": {
+          "washing_machine": "Tvättmaskin",
+          "tumble_dryer": "Torktumlare",
+          "dishwasher": "Diskmaskin",
+          "oven": "Ugn",
+          "hob": "Spishäll",
+          "microwave_oven": "Mikrovågsugn",
+          "refrigerator": "Kylskåp",
+          "freezer": "Frys",
+          "coffee_machine": "Kaffemaskin",
+          "kettle": "Vattenkokare",
+          "toaster": "Brödrost",
+          "sauna_heater": "Bastuaggregat",
+          "ev_charger": "Elbilsladdare",
+          "air_heat_pump": "Luftvärmepump",
+          "water_heater": "Varmvattenberedare",
+          "floor_heating": "Golvvärme",
+          "electric_heater": "Elelement",
+          "tv": "TV",
+          "computer": "Dator",
+          "vacuum_cleaner": "Dammsugare",
+          "other": "Annat (skriv nedan)"
+        }
       }
     },
     "text": {
@@ -687,6 +739,24 @@
       },
       "nilm_edit_name": {
         "name": "Apparatens nya namn"
+      },
+      "nilm_make": {
+        "name": "Händelsens märke"
+      },
+      "nilm_model": {
+        "name": "Händelsens modell"
+      },
+      "nilm_type_custom": {
+        "name": "Händelsens andra typ"
+      },
+      "nilm_edit_make": {
+        "name": "Apparatens märke"
+      },
+      "nilm_edit_model": {
+        "name": "Apparatens modell"
+      },
+      "nilm_edit_type_custom": {
+        "name": "Apparatens andra typ"
       }
     },
     "button": {
@@ -938,6 +1008,9 @@
     },
     "no_rule_source": {
       "message": "Ange regelns källkod eller sökvägen till en .py-fil."
+    },
+    "name_taken": {
+      "message": "Namnet används redan av en annan apparat."
     }
   },
   "issues": {

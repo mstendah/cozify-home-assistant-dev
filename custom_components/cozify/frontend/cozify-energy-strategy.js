@@ -59,7 +59,7 @@ const STR = {
     d_month: "This month", d_measured: "Measured by the device itself", d_derived: "Seen in its own temperature",
     d_named: "Named by you", d_guess: "A guess: confirm it if it is right", flow_base: "Always on",
     period_title: "Last 7 days and this month", p_week: "7 days", p_month: "Month",
-    p_none: "Collected from today on. Come back tomorrow.", per_total: "Total", fix_new: "New name", fix_rename: "Rename",
+    p_none: "Collected from today on. Come back tomorrow.", per_total: "Total", fix_new: "New name", fix_make: "Make", optional: "optional", fix_model: "Model", fix_type: "Type", fix_type_custom: "Other type", fix_hint: "Make and model help Cozify recognise it. Example: Miele, WMH 121 WPS.", fix_rename: "Rename",
     fix_confirm: "It is right", fix_remove: "Remove", fix_wrong: "Wrong or unknown",
     fix_wrong_q: "Is the guess wrong, or do you not know what this is? These events are asked about again, and this guess is not made for this kind of consumption any more.",
     fix_remove_q: "Remove this appliance? Its events are asked about again.",
@@ -110,7 +110,7 @@ const STR = {
     d_today: "I dag", d_week: "7 dagar", d_month: "Den här månaden", d_measured: "Mäts av enheten själv",
     d_derived: "Syns i sin egen temperatur", d_named: "Namngiven av dig", d_guess: "En gissning: bekräfta om den stämmer",
     flow_base: "Alltid på", period_title: "Senaste 7 dagarna och den här månaden", p_week: "7 dagar", p_month: "Månad",
-    p_none: "Samlas in från och med i dag. Titta igen i morgon.", per_total: "Totalt", fix_new: "Nytt namn",
+    p_none: "Samlas in från och med i dag. Titta igen i morgon.", per_total: "Totalt", fix_new: "Nytt namn", fix_make: "Märke", optional: "valfritt", fix_model: "Modell", fix_type: "Typ", fix_type_custom: "Annan typ", fix_hint: "Märke och modell hjälper Cozify att känna igen den. Exempel: Miele, WMH 121 WPS.",
     fix_rename: "Byt namn", fix_confirm: "Den stämmer", fix_remove: "Ta bort", fix_wrong: "Fel eller okänd",
     fix_wrong_q: "Är gissningen fel, eller vet du inte vad det här är? Händelserna frågas om igen, och den här gissningen görs inte längre för den här sortens förbrukning.",
     fix_remove_q: "Ta bort den här apparaten? Dess händelser frågas om igen.",
@@ -161,7 +161,7 @@ const STR = {
     d_now: "Nyt", d_today: "Tänään", d_week: "7 päivää", d_month: "Tämä kuukausi", d_measured: "Laite mittaa itse",
     d_derived: "Näkyy omassa lämpötilassaan", d_named: "Sinun nimeämäsi", d_guess: "Arvaus: vahvista, jos se on oikein",
     flow_base: "Aina päällä", period_title: "Viimeiset 7 päivää ja tämä kuukausi", p_week: "7 päivää", p_month: "Kuukausi",
-    p_none: "Kerätään tästä päivästä alkaen. Katso huomenna uudelleen.", per_total: "Yhteensä", fix_new: "Uusi nimi",
+    p_none: "Kerätään tästä päivästä alkaen. Katso huomenna uudelleen.", per_total: "Yhteensä", fix_new: "Uusi nimi", fix_make: "Merkki", optional: "valinnainen", fix_model: "Malli", fix_type: "Tyyppi", fix_type_custom: "Muu tyyppi", fix_hint: "Merkki ja malli auttavat Cozifyta tunnistamaan sen. Esimerkki: Miele, WMH 121 WPS.",
     fix_rename: "Nimeä uudelleen", fix_confirm: "Se on oikein", fix_remove: "Poista", fix_wrong: "Väärä tai tuntematon",
     fix_wrong_q: "Onko arvaus väärä, tai etkö tiedä mikä tämä on? Tapahtumista kysytään uudelleen, eikä tätä arvausta enää tehdä tällaiselle kulutukselle.",
     fix_remove_q: "Poistetaanko tämä laite? Sen tapahtumista kysytään uudelleen.",
@@ -514,8 +514,17 @@ function detailSection(e, l) {
       only(luxButton({ name: T(l, "fix_confirm"), icon: "mdi:check-decagram", rgb: "102,187,106", tap_action: press(e.nilm_confirm) }), `${src} === 'recognised'`),
       ...(e.nilm_edit_name ? [{ type: "conditional", conditions: [{ condition: "state", entity: e.nilm_edit_name, state_not: "unavailable" }],
         card: { type: "entities", show_header_toggle: false, entities: [{ entity: e.nilm_edit_name, name: T(l, "fix_new") }] } }] : []),
+      // make and model can be added to every appliance, also one that cannot be renamed (seen in its own temperature)
+      ...(e.nilm_edit_make ? [{ type: "conditional", conditions: [{ condition: "state", entity: e.nilm_edit_make, state_not: "unavailable" }],
+        card: { type: "entities", show_header_toggle: false, entities: [{ entity: e.nilm_edit_make, name: T(l, "fix_make") },
+          ...(e.nilm_edit_model ? [{ entity: e.nilm_edit_model, name: T(l, "fix_model") }] : [])] } }] : []),
+      ...(e.nilm_edit_type ? [{ type: "conditional", conditions: [{ condition: "state", entity: e.nilm_edit_type, state_not: "unavailable" }],
+        card: { type: "entities", show_header_toggle: false, entities: [{ entity: e.nilm_edit_type, name: T(l, "fix_type") }] } }] : []),
+      ...(e.nilm_edit_type && e.nilm_edit_type_custom ? [{ type: "conditional", conditions: [{ condition: "state", entity: e.nilm_edit_type, state: "other" }],
+        card: { type: "entities", show_header_toggle: false, entities: [{ entity: e.nilm_edit_type_custom, name: T(l, "fix_type_custom") }] } }] : []),
+      ...(e.nilm_edit_make ? [full({ type: "markdown", text_only: true, content: `<font color="gray">${T(l, "fix_hint")}</font>` })] : []),
       { type: "grid", columns: 2, square: false, cards: [
-        only(luxButton({ name: T(l, "fix_rename"), icon: "mdi:rename", rgb: "77,182,172", tap_action: press(e.nilm_rename) }), `(${mine} || ${src} === 'measured')`),
+        only(luxButton({ name: T(l, "fix_rename"), icon: "mdi:rename", rgb: "77,182,172", tap_action: press(e.nilm_rename) }), `(${mine} || ${src} === 'measured' || ${src} === 'derived')`),
         only(luxButton({ name: T(l, "fix_remove"), icon: "mdi:delete-outline", rgb: "239,83,80", tap_action: press(e.nilm_forget, T(l, "fix_remove_q")) }), `${src} === 'named'`),
         only(luxButton({ name: T(l, "fix_wrong"), icon: "mdi:close-octagon-outline", rgb: "239,83,80", tap_action: press(e.nilm_forget, T(l, "fix_wrong_q")) }), `${src} === 'recognised'`)] }] } });
   }
@@ -588,7 +597,12 @@ function luxAppliancesView(m, e, l, hass, sankey) {
     if (choices.length) naming.push({ type: "conditional", conditions: [ask],
       card: { type: "grid", columns: 1, square: false, cards: choices } });
     naming.push({ type: "conditional", conditions: [ask], card: { type: "entities", show_header_toggle: false,
-      entities: [{ entity: e.nilm_name, name: T(l, "q_other") }] } });
+      entities: [{ entity: e.nilm_name, name: T(l, "q_other") },
+        ...(e.nilm_make ? [{ entity: e.nilm_make, name: T(l, "fix_make") + " (" + T(l, "optional") + ")" }] : []),
+        ...(e.nilm_model ? [{ entity: e.nilm_model, name: T(l, "fix_model") + " (" + T(l, "optional") + ")" }] : []),
+        ...(e.nilm_type ? [{ entity: e.nilm_type, name: T(l, "fix_type") + " (" + T(l, "optional") + ")" }] : []),
+        ...(e.nilm_type && e.nilm_type_custom ? [{ type: "conditional", conditions: [{ entity: e.nilm_type, state: "other" }, { entity: e.nilm_name, state_not: "" }],
+          row: { entity: e.nilm_type_custom, name: T(l, "fix_type_custom") } }] : [])] } });
     naming.push({ type: "conditional", conditions: [ask, { condition: "state", entity: e.nilm_name, state_not: "" }],
       card: luxButton({ name: T(l, "q_save"), icon: "mdi:content-save", rgb: "77,182,172", tap_action: press(e.nilm_label) }) });
     naming.push({ type: "conditional", conditions: [ask], card: { type: "grid", columns: 2, square: false, cards: [
@@ -629,7 +643,11 @@ function appliancesView(m, e, l, lux, hass, sankey) {
       naming.push({ type: "entities", show_header_toggle: false, entities: [
         { entity: e.nilm_pick, name: T(l, "pick") },
         { entity: e.nilm_name, name: T(l, "name") },
-        { entity: e.nilm_category, name: T(l, "category") }] });
+        { entity: e.nilm_category, name: T(l, "category") },
+        ...(e.nilm_type ? [{ entity: e.nilm_type, name: T(l, "fix_type") + " (" + T(l, "optional") + ")" }] : []),
+        ...(e.nilm_type_custom ? [{ entity: e.nilm_type_custom, name: T(l, "fix_type_custom") }] : []),
+        ...(e.nilm_make ? [{ entity: e.nilm_make, name: T(l, "fix_make") + " (" + T(l, "optional") + ")" }] : []),
+        ...(e.nilm_model ? [{ entity: e.nilm_model, name: T(l, "fix_model") + " (" + T(l, "optional") + ")" }] : [])] });
       const press = (id) => ({ action: "perform-action", perform_action: "button.press", target: { entity_id: id } });
       naming.push(grid2(lux ? [
         luxButton({ name: T(l, "do_name"), icon: "mdi:tag-check", rgb: "77,182,172", tap_action: press(e.nilm_label) }),

@@ -90,6 +90,24 @@
    "original_name": "Appliance to change",
    "platform": "select"
   },
+  "nilm_edit_make": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "text.cozify_energy_appliance_make",
+   "friendly_name": "Cozify Energy Appliance make",
+   "options": [],
+   "original_name": "Appliance make",
+   "platform": "text"
+  },
+  "nilm_edit_model": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "text.cozify_energy_appliance_model",
+   "friendly_name": "Cozify Energy Appliance model",
+   "options": [],
+   "original_name": "Appliance model",
+   "platform": "text"
+  },
   "nilm_edit_name": {
    "device_class": null,
    "entity_category": null,
@@ -97,6 +115,46 @@
    "friendly_name": "Cozify Energy New appliance name",
    "options": [],
    "original_name": "New appliance name",
+   "platform": "text"
+  },
+  "nilm_edit_type": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "select.cozify_energy_appliance_type",
+   "friendly_name": "Cozify Energy Appliance type",
+   "options": [
+    "washing_machine",
+    "tumble_dryer",
+    "dishwasher",
+    "oven",
+    "hob",
+    "microwave_oven",
+    "refrigerator",
+    "freezer",
+    "coffee_machine",
+    "kettle",
+    "toaster",
+    "sauna_heater",
+    "ev_charger",
+    "air_heat_pump",
+    "water_heater",
+    "floor_heating",
+    "electric_heater",
+    "tv",
+    "computer",
+    "vacuum_cleaner",
+    "other"
+   ],
+   "original_name": "Appliance type",
+   "platform": "select"
+  },
+  "nilm_edit_type_custom": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "text.cozify_energy_appliance_other_type",
+   "friendly_name": "Cozify Energy Appliance other type",
+   "options": [],
+   "original_name": "Appliance other type",
    "platform": "text"
   },
   "nilm_forget": {
@@ -134,6 +192,24 @@
    "options": [],
    "original_name": "Last appliance event",
    "platform": "sensor"
+  },
+  "nilm_make": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "text.cozify_energy_event_make",
+   "friendly_name": "Cozify Energy Event make",
+   "options": [],
+   "original_name": "Event make",
+   "platform": "text"
+  },
+  "nilm_model": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "text.cozify_energy_event_model",
+   "friendly_name": "Cozify Energy Event model",
+   "options": [],
+   "original_name": "Event model",
+   "platform": "text"
   },
   "nilm_name": {
    "device_class": null,
@@ -203,6 +279,46 @@
    "options": [],
    "original_name": "Consumption today",
    "platform": "sensor"
+  },
+  "nilm_type": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "select.cozify_energy_event_type",
+   "friendly_name": "Cozify Energy Event type",
+   "options": [
+    "washing_machine",
+    "tumble_dryer",
+    "dishwasher",
+    "oven",
+    "hob",
+    "microwave_oven",
+    "refrigerator",
+    "freezer",
+    "coffee_machine",
+    "kettle",
+    "toaster",
+    "sauna_heater",
+    "ev_charger",
+    "air_heat_pump",
+    "water_heater",
+    "floor_heating",
+    "electric_heater",
+    "tv",
+    "computer",
+    "vacuum_cleaner",
+    "other"
+   ],
+   "original_name": "Event type",
+   "platform": "select"
+  },
+  "nilm_type_custom": {
+   "device_class": null,
+   "entity_category": null,
+   "entity_id": "text.cozify_energy_event_other_type",
+   "friendly_name": "Cozify Energy Event other type",
+   "options": [],
+   "original_name": "Event other type",
+   "platform": "text"
   },
   "nilm_unknown": {
    "device_class": null,

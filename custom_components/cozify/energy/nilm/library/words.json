@@ -1,5 +1,5 @@
 {
-  "_comment": "How a free description of an appliance is understood, in Swedish, Finnish and English. Data only: add a word here and the next description that uses it is understood. 'kinds' maps words to a starter signature in seed.json; a word must match the start of a word in the text.",
+  "_comment": "How a free description of an appliance is understood, in Swedish, Finnish and English. Data only: add a word here and the next description that uses it is understood. 'kinds' maps words to a starter signature in seed.json; a word must match the start of a word in the text. 'types' maps words to one of the fixed appliance types (appliance_types.py), the first type with a matching word wins.",
   "version": 1,
   "kinds": {
     "dryer": [
@@ -193,5 +193,118 @@
     "minuuttia": 60,
     "minute": 60,
     "minutes": 60
+  },
+  "types": {
+    "washing_machine": [
+      "tvättmaskin",
+      "pesukone",
+      "washing machine",
+      "washer"
+    ],
+    "tumble_dryer": [
+      "torktumlare",
+      "kuivausrumpu",
+      "tumble",
+      "dryer"
+    ],
+    "dishwasher": [
+      "diskmaskin",
+      "astianpesu",
+      "tiskikone",
+      "dishwasher"
+    ],
+    "oven": [
+      "ugn",
+      "uuni",
+      "oven"
+    ],
+    "hob": [
+      "spis",
+      "häll",
+      "liesi",
+      "keittotaso",
+      "hob",
+      "cooktop"
+    ],
+    "microwave_oven": [
+      "mikro",
+      "microwave"
+    ],
+    "refrigerator": [
+      "kylskåp",
+      "jääkaappi",
+      "fridge",
+      "refrigerator"
+    ],
+    "freezer": [
+      "frys",
+      "pakastin",
+      "freezer"
+    ],
+    "coffee_machine": [
+      "kaffe",
+      "kahvi",
+      "coffee"
+    ],
+    "kettle": [
+      "vattenkokare",
+      "vedenkeitin",
+      "kettle"
+    ],
+    "toaster": [
+      "brödrost",
+      "leivänpaahdin",
+      "toaster"
+    ],
+    "sauna_heater": [
+      "bastu",
+      "kiuas",
+      "sauna"
+    ],
+    "ev_charger": [
+      "laddbox",
+      "wallbox",
+      "elbil",
+      "latausasema",
+      "charger"
+    ],
+    "air_heat_pump": [
+      "luftvärmepump",
+      "ilmalämpöpumppu",
+      "heat pump",
+      "värmepump"
+    ],
+    "water_heater": [
+      "varmvatten",
+      "lämminvesi",
+      "water heater",
+      "boiler"
+    ],
+    "floor_heating": [
+      "golvvärme",
+      "lattialämmitys",
+      "floor heating"
+    ],
+    "electric_heater": [
+      "element",
+      "patteri",
+      "radiator",
+      "heater"
+    ],
+    "tv": [
+      "tv",
+      "televis"
+    ],
+    "computer": [
+      "dator",
+      "tietokone",
+      "computer",
+      "pc"
+    ],
+    "vacuum_cleaner": [
+      "dammsug",
+      "imuri",
+      "vacuum"
+    ]
   }
 }

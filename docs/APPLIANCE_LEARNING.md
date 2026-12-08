@@ -217,6 +217,8 @@ Not implemented yet.
 
 Pick the event in *Event To Name*, check or write the name in *Appliance Name*, choose a *Category* and press *Name Event* (or *Ignore Event*). The ready-made dashboard shows these on the *Appliances* tab. Give the same name to the same appliance even if the power differs.
 
+Optionally say what kind of appliance it is: *Event Type* (washing machine, tumble dryer, dishwasher, oven, hob, microwave oven, refrigerator, freezer, coffee machine, kettle, toaster, sauna heater, EV charger, air heat pump, water heater, floor heating, electric heater, TV, computer, vacuum cleaner or other), or type your own in *Event Other Type*, and its make and model in *Event Make* and *Event Model*. A type, when given, decides the group (the icon) of the appliance; *Appliance Category* keeps its eight groups and is used when no type is given. The same fields are on the appliance you pick under *Appliance To Change* (*Appliance Type*, *Appliance Make*, *Appliance Model*, *Appliance Other Type*), where an appliance seen in its own temperature (a fridge or freezer) can also be renamed. Make, model and type stay in this installation and are kept with the descriptions under *Configure → Tell about an appliance*; nothing is sent anywhere.
+
 
 ## Knowledge is data, not code
 

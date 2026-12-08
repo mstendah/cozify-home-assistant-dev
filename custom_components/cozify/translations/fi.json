@@ -679,6 +679,58 @@
           "month": "Kuukausi",
           "year": "Vuosi"
         }
+      },
+      "nilm_type": {
+        "name": "Tapahtuman tyyppi",
+        "state": {
+          "washing_machine": "Pesukone",
+          "tumble_dryer": "Kuivausrumpu",
+          "dishwasher": "Astianpesukone",
+          "oven": "Uuni",
+          "hob": "Keittotaso",
+          "microwave_oven": "Mikroaaltouuni",
+          "refrigerator": "Jääkaappi",
+          "freezer": "Pakastin",
+          "coffee_machine": "Kahvinkeitin",
+          "kettle": "Vedenkeitin",
+          "toaster": "Leivänpaahdin",
+          "sauna_heater": "Kiuas",
+          "ev_charger": "Sähköauton latauspiste",
+          "air_heat_pump": "Ilmalämpöpumppu",
+          "water_heater": "Lämminvesivaraaja",
+          "floor_heating": "Lattialämmitys",
+          "electric_heater": "Sähköpatteri",
+          "tv": "TV",
+          "computer": "Tietokone",
+          "vacuum_cleaner": "Imuri",
+          "other": "Muu (kirjoita alle)"
+        }
+      },
+      "nilm_edit_type": {
+        "name": "Laitteen tyyppi",
+        "state": {
+          "washing_machine": "Pesukone",
+          "tumble_dryer": "Kuivausrumpu",
+          "dishwasher": "Astianpesukone",
+          "oven": "Uuni",
+          "hob": "Keittotaso",
+          "microwave_oven": "Mikroaaltouuni",
+          "refrigerator": "Jääkaappi",
+          "freezer": "Pakastin",
+          "coffee_machine": "Kahvinkeitin",
+          "kettle": "Vedenkeitin",
+          "toaster": "Leivänpaahdin",
+          "sauna_heater": "Kiuas",
+          "ev_charger": "Sähköauton latauspiste",
+          "air_heat_pump": "Ilmalämpöpumppu",
+          "water_heater": "Lämminvesivaraaja",
+          "floor_heating": "Lattialämmitys",
+          "electric_heater": "Sähköpatteri",
+          "tv": "TV",
+          "computer": "Tietokone",
+          "vacuum_cleaner": "Imuri",
+          "other": "Muu (kirjoita alle)"
+        }
       }
     },
     "text": {
@@ -687,6 +739,24 @@
       },
       "nilm_edit_name": {
         "name": "Laitteen uusi nimi"
+      },
+      "nilm_make": {
+        "name": "Tapahtuman merkki"
+      },
+      "nilm_model": {
+        "name": "Tapahtuman malli"
+      },
+      "nilm_type_custom": {
+        "name": "Tapahtuman muu tyyppi"
+      },
+      "nilm_edit_make": {
+        "name": "Laitteen merkki"
+      },
+      "nilm_edit_model": {
+        "name": "Laitteen malli"
+      },
+      "nilm_edit_type_custom": {
+        "name": "Laitteen muu tyyppi"
       }
     },
     "button": {
@@ -938,6 +1008,9 @@
     },
     "no_rule_source": {
       "message": "Anna säännön lähdekoodi tai .py-tiedoston polku."
+    },
+    "name_taken": {
+      "message": "Nimi on jo toisen laitteen käytössä."
     }
   },
   "issues": {

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from homeassistant.components.select import SelectEntity
 
-from .naming import CATEGORIES, NONE, NamingEntity, event_option, runtime_of
+from .naming import CATEGORIES, NONE, TYPE_KEYS, NamingEntity, event_option, runtime_of
 
 # Actions change the shared appliance learning state: one at a time
 PARALLEL_UPDATES = 1
@@ -18,7 +18,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities([
         EventSelect(entry, rt, "nilm_pick", "mdi:help-circle-outline"),
         CategorySelect(entry, rt, "nilm_category", "mdi:shape-outline"),
+        TypeSelect(entry, rt, "nilm_type", "mdi:shape-outline"),
         EditSelect(entry, rt, "nilm_edit", "mdi:pencil"),
+        EditTypeSelect(entry, rt, "nilm_edit_type", "mdi:shape-outline"),
         PeriodSelect(entry, rt, "nilm_period", "mdi:calendar-range"),
     ])
 
@@ -95,7 +97,7 @@ class EditSelect(NamingEntity, SelectEntity):
     async def async_select_option(self, option: str) -> None:
         # picking the same appliance again closes its details
         same = option == self._rt.editing.get("name")
-        self._rt.async_edit(name=None if option == NONE or same else option, new="")
+        self._rt.async_pick_edit(None if option == NONE or same else option)
 
 
 class CategorySelect(NamingEntity, SelectEntity):
@@ -110,6 +112,40 @@ class CategorySelect(NamingEntity, SelectEntity):
 
     async def async_select_option(self, option: str) -> None:
         self._rt.async_set_naming(category=option)
+
+
+class TypeSelect(NamingEntity, SelectEntity):
+    """The type of the event being named (washing machine, oven ...), optional. A type that is not in the list
+    is typed in the field below it. The type, when given, decides the group of the appliance (its icon)."""
+
+    _attr_options = TYPE_KEYS
+
+    @property
+    def current_option(self) -> str:
+        kind = self._rt.naming.get("type") or "other"
+        return kind if kind in TYPE_KEYS else "other"
+
+    async def async_select_option(self, option: str) -> None:
+        self._rt.async_set_naming(type=option)
+
+
+class EditTypeSelect(NamingEntity, SelectEntity):
+    """The type of the appliance picked for a change. A type that is not in the list is typed in the field
+    below it. Only an appliance you named yourself changes its icon."""
+
+    _attr_options = TYPE_KEYS
+
+    @property
+    def available(self) -> bool:
+        return super().available and bool(self._rt.editing.get("name"))
+
+    @property
+    def current_option(self) -> str:
+        kind = self._rt.editing.get("type")
+        return kind if kind in TYPE_KEYS else "other"
+
+    async def async_select_option(self, option: str) -> None:
+        self._rt.async_edit(type=option)
 
 
 class PeriodSelect(NamingEntity, SelectEntity):

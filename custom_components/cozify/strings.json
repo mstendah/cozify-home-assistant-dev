@@ -679,6 +679,58 @@
           "month": "Month",
           "year": "Year"
         }
+      },
+      "nilm_type": {
+        "name": "Event type",
+        "state": {
+          "washing_machine": "Washing machine",
+          "tumble_dryer": "Tumble dryer",
+          "dishwasher": "Dishwasher",
+          "oven": "Oven",
+          "hob": "Hob",
+          "microwave_oven": "Microwave oven",
+          "refrigerator": "Refrigerator",
+          "freezer": "Freezer",
+          "coffee_machine": "Coffee machine",
+          "kettle": "Kettle",
+          "toaster": "Toaster",
+          "sauna_heater": "Sauna heater",
+          "ev_charger": "EV charger",
+          "air_heat_pump": "Air heat pump",
+          "water_heater": "Water heater",
+          "floor_heating": "Floor heating",
+          "electric_heater": "Electric heater",
+          "tv": "TV",
+          "computer": "Computer",
+          "vacuum_cleaner": "Vacuum cleaner",
+          "other": "Other (type it below)"
+        }
+      },
+      "nilm_edit_type": {
+        "name": "Appliance type",
+        "state": {
+          "washing_machine": "Washing machine",
+          "tumble_dryer": "Tumble dryer",
+          "dishwasher": "Dishwasher",
+          "oven": "Oven",
+          "hob": "Hob",
+          "microwave_oven": "Microwave oven",
+          "refrigerator": "Refrigerator",
+          "freezer": "Freezer",
+          "coffee_machine": "Coffee machine",
+          "kettle": "Kettle",
+          "toaster": "Toaster",
+          "sauna_heater": "Sauna heater",
+          "ev_charger": "EV charger",
+          "air_heat_pump": "Air heat pump",
+          "water_heater": "Water heater",
+          "floor_heating": "Floor heating",
+          "electric_heater": "Electric heater",
+          "tv": "TV",
+          "computer": "Computer",
+          "vacuum_cleaner": "Vacuum cleaner",
+          "other": "Other (type it below)"
+        }
       }
     },
     "text": {
@@ -687,6 +739,24 @@
       },
       "nilm_edit_name": {
         "name": "New appliance name"
+      },
+      "nilm_make": {
+        "name": "Event make"
+      },
+      "nilm_model": {
+        "name": "Event model"
+      },
+      "nilm_type_custom": {
+        "name": "Event other type"
+      },
+      "nilm_edit_make": {
+        "name": "Appliance make"
+      },
+      "nilm_edit_model": {
+        "name": "Appliance model"
+      },
+      "nilm_edit_type_custom": {
+        "name": "Appliance other type"
       }
     },
     "button": {
@@ -938,6 +1008,9 @@
     },
     "no_rule_source": {
       "message": "Give the rule source code, or the path of a .py file."
+    },
+    "name_taken": {
+      "message": "That name is already used by another appliance."
     }
   },
   "issues": {
