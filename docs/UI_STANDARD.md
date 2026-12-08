@@ -1,14 +1,15 @@
 # Cozify dashboard UI standard
 
 The Cozify dashboards look and behave the same where they show the same kind of thing. The Cozify HUB dashboard
-(`custom:cozify-hub`) follows this page in full; the Cozify HAN and appliance learning dashboards are brought in
-line with it. When a generic change is made to the look of one dashboard, the same change is made to the others.
+(`custom:cozify-hub`), the Cozify HAN dashboard (`custom:cozify-han`) and the appliance learning dashboard
+(`custom:cozify-energy`) all follow this page. When a generic change is made to the look of one dashboard, the same
+change is made to the others.
 
 ## Tabs and language
 
 - Tab labels are text. With six tabs or more every tab gets an icon instead (the name stays as its label), so that the
   tab bar fits a phone. The rule is by count, so all tabs of a dashboard look alike.
-- View paths are English (`home`, `sensors`, `rules`, `technology`, `diagnostics`, `settings`), whatever the language.
+- View paths are English (`home` or `overview`, `sensors`, `cost`, `appliances`, `learning`, `rules`, `technology`, `diagnostics`, `settings`), whatever the language.
 - Everything shown follows the language of Home Assistant (`hass.locale.language`; English when it is not offered).
   There is no language setting of the dashboard's own, and a stored dashboard language is ignored. Names the user
   typed, and names the device gives, stay as they are.

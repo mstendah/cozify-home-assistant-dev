@@ -67,6 +67,18 @@ const hassOf = (language, meters) => ({ language, locale: { language }, states, 
   callWS: async () => ({ meters }) });
 const allText = (out) => JSON.stringify(out);
 
+// docs/UI_STANDARD.md: the Settings view has the More section with Change settings, Report a problem (when the
+// integration offers it) and Notices and repairs, each navigating, and the notes under the cards
+function checkSettings(view, language, where, report) {
+  const t = TEXTS[language], text = allText(view);
+  if (view.path !== "settings" || view.title !== t.settings) failures.push(`${where}: the last view is not Settings (${view.path}, ${view.title})`);
+  for (const key of ["set_more", "set_configure", "set_repairs", "set_note", "disclaimer"]) {
+    if (!text.includes(JSON.stringify(t[key]).slice(1, -1))) failures.push(`${where}: Settings lacks ${key}`);
+  }
+  if (text.includes(JSON.stringify(t.set_report).slice(1, -1)) !== report) failures.push(`${where}: Report a problem ${report ? "missing" : "shown"}`);
+  if (!text.includes("/config/repairs") || !text.includes("/config/integrations/integration/cozify")) failures.push(`${where}: Settings links do not navigate`);
+}
+
 for (const language of ["en", "fi", "sv"]) {
   for (const luxury of [true, false]) {
     for (const advanced of [true, false]) {
@@ -75,9 +87,11 @@ for (const language of ["en", "fi", "sv"]) {
         const where = `${language}/${luxury ? "lux" : "plain"}/${advanced ? "advanced" : "basic"}/${label}`;
         const out = await strategy.generate({ advanced, luxury, language }, hassOf(language, [meter]));
         const paths = out.views.map((v) => v.path);
-        const want = advanced ? ["appliances", "learning"] : ["appliances"];
+        const want = advanced ? ["appliances", "learning", "settings"] : ["appliances", "settings"];   // Settings is always last
         if (paths.join() !== want.join()) failures.push(`${where}: views ${paths.join(", ")}, expected ${want.join(", ")}`);
         if (out.title !== "Cozify Energy") failures.push(`${where}: title ${out.title}`);
+        checkSettings(out.views[out.views.length - 1], language, where, true);
+        if (out.views.some((v) => v.icon)) failures.push(`${where}: tab icons with fewer than six tabs`);
         if (label === "elsewhere" && !allText(out.views).includes(TEXTS[language].learning_elsewhere)) failures.push(`${where}: no learning_elsewhere text`);
         if (/cozify_han_|__cozifyHan|integration\/cozify_han/.test(allText(out))) failures.push(`${where}: a cozify_han reference left in the dashboard`);
         walk(out, where);
@@ -87,6 +101,26 @@ for (const language of ["en", "fi", "sv"]) {
   // no entry at all
   const none = await strategy.generate({ language }, hassOf(language, []));
   if (!allText(none.views).includes("→ Cozify")) failures.push(`${language}: no_meter text does not point to Cozify`);
+}
+// The dashboard has no language of its own: a stored one is ignored, Home Assistant's language is followed
+// and English is the fallback when it is not offered.
+for (const [stored, locale, want] of [["fi", "sv", "sv"], ["sv", "fi", "fi"], ["fi", "de", "en"], ["xx", "en", "en"], [undefined, "sv-FI", "sv"]]) {
+  const out = await strategy.generate({ advanced: true, language: stored }, hassOf(locale, [meterOf()]));
+  const last = out.views[out.views.length - 1];
+  if (last.title !== TEXTS[want].settings) failures.push(`stored ${stored} with Home Assistant in ${locale}: Settings is "${last.title}", expected "${TEXTS[want].settings}"`);
+  if (out.views[0].title !== TEXTS[want].appliances) failures.push(`stored ${stored} with Home Assistant in ${locale}: first tab "${out.views[0].title}"`);
+}
+if (/opt_language|config\.language/.test(source)) failures.push("the strategy still has a dashboard language option");
+if (source.includes('name: "language"')) failures.push("the strategy editor still offers a language");
+// icons instead of names from six tabs, by count (the function is taken from the strategy as it is)
+{
+  const at = source.indexOf("const TAB_ICONS");
+  const tabIcons = new Function(source.slice(at, source.indexOf("\n}\n", source.indexOf("function tabIcons", at)) + 3) + "\nreturn tabIcons;")();
+  const make = (n) => Array.from({ length: n }, (_, i) => ({ path: i === n - 1 ? "settings" : `v${i}`, title: `t${i}` }));
+  const five = make(5), six = make(6);
+  tabIcons(five); tabIcons(six);
+  if (five.some((v) => v.icon)) failures.push("tab icons with five tabs");
+  if (six.some((v) => !v.icon) || six[5].icon !== "mdi:tune-variant" || six[5].title !== "t5") failures.push("six tabs: every tab should have an icon and keep its name");
 }
 // Several houses: every navigate action must open a view that exists (the paths carry a per-house prefix).
 for (const luxury of [true, false]) {
@@ -113,10 +147,11 @@ for (const luxury of [true, false]) {
   walk(out, `two houses/${luxury ? "lux" : "plain"}`);
   if (!checked) failures.push("two houses: no navigate action inside the dashboard found");
   if (![...paths].some((p) => p.endsWith("-learning"))) failures.push("two houses: no per-house learning view");
-  if (out.views.length !== 4) failures.push(`two houses: ${out.views.length} views, expected 4`);
+  if (out.views.length !== 6) failures.push(`two houses: ${out.views.length} views, expected 6`);
+  if (![...paths].some((p) => p.endsWith("-settings"))) failures.push("two houses: no per-house settings view");
   // without advanced there is nothing to link to
   const basic = await strategy.generate({ advanced: false, luxury, language: "en" }, hassOf("en", meters));
-  if (basic.views.length !== 2) failures.push(`two houses, basic: ${basic.views.length} views, expected 2`);
+  if (basic.views.length !== 4) failures.push(`two houses, basic: ${basic.views.length} views, expected 4`);
   walk(basic, `two houses basic/${luxury ? "lux" : "plain"}`);
 }
 // the texts: the same keys in every language

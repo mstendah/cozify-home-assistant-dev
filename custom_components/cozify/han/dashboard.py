@@ -58,6 +58,7 @@ def meters(hass: HomeAssistant) -> list[dict]:
             "test": bool(options.get("test_device")),
             "report": PROBLEM_REPORT,
             "sse": bool(options.get("prefer_sse", DEFAULT_PREFER_SSE)),
+            "advanced": bool(options.get("dashboard_advanced")),        # the switch on the Settings tab
             "pricing": {"configured": pricing.configured, "tariffs": pricing.transfer_type != FLAT,
                         "low": pricing.price_low, "high": pricing.price_high, "cheap_hours": pricing.cheap_hours},
             "entities": ents,

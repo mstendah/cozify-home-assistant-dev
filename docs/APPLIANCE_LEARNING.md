@@ -121,8 +121,11 @@ strategy:
   type: custom:cozify-energy
   advanced: false   # true adds the Learning view: learning from history, the meter, statistics
   luxury: true      # glowing cards when button-card (Marketplace) is installed
-  language: en      # en, fi or sv; leave out to follow Home Assistant
 ```
+
+The dashboard follows the language of Home Assistant (English when it is not offered); it has no language setting of
+its own, and one stored by an earlier version is ignored. Its last tab, **Settings**, links to *Change settings*,
+*Report a problem* and *Notices and repairs*.
 
 ## Troubleshooting
 

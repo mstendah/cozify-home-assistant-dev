@@ -277,3 +277,19 @@ async def test_the_appliances_found_are_listed_and_the_lost_ones_left_out(hass, 
     hass.states.async_set(found.entity_id, "off")
     hass.states.async_set(lost.entity_id, "unavailable")
     assert meters(hass)[0]["appliances"] == [found.entity_id]
+
+
+def test_the_strategy_follows_the_ui_standard():
+    from pathlib import Path
+
+    from custom_components.cozify.energy import dashboard
+
+    js = (Path(dashboard.__file__).parent.parent / "frontend" / dashboard.JS_FILE).read_text(encoding="utf-8")
+    # the language is Home Assistant's: no option of our own, a stored one is ignored
+    assert "opt_language" not in js and "config.language" not in js and 'name: "language"' not in js
+    assert "hass.locale.language" in js
+    # tabs: the paths are English, Settings is last, icons only from six tabs
+    assert "if (views.length < 6) return;" in js
+    for path in ("appliances", "learning", "settings"):
+        assert f'path: "{path}"' in js
+    assert js.index("views.push(settingsView(m, e, l, lux));") > js.index("views.push(learningView(m, e, l, lux))")

@@ -72,10 +72,14 @@ want to edit it by hand. Its options are in the dashboard's raw configuration:
 ```yaml
 strategy:
   type: custom:cozify-han
-  advanced: false   # true adds the Technology and Diagnostics tabs
+  advanced: false   # true adds the Technology and Diagnostics tabs (the switch on the Settings tab does too)
   luxury: true      # glowing cards when button-card (Marketplace) is installed
-  language: en      # en, fi or sv; leave out to follow Home Assistant
 ```
+
+The dashboard follows the language of Home Assistant (English when it is not offered); it has no language setting of
+its own, and one stored by an earlier version is ignored. The last tab, **Settings**, is always shown: the switches
+*Advanced view* and *Live stream*, the two alarms with their limits, and the links *Change settings*, *Report a
+problem* and *Notices and repairs*. The tabs are named in text; with six or more tabs they get icons instead.
 
 ## Alarms
 

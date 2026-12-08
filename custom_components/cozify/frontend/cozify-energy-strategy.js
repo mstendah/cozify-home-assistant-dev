@@ -15,7 +15,6 @@
  *                     learning from history)
  *   luxury:   true    glowing cards when button-card is installed (from the Marketplace);
  *                     built-in cards otherwise
- *   language:         sv, fi or en; empty follows Home Assistant
  *   entry_id:         which entry (meter), when there are several
  *
  * The entities are looked up with the websocket command cozify/energy_dashboard,
@@ -47,7 +46,7 @@ const STR = {
     mirror: "the meter itself", no_metered: "No metered devices found.", hints: "Hints", phase_short: "phase",
     no_meter: "Add appliance learning under Settings → Devices & services → Cozify first.", opt_advanced: "Advanced: the Learning tab",
     opt_luxury: "Luxury cards (needs button-card from the Marketplace)", opt_entry_id: "Meter",
-    opt_language: "Language (empty: same as Home Assistant)", when: "When", suggestion: "Suggestion", q_title: "What was it?",
+    when: "When", suggestion: "Suggestion", q_title: "What was it?",
     u_title: "How it is used", u_runs: "Runs about {0} times a day", u_runs_rare: "Has run {0} times in two weeks",
     u_len: "for about {0} each time", u_every: "about every {0}", u_power: "draws about {0}", u_phase1: "on one phase",
     u_phaseN: "on {0} phases", u_instant: "starts at full power at once", u_ramps: "ramps up slowly",
@@ -68,6 +67,11 @@ const STR = {
     q_times: "This has happened {0} times lately. Name it once and all of them are named.", q_tap: "Tap what it was:",
     q_other: "Something else? Write its name", q_save: "Save name", q_later: "Ask me later", q_never: "Never ask about this",
     q_done: "All caught up. New events show up here when something unknown starts.", q_phase1: "one phase", q_phaseN: "{0} phases",
+    settings: "Settings", set_more: "More",
+    set_configure: "Change settings", set_configure_d: "House and rooms, household, learning, entity names",
+    set_report: "Report a problem", set_report_d: "A finished mail to support",
+    set_repairs: "Notices and repairs", set_repairs_d: "Things that need your attention",
+    set_note: "The settings of appliance learning are in Change settings. Changing them reloads the integration for a moment.",
     disclaimer: "Cozify supports this integration on a best-effort basis. It is a contribution to the ecosystem by Cozify and open to the community for further development.",
     today_flow: "Where the electricity went today", flow_title: "Where it went", flow_week: "7 days", flow_month: "Month",
     flow_unknown: "Not identified", flow_known: "identified", flow_none: "No consumption measured yet today", flow_total: "Today",
@@ -98,7 +102,7 @@ const STR = {
     mirror: "mätaren själv", no_metered: "Inga effektmätta enheter hittade.", hints: "Ledtrådar", phase_short: "fas",
     no_meter: "Lägg först till appinlärningen under Inställningar → Enheter och tjänster → Cozify.",
     opt_advanced: "Avancerat: fliken Inlärning", opt_luxury: "Lyxkort (kräver button-card från Marketplace)",
-    opt_entry_id: "Mätare", opt_language: "Språk (tomt: samma som Home Assistant)", when: "När", suggestion: "Förslag",
+    opt_entry_id: "Mätare", when: "När", suggestion: "Förslag",
     q_title: "Vad var det?", u_title: "Så används den", u_runs: "Går ungefär {0} gånger per dygn",
     u_runs_rare: "Har gått {0} gånger på två veckor", u_len: "i ungefär {0} åt gången", u_every: "ungefär var {0}",
     u_power: "drar ungefär {0}", u_phase1: "på en fas", u_phaseN: "på {0} faser", u_instant: "startar på full effekt direkt",
@@ -119,6 +123,11 @@ const STR = {
     q_times: "Det här har hänt {0} gånger på sistone. Döp det en gång, så får alla namnet.", q_tap: "Tryck på vad det var:",
     q_other: "Något annat? Skriv namnet", q_save: "Spara namn", q_later: "Fråga senare", q_never: "Fråga aldrig om detta",
     q_done: "Allt är besvarat. Nya händelser visas här när något okänt startar.", q_phase1: "en fas", q_phaseN: "{0} faser",
+    settings: "Inställningar", set_more: "Mer",
+    set_configure: "Ändra inställningar", set_configure_d: "Hus och rum, hushåll, inlärning, entitetsnamn",
+    set_report: "Rapportera ett fel", set_report_d: "Ett färdigt mejl till supporten",
+    set_repairs: "Meddelanden och reparationer", set_repairs_d: "Sådant som behöver din uppmärksamhet",
+    set_note: "Apparatinlärningens inställningar finns under Ändra inställningar. När du ändrar dem laddas integrationen om en kort stund.",
     disclaimer: "Cozify stöder den här integrationen i mån av möjlighet. Den är ett bidrag till ekosystemet från Cozify och är öppen för gemenskapen att utveckla vidare.",
     today_flow: "Vart elen gick i dag", flow_title: "Vart elen gick", flow_week: "7 dagar", flow_month: "Månad",
     flow_unknown: "Inte identifierat", flow_known: "identifierat", flow_none: "Ingen förbrukning uppmätt ännu i dag",
@@ -149,7 +158,7 @@ const STR = {
     subtracting: "vähennetään", learning_n: "oppii", mirror: "mittari itse", no_metered: "Tehoa mittaavia laitteita ei löytynyt.",
     hints: "Vihjeet", phase_short: "vaihe", no_meter: "Lisää ensin laitteiden tunnistus kohdassa Asetukset → Laitteet ja palvelut → Cozify.",
     opt_advanced: "Edistynyt: Oppiminen-välilehti", opt_luxury: "Ylelliset kortit (vaatii button-cardin Marketplacesta)",
-    opt_entry_id: "Mittari", opt_language: "Kieli (tyhjä: sama kuin Home Assistantissa)", when: "Milloin", suggestion: "Ehdotus",
+    opt_entry_id: "Mittari", when: "Milloin", suggestion: "Ehdotus",
     q_title: "Mikä se oli?", u_title: "Näin sitä käytetään", u_runs: "Käy noin {0} kertaa vuorokaudessa",
     u_runs_rare: "On käynyt {0} kertaa kahdessa viikossa", u_len: "noin {0} kerrallaan", u_every: "noin {0} välein",
     u_power: "ottaa noin {0}", u_phase1: "yhdellä vaiheella", u_phaseN: "{0} vaiheella",
@@ -172,6 +181,11 @@ const STR = {
     q_never: "Älä kysy tästä enää",
     q_done: "Kaikkeen on vastattu. Uudet tapahtumat näkyvät tässä, kun jotain tuntematonta käynnistyy.", q_phase1: "yksi vaihe",
     q_phaseN: "{0} vaihetta",
+    settings: "Asetukset", set_more: "Lisää",
+    set_configure: "Muuta asetuksia", set_configure_d: "Talo ja huoneet, kotitalous, oppiminen, entiteettien nimet",
+    set_report: "Ilmoita viasta", set_report_d: "Valmis viesti tukeen",
+    set_repairs: "Ilmoitukset ja korjaukset", set_repairs_d: "Asiat, jotka tarvitsevat huomiotasi",
+    set_note: "Laitteiden oppimisen asetukset ovat kohdassa Muuta asetuksia. Kun muutat niitä, integraatio latautuu hetkeksi uudelleen.",
     disclaimer: "Cozify tukee tätä integraatiota mahdollisuuksien mukaan. Se on Cozifyn panos ekosysteemiin ja avoin yhteisön jatkokehitykselle.",
     today_flow: "Mihin sähkö meni tänään", flow_title: "Mihin sähkö meni", flow_week: "7 päivää", flow_month: "Kuukausi",
     flow_unknown: "Tunnistamaton", flow_known: "tunnistettu", flow_none: "Kulutusta ei ole vielä mitattu tänään",
@@ -183,8 +197,9 @@ const STR = {
   },
 };
 
-const lang = (hass, forced) => {
-  if (forced && STR[forced]) return forced;
+// Everything follows the language of Home Assistant (English when it is not offered); the dashboard has no
+// language setting of its own, and one stored by an earlier version is ignored.
+const lang = (hass) => {
   const l = ((hass && ((hass.locale && hass.locale.language) || hass.language)) || navigator.language || "en")
     .slice(0, 2).toLowerCase();
   return STR[l] ? l : "en";
@@ -196,7 +211,8 @@ const T = (l, key, ...args) => {
 };
 
 // --- luxury building blocks (custom:button-card, styles inline) ----------------
-function luxButton({ name, icon, rgb, tap_action, entity, nameJs, busyJs }) {
+// A glass button; desc (a text, or a [[[ ]]] template) is a small description under the title (settings cards).
+function luxButton({ name, icon, rgb, tap_action, entity, nameJs, busyJs, desc }) {
   const busy = busyJs ? `(${busyJs})` : "false";
   const card = {
     type: "custom:button-card", name: nameJs ? `[[[ return ${nameJs}; ]]]` : name,
@@ -208,7 +224,7 @@ function luxButton({ name, icon, rgb, tap_action, entity, nameJs, busyJs }) {
         { border: `1px solid rgba(${rgb},0.6)` },
         { "box-shadow": `0 0 14px rgba(${rgb},0.30)` },
         { animation: busyJs ? `[[[ return ${busy} ? 'chpuls 1.6s ease-in-out infinite' : 'none'; ]]]` : "none" }],
-      grid: [{ "grid-template-areas": "\"i n\"" }, { "grid-template-columns": "28px 1fr" }, { "column-gap": "8px" }],
+      grid: [{ "grid-template-areas": desc ? "\"i n\" \"i d\"" : "\"i n\"" }, { "grid-template-columns": "28px 1fr" }, { "column-gap": "8px" }],
       icon: [{ width: "22px" }, { color: `rgb(${rgb})` }, { filter: `drop-shadow(0 0 5px rgba(${rgb},0.9))` },
         { animation: busyJs ? `[[[ return ${busy} ? 'rotating 1.2s linear infinite' : 'none'; ]]]` : "none" }],
       name: [{ "justify-self": "start" }, { "font-size": "14px" }, { "font-weight": "600" },
@@ -216,6 +232,11 @@ function luxButton({ name, icon, rgb, tap_action, entity, nameJs, busyJs }) {
     },
     extra_styles: `@keyframes chpuls { 0%,100% { box-shadow: 0 0 10px rgba(${rgb},0.35); } 50% { box-shadow: 0 0 26px rgba(${rgb},0.95); } }`,
   };
+  if (desc) {
+    card.custom_fields = { d: desc };
+    card.styles.custom_fields = { d: [{ "justify-self": "start" }, { "font-size": "11px" }, { opacity: "0.65" }, { "text-align": "left" },
+      { "white-space": "normal" }, { "line-height": "1.25" }, { "margin-top": "2px" }] };
+  }
   if (entity) card.entity = entity;
   return card;
 }
@@ -811,9 +832,35 @@ function learningView(m, e, l, lux) {
     sections: [{ type: "grid", cards: left }, { type: "grid", cards: right }] };
 }
 
+// The Settings view (docs/UI_STANDARD.md): always the last tab, also without the Learning tab. Features is for the
+// switches of the integration (none yet); More has the links.
+function settingsView(m, e, l, lux) {
+  const open = (path) => ({ action: "navigate", navigation_path: path });
+  const integration = `/config/integrations/integration/${DOMAIN}`;
+  const link = (key, icon, rgb, path) => (lux ? luxButton({ name: T(l, key), desc: T(l, key + "_d"), icon, rgb, tap_action: open(path) })
+    : { type: "button", name: T(l, key), icon, tap_action: open(path) });
+  const cards = [
+    heading(T(l, "set_more"), "mdi:cog-outline"),
+    link("set_configure", "mdi:cog", "255,202,40", integration),
+    ...(m.report ? [link("set_report", "mdi:email-fast-outline", "129,199,132", integration)] : []),
+    link("set_repairs", "mdi:wrench-outline", "239,154,154", "/config/repairs"),
+    full({ type: "markdown", text_only: true, content: `<font color="gray">${T(l, "set_note")}</font>` }),
+    DISCLAIMER(l)];
+  return { title: T(l, "settings"), path: "settings", type: "sections", max_columns: 2,
+    sections: [{ type: "grid", cards }] };
+}
+
+// Tab labels (the Cozify rule, same as the other Cozify dashboards): the name of the tab as text; with six tabs
+// or more they do not fit a phone, so then every tab gets an icon instead (the name stays as its label).
+const TAB_ICONS = { appliances: "mdi:home-lightning-bolt", learning: "mdi:brain", settings: "mdi:tune-variant" };
+function tabIcons(views) {
+  if (views.length < 6) return;
+  views.forEach((v) => { v.icon = TAB_ICONS[v.path] || "mdi:view-dashboard"; });
+}
+
 class CozifyEnergyDashboardStrategy extends HTMLElement {
   static async generate(config, hass) {
-    const l = lang(hass, config.language);
+    const l = lang(hass);
     let meters = [];
     try {
       meters = (await hass.callWS({ type: WS })).meters || [];
@@ -831,6 +878,8 @@ class CozifyEnergyDashboardStrategy extends HTMLElement {
       const e = m.entities || {};
       const views = [appliancesView(m, e, l, lux, hass, lux && hasSankey)];
       if (config.advanced) views.push(learningView(m, e, l, lux));
+      views.push(settingsView(m, e, l, lux));                // always last
+      tabIcons(views);
       if (!m.setup && views[0].sections) {
         // The setup guide has not been run: one button at the very top, gone once it has.
         views[0].sections.unshift({ type: "grid", column_span: 2, cards: [Object.assign(
@@ -854,7 +903,7 @@ class CozifyEnergyDashboardStrategy extends HTMLElement {
     const views = [];
     meters.forEach((m, i) => {
       const prefix = slug(m.title, i), own = build(m);
-      const links = own.slice(1).map((v) => ({ title: v.title, path: `${prefix}-${v.path}`, icon: v.path === "learning" ? "mdi:brain" : "mdi:home-lightning-bolt" }));
+      const links = own.slice(1).map((v) => ({ title: v.title, path: `${prefix}-${v.path}`, icon: v.path === "learning" ? "mdi:brain" : v.path === "settings" ? "mdi:cog-outline" : "mdi:home-lightning-bolt" }));
       own.forEach((v, k) => {
         v.path = k === 0 ? prefix : `${prefix}-${v.path}`;
         if (k === 0) { v.title = m.title; v.icon = undefined; } else { v.subview = true; v.title = `${m.title}: ${v.title}`; v.back_path = `/${window.location.pathname.split("/")[1]}/${prefix}`; }
@@ -891,14 +940,12 @@ class CozifyEnergyStrategyEditor extends HTMLElement {
       });
       this.appendChild(this._form);
     }
-    const l = lang(this._hass, this._config.language);
+    const l = lang(this._hass);
     this._form.hass = this._hass;
     this._form.data = { advanced: false, luxury: true, ...this._config };
     this._form.schema = [
       { name: "advanced", selector: { boolean: {} } },
       { name: "luxury", selector: { boolean: {} } },
-      { name: "language", selector: { select: { mode: "dropdown", options: [
-        { value: "sv", label: "Svenska" }, { value: "fi", label: "Suomi" }, { value: "en", label: "English" }] } } },
       { name: "entry_id", selector: { config_entry: { integration: DOMAIN } } },
     ];
     this._form.computeLabel = (s) => T(l, `opt_${s.name}`);
