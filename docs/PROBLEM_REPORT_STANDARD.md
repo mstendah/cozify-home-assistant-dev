@@ -76,7 +76,7 @@ The labels are in English whatever the user's language, so support reads every r
 }
 ```
 
-- `product`: `han`, `hub` or `energy`. `kind`: `problem` (a beta test report would be `beta`).
+- `product`: `han`, `hub` or `energy`. `kind`: `problem`.
 - `report.area`: shared ids `values`, `connection`, `dashboard`, `other`; each product adds its own (`price` for HAN; for example `devices`, `rules`, `scenes` for HUB; `appliances`, `price` and `meter` for Energy, which has no `connection` of its own).
 - `data` is the product's own. Keep it flat and named by what things are, never by entity id. A hub's `data.hub_id` is the one id in it (see below).
 - `data.log`: the integration's own warnings and errors since start (at most 40 lines), and `data.issues`: the kinds of open repair issues. Both products have these.

@@ -75,9 +75,11 @@ making a release. Contributors' guidelines are in `.github/CONTRIBUTING.md`.
   (`han/stream.py`, `han/coordinator.py`).
 - **A Cozify HUB** signs in through the Cozify cloud (e-mail and one-time code), finds the hub on the
   local network and then polls its local API (`hub/api.py`, `hub/coordinator.py`).
-- **Two dashboards**, both served by the integration (`web.py`): `custom:cozify-han` (the meter,
-  `frontend/cozify-han-strategy.js`, websocket `cozify/han_dashboard`) and `custom:cozify-energy`
-  (appliance learning, `frontend/cozify-energy-strategy.js`, websocket `cozify/energy_dashboard`).
+- **Three dashboards**, all served by the integration (`web.py`): `custom:cozify-han` (the meter,
+  `frontend/cozify-han-strategy.js`, websocket `cozify/han_dashboard`), `custom:cozify-hub` (a hub,
+  `frontend/cozify-hub-strategy.js`, websocket `cozify/hub_dashboard`, `hub/dashboard.py`) and
+  `custom:cozify-energy` (appliance learning, `frontend/cozify-energy-strategy.js`, websocket
+  `cozify/energy_dashboard`). They follow `docs/UI_STANDARD.md`.
 - Entity ids come from the English names in every language.
 
 ## Development flow
@@ -126,8 +128,7 @@ What keeps Silver:
   brings its tests.
 
 **Then Gold**, kind by kind (the comments in `quality_scale.yaml` say which kind lags): for a Cozify HUB
-`discovery`, `discovery-update-info`, `reconfiguration-flow`, `dynamic-devices`,
-`stale-devices` and its README parts (`docs-examples`, `docs-supported-devices`, `docs-use-cases`); for
+`reconfiguration-flow`, `stale-devices` and its README part `docs-supported-devices`; for
 appliance learning `entity-category` and `entity-device-class`; for a Cozify HAN and a Cozify HUB
 `entity-translations` and `repair-issues`; for all of them `exception-translations`, `icon-translations`,
 `entity-disabled-by-default` and README `docs-known-limitations`. Platinum adds `strict-typing`.
@@ -150,8 +151,8 @@ the required checks on `main` (below), and a release.
 
 - `validate.yml`: `hacs/action` and `hassfest`.
 - `tests.yml`: pytest per Home Assistant release and **Dashboard templates**
-  (`node tests/js/run-han-templates.mjs` and `node tests/js/run-energy-templates.mjs`): they generate
-  both dashboards in every language and run every button-card `[[[ … ]]]` template. A template that throws renders nothing, and no Python test sees it.
+  (`node tests/js/run-han-templates.mjs`, `run-hub-templates.mjs` and `run-energy-templates.mjs`): they generate
+  the dashboards in every language and run every button-card `[[[ … ]]]` template. A template that throws renders nothing, and no Python test sees it.
 
 **Required on `main`** (ruleset "Protect default branch"): `Hassfest`, `HACS`, `Dashboard templates`,
 `Sanity` and the checks of the two supported Home Assistant releases (now `pytest (HA 2026.11)` and

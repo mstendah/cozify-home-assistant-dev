@@ -24,7 +24,7 @@ and energy, a meter its power, energy and per-phase readings. The hub's scenes c
 | `scene` | The hub's scenes, switched on from Home Assistant |
 
 An **air conditioner or heat pump** controlled by the hub is supported from the hub's API documentation and has
-not been tried on a real device yet: treat it as a beta. It offers only the modes, fan settings, temperature range
+not been tried on a real device yet, so what it shows is unverified. It offers only the modes, fan settings, temperature range
 and swing its model reports, and every command carries the whole state. Please report what you see.
 
 A curtain's position is Home Assistant's 100 % open: the hub's lift 0 is open, so the position is 100 minus the
@@ -81,6 +81,38 @@ talks to the hub directly on the local network.
 
 A change reloads the integration.
 
+## Dashboard
+
+A ready-made dashboard for a hub is under **Settings → Dashboards → Add dashboard → Community dashboards → Cozify HUB**
+(or `strategy: {type: custom:cozify-hub}` in a dashboard's YAML). It needs nothing but the integration; the glowing
+cards use the *button-card* of the Marketplace when it is installed, and the built-in cards are used otherwise.
+
+- **Home**: the hub's scenes, then one section for each room (the rooms are the Home Assistant areas of the devices)
+  with a tile for everything that can be controlled, and the room's temperature, humidity and CO₂ in its heading.
+  Devices that do not answer are left out and listed under Diagnostics.
+- **Sensors**: the measurements and detectors of each room.
+- **Settings**: the *Read-only* switch, and links to **Change settings**, **Report a problem** and **Notices and
+  repairs**. It is always the last tab.
+- With **Advanced** on (the dashboard's editor) there are three more tabs, **Rules** (the hub's rules, which can be
+  switched on and off), **Technology** (address, firmware, the age of the hub key and the cloud session) and
+  **Diagnostics** (devices that do not answer or have a low battery, and a *Report a problem* button).
+
+Tabs are named in text; with six tabs or more every tab gets an icon instead, so that the tab bar fits a phone. The
+dashboard follows the language of Home Assistant (English when it is not offered): it has no language setting of its
+own. The entities are found through the integration, so renaming entities, devices or areas does not break it.
+See [UI_STANDARD.md](UI_STANDARD.md).
+
+## Report a problem
+
+**Configure → Report a problem** on a hub prepares a mail to Cozify support with what the integration knows about
+the hub, and a report file with the full data. Nothing is sent from Home Assistant: you read the mail and the file,
+and your own mail app sends them. The form asks **What is it about?** (a device, a device type that is not supported
+well, rules, scenes, wrong values, the connection, the dashboard or something else), **When did it happen?** and
+**What happened?**. The hub's ID is sent on purpose, so that support can find the hub; other serial numbers, network
+and MAC addresses, keys, mail addresses, entity ids and the names of rooms, devices, rules and scenes are not (they
+are written as device 1, rule 1 and so on). A new kind of device that works badly is reported the same way: choose
+*A device type that is not supported well*, and the report carries what the hub says about it.
+
 ## Actions and triggers
 
 Under Developer tools → Actions (all take an optional `config_entry_id` when there are several hubs):
@@ -99,6 +131,51 @@ Under Developer tools → Actions (all take an optional `config_entry_id` when t
 
 Everything that writes is refused in read-only mode. The hub's own device also offers automation triggers
 for a scene switched on or off and a rule enabled or disabled (also in read-only mode).
+
+## Examples
+
+A doorbell press (or another alert from the hub) and what happens in the hub are announced on the event bus as
+`cozify_hub_event`, whatever started it:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: cozify_hub_event
+    event_data:
+      type: alert            # or scene_activated, scene_deactivated, rule_enabled, rule_disabled
+conditions: []
+actions:
+  - action: notify.notify
+    data:
+      message: "{{ trigger.event.data.name }} raised an alert"
+```
+
+The event carries `hub_id`, `type`, `name` and the id of what happened (`device_id`, `scene_id` or `rule_id`, and
+`rule_type` for a rule). The hub's device also offers automation triggers for a scene switched on or off and a rule
+enabled or disabled, so no event data has to be written by hand.
+
+Switch a scene of the hub from an automation, by its name as the Cozify app shows it:
+
+```yaml
+actions:
+  - action: cozify.run_scene
+    data:
+      scene: Evening
+```
+
+Keep an eye on the whole house with *Read-only* on: the hub is shown and recorded, and nothing Home Assistant does
+can change it.
+
+## What you can do with it
+
+- Control the lights, plugs, curtains, thermostats and ventilation of the hub from Home Assistant, from one
+  dashboard, with voice assistants or in automations.
+- Use the hub's rules from Home Assistant: switch them on and off (an *Away* rule on when you leave), and ask which of
+  your Home Assistant automations would be safer as rules in the hub, where they keep working when Home Assistant is
+  down (`cozify.suggest_workload_split`).
+- Follow temperature, humidity, CO₂, power and energy of every room, with history, and use the meters behind the hub
+  as the house meter of [appliance learning](APPLIANCE_LEARNING.md).
+- Be told when a device stops answering or a battery runs low (the Diagnostics tab of the dashboard).
 
 ## How it works
 

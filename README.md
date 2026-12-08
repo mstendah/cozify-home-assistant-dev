@@ -55,7 +55,14 @@ DIN), controlled over the hub's local API. You sign in once with your Cozify acc
 to the hub directly on your network. Meters behind the hub show their power, energy and per-phase readings.
 
 A Cozify HAN that the hub also reads is one device: when it is set up as a Cozify HAN too, the hub leaves the readings
-to it. **[More about Cozify HUB →](docs/HUB.md)**
+to it. A ready-made dashboard shows the rooms, scenes, sensors and rules of the hub.
+
+Setting it up asks for the **E-mail address** of your Cozify account and the sign-in code mailed to it, then the
+**HUB** to use (and, only when the hub is not found on the network, **The HUB's IP address (e.g. 192.0.2.75)**). The
+options (**Configure**) are **Hub address (IP address or host name)**, **Read-only (never write to the hub)**,
+**Entity names** (English or the language of Home Assistant) and **Reverse curtain and blind positions** (shown when
+the hub has curtains). **Report a problem** asks **What is it about?**, **When did it happen?** and **What happened?**.
+**[More about Cozify HUB →](docs/HUB.md)**
 
 ### Appliance learning
 
@@ -132,10 +139,10 @@ the devices or in your Cozify account. Appliance learning keeps its database in 
 
 ## Options and dashboards
 
-**Settings → Devices & services → Cozify → Configure** on an entry opens its options; a Cozify HUB's are its address, read-only mode, entity names and the direction of curtains. The ready-made
-dashboards are under **Settings → Dashboards → Add dashboard**: *Cozify HAN* for the meter and *Cozify Energy* for
-appliance learning. The options and the dashboards' settings are on the [Cozify HAN](docs/HAN.md#options) and
-[appliance learning](docs/APPLIANCE_LEARNING.md#options) pages.
+**Settings → Devices & services → Cozify → Configure** on an entry opens its options. The ready-made
+dashboards are under **Settings → Dashboards → Add dashboard**: *Cozify HAN* for the meter, *Cozify HUB* for a hub and
+*Cozify Energy* for appliance learning. The options and the dashboards' settings are on the [Cozify HAN](docs/HAN.md#options),
+[Cozify HUB](docs/HUB.md#options) and [appliance learning](docs/APPLIANCE_LEARNING.md#options) pages.
 
 ## Troubleshooting
 

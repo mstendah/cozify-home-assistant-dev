@@ -80,8 +80,8 @@ rules:
     comment: A Cozify HAN's and a Cozify HUB's changed address is taken from discovery (a hub is matched by the MAC address in its id).
   docs-data-update: done
   docs-examples:
-    status: todo
-    comment: Examples for a Cozify HAN (blueprints, price tracking) and appliance learning (events); none for a Cozify HUB yet.
+    status: done
+    comment: Examples for a Cozify HAN (blueprints, price tracking), a Cozify HUB (the event cozify_hub_event, the actions; docs/HUB.md) and appliance learning (events).
   docs-known-limitations: todo
   docs-supported-devices:
     status: todo
@@ -89,8 +89,8 @@ rules:
   docs-supported-functions: done
   docs-troubleshooting: done
   docs-use-cases:
-    status: todo
-    comment: Described for a Cozify HAN and appliance learning, not yet for a Cozify HUB.
+    status: done
+    comment: Described for a Cozify HAN, a Cozify HUB (docs/HUB.md, What you can do with it) and appliance learning.
   dynamic-devices:
     status: done
     comment: A device paired with a Cozify HUB later gets its entities on every platform at once, and the hub's scenes and rules likewise, without a reload; a Cozify HAN is one device and appliance learning has none.
@@ -100,15 +100,19 @@ rules:
   entity-device-class:
     status: todo
     comment: Done for Cozify HAN and Cozify HUB entities; not yet checked for appliance learning's sensors.
-  entity-disabled-by-default: todo
+  entity-disabled-by-default:
+    status: todo
+    comment: Done for a Cozify HUB (what the hub reports beyond the curated entities, and rarely used readings, are diagnostic and disabled by default); not yet checked for a Cozify HAN and appliance learning.
   entity-translations:
     status: todo
     comment: Appliance learning's and a Cozify HUB's entities are translated (English, Swedish, Finnish; a HUB's names a user types or the hub gives stay as they are); a Cozify HAN's entities take their names from a data file.
-  exception-translations: todo
+  exception-translations:
+    status: todo
+    comment: The actions' and the take-over's exceptions are translated (strings.json exceptions); the setup and update errors of a Cozify HAN's and a Cozify HUB's coordinators are still plain text.
   icon-translations: todo
   reconfiguration-flow:
     status: todo
-    comment: A Cozify HAN's address and appliance learning's meter can be changed; a Cozify HUB's cannot yet.
+    comment: A Cozify HAN's address and appliance learning's meter can be changed; a Cozify HUB's address can be changed in its options (checked against the hub) but has no reconfigure flow yet.
   repair-issues:
     status: todo
     comment: Appliance learning raises repair issues (rooms that belong to no meter, household questions unanswered, a device that is the same as an appliance); a Cozify HAN and a Cozify HUB raise none yet.
