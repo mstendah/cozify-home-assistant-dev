@@ -151,6 +151,39 @@ if (source.includes('name: "language"')) failures.push("the strategy editor stil
   if (![...paths].some((p) => p.endsWith("-settings"))) failures.push("two houses: no per-house settings view");
   if (![...paths].some((p) => p.endsWith("-diagnostics"))) failures.push("two houses: no per-house diagnostics view");
 }
+
+// The number format: one decimal mark (that of the language) and fixed decimals, for gauges and cards alike.
+{
+  const at = source.indexOf("function fmtNum(");
+  const fmtNum = new Function(source.slice(at, source.indexOf("\n}\n", at) + 3) + "\nreturn fmtNum;")();
+  const eq = (got, want, what) => { if (got !== want) failures.push(`${what}: "${got}" instead of "${want}"`); };
+  eq(fmtNum(1.5, 1, "en"), "1.5", "fmtNum en");
+  eq(fmtNum(1.5, 1, "sv"), "1,5", "fmtNum sv");
+  eq(fmtNum(1.5, 1, "fi"), "1,5", "fmtNum fi");
+  eq(fmtNum(1.1, 1, "sv"), "1,1", "fmtNum 1,10 becomes one decimal");
+  eq(fmtNum(2, 1, "en"), "2.0", "fmtNum pads");
+  eq(fmtNum("3.14159", 2, "en"), "3.14", "fmtNum string");
+  eq(fmtNum(12.34, 0, "en"), "12", "fmtNum no decimals");
+  eq(fmtNum(NaN, 1, "en"), "–", "fmtNum NaN");
+  eq(fmtNum("unavailable", 1, "en"), "–", "fmtNum unavailable");
+  eq(fmtNum(null, 1, "en"), "–", "fmtNum null");
+  // the dashboards never format with toFixed + replace any more
+  if (/toFixed\([^)]*\)\.replace\(/.test(source)) failures.push("toFixed(...).replace(...) is still used for a number format");
+  // Report a problem: the same button in Diagnostics and Settings
+  for (const language of ["en", "sv", "fi"]) {
+    const out = await strategy.generate({ luxury: true, advanced: true }, { language, locale: { language }, states, user: { is_admin: true },
+      callWS: async () => ({ meters: [{ entry_id: "e1", title: "Home", host: "192.0.2.10", loaded: true, test: false, report: true, advanced: true, sse: true,
+        setup: true, pricing: { configured: true, tariffs: false, low: 10, high: 20, cheap_hours: 3 }, fuse: 25, entities }] }) });
+    const reports = [];
+    const find = (v) => { if (Array.isArray(v)) v.forEach(find); else if (v && typeof v === "object") {
+      if (v.type === "custom:button-card" && v.name === TEXTS[language].set_report) reports.push(v);
+      Object.values(v).forEach(find); } };
+    find(out);
+    if (reports.length < 2) failures.push(`${language}: Report a problem is not in both Diagnostics and Settings (${reports.length})`);
+    else if (new Set(reports.map((r) => JSON.stringify(r))).size !== 1) failures.push(`${language}: the Report a problem buttons differ`);
+    if (JSON.stringify(out).includes(": Configure")) failures.push(`${language}: instruction-style report label`);
+  }
+}
 if (failures.length) {
   console.error(`${failures.length} of ${templates} templates throw:\n` + [...new Set(failures)].join("\n"));
   process.exit(1);

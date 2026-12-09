@@ -86,7 +86,7 @@ const STR = {
     cost_tab: "Cost", cost_total: "TOTAL COST", cost_period: "Period", cost_charts: "Consumption and price", cost_history: "History", cost_collecting: "collecting history", cost_per_day: "Cost per day", cost_per_week: "Cost per week", cost_per_month: "Cost per month", price_power_t: "Power and price", power_per_phase: "Power per phase", cp_today: "Today", cp_24h: "24 h", cp_7d: "7 d", cp_month: "Month", cp_year: "Year", cpt_today: "TODAY", cpt_24h: "LAST 24 H", cpt_7d: "LAST 7 DAYS", cpt_month: "THIS MONTH", cpt_year: "THIS YEAR", disclaimer: "Cozify supports this integration on a best-effort basis. It is a contribution to the ecosystem by Cozify and open to the community for further development.", today_flow: "Where the electricity went today", flow_title: "Where it went", flow_week: "7 days", flow_month: "Month", flow_unknown: "Not identified", flow_known: "identified", flow_none: "No consumption measured yet today", flow_total: "Today",
     
     q_waiting: "{0} more waiting", q_today: "Today", q_yesterday: "Yesterday", q_min: "min", 
-    running_w: "Running", off_w: "Off", today_w: "today", report_btn: "Report a problem: Configure → Report a problem", needs_attention: "Needs attention", all_ok: "Everything works",
+    running_w: "Running", off_w: "Off", today_w: "today", needs_attention: "Needs attention", all_ok: "Everything works",
     cloud_offline: "Not connected to the Cozify cloud", voltage_out: "{0}: voltage {1} V", near_fuse: "{0}: {1} A of the {2} A fuse",
     stream_err: "Live stream: {0}", meter_err: "The meter does not answer", followed_more: "{0} more devices followed, not yet used",
     phases_w: "Phases", fuse_w: "fuse", kw_axis: "kW", price_axis: "c/kWh",
@@ -161,7 +161,7 @@ const STR = {
     cost_tab: "Kostnad", cost_total: "TOTAL KOSTNAD", cost_period: "Period", cost_charts: "Förbrukning och pris", cost_history: "Historik", cost_collecting: "samlar historik", cost_per_day: "Kostnad per dygn", cost_per_week: "Kostnad per vecka", cost_per_month: "Kostnad per månad", price_power_t: "Effekt och elpris", power_per_phase: "Effekt per fas", cp_today: "Idag", cp_24h: "24 h", cp_7d: "7 d", cp_month: "Månad", cp_year: "År", cpt_today: "IDAG", cpt_24h: "SENASTE 24 H", cpt_7d: "SENASTE 7 DYGN", cpt_month: "DENNA MÅNAD", cpt_year: "DETTA ÅR", disclaimer: "Cozify stöder den här integrationen i mån av möjlighet. Den är ett bidrag till ekosystemet från Cozify och är öppen för gemenskapen att utveckla vidare.", today_flow: "Vart elen gick i dag", flow_title: "Vart elen gick", flow_week: "7 dagar", flow_month: "Månad", flow_unknown: "Inte identifierat", flow_known: "identifierat", flow_none: "Ingen förbrukning uppmätt ännu i dag", flow_total: "I dag",
     
     q_waiting: "{0} till väntar", q_today: "Idag", q_yesterday: "Igår", q_min: "min", 
-    running_w: "Igång", off_w: "Av", today_w: "i dag", report_btn: "Rapportera ett fel: Konfigurera → Rapportera ett fel", needs_attention: "Behöver åtgärd", all_ok: "Allt fungerar",
+    running_w: "Igång", off_w: "Av", today_w: "i dag", needs_attention: "Behöver åtgärd", all_ok: "Allt fungerar",
     cloud_offline: "Inte ansluten till Cozifys moln", voltage_out: "{0}: spänning {1} V", near_fuse: "{0}: {1} A av säkringens {2} A",
     stream_err: "Liveström: {0}", meter_err: "Mätaren svarar inte", followed_more: "{0} enheter till följs, används inte än",
     phases_w: "Faser", fuse_w: "säkring", kw_axis: "kW", price_axis: "c/kWh",
@@ -236,7 +236,7 @@ const STR = {
     cost_tab: "Kustannus", cost_total: "KOKONAISKUSTANNUS", cost_period: "Jakso", cost_charts: "Kulutus ja hinta", cost_history: "Historia", cost_collecting: "kerätään historiaa", cost_per_day: "Kustannus päivässä", cost_per_week: "Kustannus viikossa", cost_per_month: "Kustannus kuukaudessa", price_power_t: "Teho ja sähkön hinta", power_per_phase: "Teho vaiheittain", cp_today: "Tänään", cp_24h: "24 h", cp_7d: "7 pv", cp_month: "Kuukausi", cp_year: "Vuosi", cpt_today: "TÄNÄÄN", cpt_24h: "VIIMEISET 24 H", cpt_7d: "VIIMEISET 7 PÄIVÄÄ", cpt_month: "TÄMÄ KUUKAUSI", cpt_year: "TÄMÄ VUOSI", disclaimer: "Cozify tukee tätä integraatiota mahdollisuuksien mukaan. Se on Cozifyn panos ekosysteemiin ja avoin yhteisön jatkokehitykselle.", today_flow: "Mihin sähkö meni tänään", flow_title: "Mihin sähkö meni", flow_week: "7 päivää", flow_month: "Kuukausi", flow_unknown: "Tunnistamaton", flow_known: "tunnistettu", flow_none: "Kulutusta ei ole vielä mitattu tänään", flow_total: "Tänään",
     
     q_waiting: "{0} odottaa vielä", q_today: "Tänään", q_yesterday: "Eilen", q_min: "min", 
-    running_w: "Päällä", off_w: "Pois", today_w: "tänään", report_btn: "Ilmoita viasta: Määritä → Ilmoita viasta", needs_attention: "Vaatii huomiota", all_ok: "Kaikki toimii",
+    running_w: "Päällä", off_w: "Pois", today_w: "tänään", needs_attention: "Vaatii huomiota", all_ok: "Kaikki toimii",
     cloud_offline: "Ei yhteyttä Cozifyn pilveen", voltage_out: "{0}: jännite {1} V", near_fuse: "{0}: {1} A / sulake {2} A",
     stream_err: "Livevirta: {0}", meter_err: "Mittari ei vastaa", followed_more: "{0} muuta laitetta seurataan, ei vielä käytössä",
     phases_w: "Vaiheet", fuse_w: "sulake", kw_axis: "kW", price_axis: "c/kWh",
@@ -443,6 +443,16 @@ function priceColor(hass, pr, lo, hi) {
   return Number.isNaN(v) || v < lo ? "#66bb6a" : v < hi ? "#ffa726" : "#ef5350";
 }
 const comma_of = (l) => (l === "en" ? "." : ",");
+
+// One number format for gauges and cards: fixed decimals and the decimal mark of the Home Assistant language.
+// Pure and self-contained (it is also pasted into the button-card templates; tests/js/run-han-templates.mjs tests it).
+function fmtNum(value, digits, language) {
+  const v = typeof value === "number" ? value : parseFloat(value);
+  if (!Number.isFinite(v)) return "–";
+  return new Intl.NumberFormat(language || "en", { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v);
+}
+// A JavaScript expression (v, digits) => text for the templates of the language l.
+const fmtJs = (l) => `((v, d) => (${fmtNum.toString()})(v, d, '${l}'))`;
 const tariffNames = (l) => Object.fromEntries(["flat", "day", "night", "winter_day", "other_time"].map((k) => [k, T(l, "t_" + k)]));
 
 // advanced: the diagnostics view's path, or false
@@ -481,13 +491,13 @@ function nowStats(m, e, l) {
   const pr = e.price_total || e.price_current;
   const P = m.pricing || { low: 10, high: 20 };
   const lo = Number(P.low) || 10, hi = Number(P.high) > lo ? Number(P.high) : lo * 2;
-  const comma = comma_of(l);
-  const money = `((v, u) => v.toFixed(2).replace('.', '${comma}') + ' ' + (${JSON.stringify(CURRENCY)}[u] || u || ''))`;
+  const N = fmtJs(l);
+  const money = `((v, u) => ${N}(v, 2) + ' ' + (${JSON.stringify(CURRENCY)}[u] || u || ''))`;
   const out = [];
   if (e.pi_0) out.push(luxStat({
     entity: e.pi_0, name: T(l, "power_now"), icon: "mdi:flash",
     valueJs: "parseFloat(entity.state) || 0",
-    textJs: `((parseFloat(entity.state) || 0) / 1000).toFixed(2).replace('.', '${comma}') + ' kW'`,
+    textJs: `${N}((parseFloat(entity.state) || 0) / 1000, 1) + ' kW'`,
     update: [e.pi_0, e.cost_today].filter(Boolean),
     subJs: e.cost_today ? `(() => { const s = states['${e.cost_today}']; const v = s ? parseFloat(s.state) : NaN; ` +
       `return Number.isNaN(v) ? '' : ${money}(v, s.attributes.unit_of_measurement) + ' ${T(l, "today_w")}'; })()` : null,
@@ -495,7 +505,7 @@ function nowStats(m, e, l) {
   if (pr) out.push(luxStat({
     entity: pr, name: T(l, "price_now"), icon: "mdi:cash",
     valueJs: "parseFloat(entity.state) || 0",
-    textJs: `(parseFloat(entity.state) || 0).toFixed(1).replace('.', '${comma}') + ' c'`,
+    textJs: `${N}(parseFloat(entity.state) || 0, 1) + ' c'`,
     subJs: P.tariffs ? `(${JSON.stringify(tariffNames(l))}[entity.attributes.tariff] || '') + ' · ' + (entity.attributes.unit_of_measurement || '')`
       : "entity.attributes.unit_of_measurement || ''",
     zones: [[lo, "102,187,106"], [hi, "255,179,0"], [1e12, "239,83,80"]] }));
@@ -582,9 +592,8 @@ function overview(m, e, l, lux, apex, fuse, hass, advanced) {
   const pr = e.price_total || e.price_current;     // the total price from 1.11.0
   const P = m.pricing || { low: 10, high: 20 };
   const lo = Number(P.low) || 10, hi = Number(P.high) > lo ? Number(P.high) : lo * 2;
-  const money = `((v, u) => v.toFixed(2).replace('.', '${comma_of(l)}') + ' ' + (${JSON.stringify(CURRENCY)}[u] || u || ''))`;
+  const money = `((v, u) => ${fmtJs(l)}(v, 2) + ' ' + (${JSON.stringify(CURRENCY)}[u] || u || ''))`;
   const phases = [e.i_0, e.i_1, e.i_2].filter(Boolean);
-  const comma = l === "en" ? "." : ",";
   const top = lux ? [...alarmCards(e, l, true), ...statusChips(m, e, l, hass, advanced)] : alarmCards(e, l, false);  // across the whole width
   const cards = [];
   if (lux) {
@@ -595,7 +604,7 @@ function overview(m, e, l, lux, apex, fuse, hass, advanced) {
       hero.push(luxStat({
         entity: phases[0], name: T(l, "phase_max"), icon: "mdi:sine-wave", update: phases,
         valueJs: `${max} / ${fuse}`,
-        textJs: `${max}.toFixed(1).replace('.', '${comma}') + ' A'`,
+        textJs: `${fmtJs(l)}(${max}, 1) + ' A'`,
         subJs: `'${T(l, "max")} ${fuse} A'`,
         zones: [[0.64, "102,187,106"], [0.9, "255,179,0"], [1e12, "239,83,80"]] }));
     }
@@ -613,7 +622,13 @@ function overview(m, e, l, lux, apex, fuse, hass, advanced) {
   }
   if (phases.length) {
     cards.push(heading(T(l, "phases"), "mdi:sine-wave"));
-    cards.push(full(grid3(phases.map((id, i) => ({
+    // luxury: glass tiles in the number format of the cards (the built-in gauge shows the sensor's own precision)
+    cards.push(full(grid3(phases.map((id, i) => lux ? luxStat({
+      entity: id, name: `L${i + 1}`, icon: "mdi:sine-wave",
+      valueJs: `(parseFloat(entity.state) || 0) / ${fuse}`,
+      textJs: `${fmtJs(l)}(parseFloat(entity.state) || 0, 1) + ' A'`,
+      subJs: `'${T(l, "max")} ${fuse} A'`,
+      zones: [[0.64, "102,187,106"], [0.9, "255,179,0"], [1e12, "239,83,80"]] }) : ({
       type: "gauge", entity: id, name: `L${i + 1}`, min: 0, max: fuse, needle: true,
       segments: [{ from: 0, color: "#66bb6a" }, { from: Math.round(fuse * 0.64), color: "#ffa726" },
         { from: Math.round(fuse * 0.9), color: "#ef5350" }] })))));
@@ -661,7 +676,7 @@ function techButtons(m, e, l) {
 }
 
 function luxTechView(m, e, l) {
-  const comma = l === "en" ? "." : ",";
+  const N = fmtJs(l);
   const left = [heading(T(l, "integration"), "mdi:puzzle")];
   const buttons = techButtons(m, e, l);
   if (buttons.length) left.push(grid2(buttons));
@@ -672,16 +687,16 @@ function luxTechView(m, e, l) {
     left.push(luxPanel({ entity: e.price_total, update: ids, rgbJs: `(() => { const v = num(st('${e.price_total}')); return v === null ? GREY : v < ${Number(P.low) || 10} ? GREEN : v < ${Number(P.high) || 20} ? AMBER : RED; })()`, htmlJs: `
       const A = (states['${e.price_total}'] || {}).attributes || {};
       const TN = ${JSON.stringify(tariffNames(l))}; const CUR = ${JSON.stringify(CURRENCY)};
-      const c = (v) => v === null || v === undefined ? '–' : Number(v).toFixed(2).replace('.', '${comma}') + ' c';
+      const N = ${N}; const c = (v) => v === null || v === undefined ? '–' : N(v, 1) + ' c';
       const money = (id) => { const s = id && states[id]; const v = s ? parseFloat(s.state) : NaN;
-        return Number.isNaN(v) ? '–' : v.toFixed(2).replace('.', '${comma}') + ' ' + (CUR[s.attributes.unit_of_measurement] || s.attributes.unit_of_measurement || ''); };
+        return Number.isNaN(v) ? '–' : N(v, 2) + ' ' + (CUR[s.attributes.unit_of_measurement] || s.attributes.unit_of_measurement || ''); };
       let out = line(BLUE, '<b>${T(l, "p_total")}</b>', '<b>' + c(num(st('${e.price_total}'))) + '</b>');
       out += line(GREY, A.spot_pricing ? '${T(l, "p_spot")}' : '${T(l, "p_energy")}', c(A.energy));
       if (A.margin) out += line(GREY, '${T(l, "p_margin")}', c(A.margin));
       if (A.transfer) out += line(GREY, '${T(l, "p_transfer")}' + (A.tariff && A.tariff !== 'flat' ? ' · ' + (TN[A.tariff] || A.tariff) : ''), c(A.transfer));
       if (A.tax) out += line(GREY, '${T(l, "p_tax")}', c(A.tax));
       ${e.cost_today ? `out += line(AMBER, '${T(l, "cost_today")}', money('${e.cost_today}'));` : ""}
-      ${e.cost_month ? `{ const f = at('${e.cost_month}', 'fixed_fees'); out += line(AMBER, '${T(l, "cost_month")}' + (f ? '<br>' + muted('${T(l, "fees_incl")} ' + Number(f).toFixed(2).replace('.', '${comma}')) : ''), money('${e.cost_month}')); }` : ""}
+      ${e.cost_month ? `{ const f = at('${e.cost_month}', 'fixed_fees'); out += line(AMBER, '${T(l, "cost_month")}' + (f ? '<br>' + muted('${T(l, "fees_incl")} ' + N(f, 2)) : ''), money('${e.cost_month}')); }` : ""}
       ${e.cheapest_period_start ? `{ const s = st('${e.cheapest_period_start}'); const h = at('${e.cheapest_period_start}', 'hours');
         if (s && s !== 'unknown' && s !== 'unavailable') out += line(GREEN, '${T(l, "cheapest")}'.replace('{0}', h), when(s) + '<br>' + muted(c(at('${e.cheapest_period_start}', 'average_price')))); }` : ""}
       if (!A.configured) out += '<div style="padding-top:6px">' + muted('${T(l, "price_setup")}') + '</div>';
@@ -709,23 +724,23 @@ function luxTechView(m, e, l) {
 }
 
 function luxDiagnosticsView(m, e, l, fuse) {
-  const comma = l === "en" ? "." : ",";
+  const N = fmtJs(l);
   const ids = (keys) => keys.map((k) => e[k]).filter(Boolean);
   const E = Object.fromEntries(Object.entries(e));
   const watch = ids(["conf_online", "pi_0", "data_source", "u_0", "u_1", "u_2", "max_i_0", "max_i_1", "max_i_2"]);
   const issues = `
-    const E = ${JSON.stringify(E)}; const out = [];
+    const N = ${N}; const E = ${JSON.stringify(E)}; const out = [];
     const ps = st(E.pi_0); if (!ps || ps === 'unavailable' || ps === 'unknown') out.push('${T(l, "meter_err")}');
     const cloud = st(E.conf_online); if (cloud && !['online', 'on', 'true', 'connected'].includes(String(cloud).toLowerCase())) out.push('${T(l, "cloud_offline")}');
     if (E.data_source && at(E.data_source, 'stream_status') === 'error') out.push('${T(l, "stream_err")}'.replace('{0}', escH(at(E.data_source, 'last_error') || '${T(l, "st_error")}')));
     ['u_0', 'u_1', 'u_2'].forEach((k, i) => { const v = num(st(E[k])); if (v !== null && (v < 207 || v > 253)) out.push('${T(l, "voltage_out")}'.replace('{0}', 'L' + (i + 1)).replace('{1}', v.toFixed(0))); });
-    ['max_i_0', 'max_i_1', 'max_i_2'].forEach((k, i) => { const v = num(st(E[k])); if (v !== null && v >= ${fuse} * 0.9) out.push('${T(l, "near_fuse")}'.replace('{0}', 'L' + (i + 1)).replace('{1}', v.toFixed(1).replace('.', '${comma}')).replace('{2}', ${fuse})); });`;
+    ['max_i_0', 'max_i_1', 'max_i_2'].forEach((k, i) => { const v = num(st(E[k])); if (v !== null && v >= ${fuse} * 0.9) out.push('${T(l, "near_fuse")}'.replace('{0}', 'L' + (i + 1)).replace('{1}', N(v, 1)).replace('{2}', ${fuse})); });`;
   const left = [heading(T(l, "needs_attention"), "mdi:alert-circle-outline"),
     luxPanel({ entity: watch[0], update: watch, rgbJs: `(() => { ${issues} return out.length ? RED : GREEN; })()`, htmlJs: `${issues}
       if (!out.length) return line(GREEN, '${T(l, "all_ok")}', '');
       return out.map((t) => line(RED, t, '')).join('');` })];
-  // Something wrong? One tap to the integration page, where Configure has "Report a problem".
-  if (m.report) left.push(luxButton({ name: T(l, "report_btn"), icon: "mdi:email-alert-outline", rgb: "239,154,154",
+  // Something wrong? The same button as in Settings: one tap to the integration page (Configure > Report a problem).
+  if (m.report) left.push(luxButton({ name: T(l, "set_report"), desc: T(l, "set_report_d"), icon: "mdi:email-fast-outline", rgb: "129,199,132",
     tap_action: { action: "navigate", navigation_path: `/config/integrations/integration/${DOMAIN}` } }));
   const conn = ["conf_online", "conf_v", "ip_address", "conf_wifi_ssid"].filter((k) => e[k]);
   if (conn.length) {
@@ -740,8 +755,8 @@ function luxDiagnosticsView(m, e, l, fuse) {
   const ph = ids(["u_0", "u_1", "u_2", "i_0", "i_1", "i_2", "max_i_0", "max_i_1", "max_i_2"]);
   const right = [heading(T(l, "phases_w"), "mdi:sine-wave"),
     luxPanel({ entity: ph[0], update: ph, rgbJs: "BLUE", htmlJs: `
-      const E = ${JSON.stringify(E)};
-      const f = (k, d) => { const v = num(st(E[k])); return v === null ? '–' : v.toFixed(d).replace('.', '${comma}'); };
+      const N = ${N}; const E = ${JSON.stringify(E)};
+      const f = (k, d) => { const v = num(st(E[k])); return v === null ? '–' : N(v, d); };
       let out = '';
       for (const i of [0, 1, 2]) {
         const u = num(st(E['u_' + i])), mx = num(st(E['max_i_' + i]));
