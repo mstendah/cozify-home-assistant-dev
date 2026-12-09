@@ -364,3 +364,9 @@ async def test_a_poll_cycle_without_a_change_does_not_notify_the_entities_again(
     hub.push("DEVICE_DELTA", "devices", "dev-plug", {"state": {"activePower": 1.0}})
     await _poll(hass)
     assert updates == [1]
+
+
+async def test_a_poll_with_extra_fields_that_are_not_objects_is_still_a_delta(hass, hub_api):
+    from custom_components.cozify.hub.coordinator import _is_delta
+    assert _is_delta({"polls": [{"type": "DEVICE_DELTA", "devices": {}, "timestamp": 5, "extra": [1], "note": "x"}]})
+    assert not _is_delta({"polls": [{"type": "ROOM_DELTA", "rooms": []}]})
