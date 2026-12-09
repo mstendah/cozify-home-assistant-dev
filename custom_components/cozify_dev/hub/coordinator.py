@@ -191,7 +191,9 @@ class CozifyHubCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except CozifyHubApiError as err:
             raise UpdateFailed(f"Cozify HUB: {err}") from err
         if not _is_delta(delta):
-            raise UpdateFailed(f"Cozify HUB: unexpected answer to the poll ({type(delta).__name__})")
+            # a plain-text answer is shown in part (a relay or proxy page says why); nothing else is echoed
+            hint = f": {' '.join(delta.split())[:120]}" if isinstance(delta, str) and delta.strip() else ""
+            raise UpdateFailed(f"Cozify HUB: unexpected answer to the poll ({type(delta).__name__}{hint})")
         self._auth_failures = 0
         self._answered()
         self._apply_delta(delta)
