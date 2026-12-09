@@ -1109,6 +1109,10 @@
     "han_direct": {
       "title": "Add Cozify HAN {serial} directly",
       "description": "{hub} reads Cozify HAN {serial}. Added as a Cozify HAN of its own, the HAN gives faster and more accurate readings straight from your network, and its appliance learning runs on it. It is usually found under Settings → Devices & services → Discovered; otherwise add it with Add integration → Cozify → Cozify HAN and its IP address. When it is added, the hub's copy is hidden and this notice goes away."
+    },
+    "meters_without_rooms": {
+      "title": "Choose the rooms of each meter",
+      "description": "With several meters, devices in every room are followed by each of them: {meters}. Open Configure → Rooms for each meter and tick the rooms of its own building, so a device in one building does not affect the learning of another. Rooms on the same floor as the meter are suggested."
     }
   },
   "selector": {

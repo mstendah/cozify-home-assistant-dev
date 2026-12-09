@@ -1109,6 +1109,10 @@
     "han_direct": {
       "title": "Lägg till Cozify HAN {serial} direkt",
       "description": "{hub} läser Cozify HAN {serial}. Tillagd som en egen Cozify HAN ger HAN:en snabbare och noggrannare värden direkt från ditt nätverk, och dess apparatinlärning körs på den. Den hittas oftast under Inställningar → Enheter och tjänster → Upptäckta; annars lägg till den med Lägg till integration → Cozify → Cozify HAN och dess IP-adress. När den är tillagd döljs hubbens kopia och meddelandet försvinner."
+    },
+    "meters_without_rooms": {
+      "title": "Välj rum för varje mätare",
+      "description": "Med flera mätare följs enheter i alla rum av var och en av dem: {meters}. Öppna Konfigurera → Rum för varje mätare och kryssa i rummen i dess egen byggnad, så att en enhet i en byggnad inte påverkar inlärningen i en annan. Rum på samma våning som mätaren föreslås."
     }
   },
   "selector": {

@@ -66,3 +66,41 @@ async def test_unassigned_room_with_devices_is_reported(hass, mock_meter):
                                            options={"appliance_learning": True, "appliance_areas": [kitchen, garage]})
     update_issue(hass)
     assert ir.async_get(hass).async_get_issue(DOMAIN, "unassigned_areas") is None
+
+
+async def test_meters_that_follow_every_room_are_listed_only_with_several_meters(hass, mock_meter):
+    from custom_components.cozify.energy.houses import meters_without_rooms
+    mock_meter()
+    kitchen, sauna = _areas(hass, "Kitchen", "Sauna")
+    a = MockConfigEntry(domain=DOMAIN, title="Main meter", data=METER_DATA, entry_id="a",
+                        options={"appliance_learning": True})
+    a.add_to_hass(hass)
+    assert meters_without_rooms(hass) == []                 # one meter: it measures the whole home
+    b = MockConfigEntry(domain=DOMAIN, title="Second meter", data=METER_DATA, entry_id="b",
+                        options={"appliance_learning": True, "appliance_areas": [sauna]})
+    b.add_to_hass(hass)
+    assert meters_without_rooms(hass) == ["Main meter"]
+    hass.config_entries.async_update_entry(a, options={"appliance_learning": True, "appliance_areas": [kitchen]})
+    assert meters_without_rooms(hass) == []
+
+
+async def test_the_rooms_on_the_floor_of_the_meter_are_suggested(hass):
+    from homeassistant.helpers import device_registry as dr, floor_registry as fr
+    from custom_components.cozify.energy.houses import _own_floor_areas
+    floors, areas = fr.async_get(hass), ar.async_get(hass)
+    upstairs = floors.async_create("Upstairs").floor_id
+    downstairs = floors.async_create("Downstairs").floor_id
+    hall = areas.async_create("Hall", floor_id=upstairs)
+    bedroom = areas.async_create("Bedroom", floor_id=upstairs)
+    areas.async_create("Cellar", floor_id=downstairs)
+    entry = MockConfigEntry(domain=DOMAIN, data=METER_DATA)
+    entry.add_to_hass(hass)
+    dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={("x", "meter")},
+                                           suggested_area="Hall")
+    from ..common import device_by_identifier
+    reg = dr.async_get(hass)
+    reg.async_update_device(device_by_identifier(reg, ("x", "meter"), entry.entry_id).id, area_id=hall.id)
+    from ..common import device_by_identifier
+    device = device_by_identifier(dr.async_get(hass), ("x", "meter"), entry.entry_id)
+    assert _own_floor_areas(hass, device) == {hall.id, bedroom.id}
+    assert _own_floor_areas(hass, None) == set()
