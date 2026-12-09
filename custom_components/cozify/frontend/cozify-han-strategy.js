@@ -96,7 +96,7 @@ const STR = {
     fees_incl: "of which fixed fees", cheapest: "Cheapest {0} h start", 
     t_flat: "Flat", t_day: "Day", t_night: "Night", t_winter_day: "Winter day", t_other_time: "Other time",
     price_setup: "Add transfer, tax and margin under Settings → Devices & services → Cozify → Configure → Price and tariffs to see the real price and cost.",
-    strategy_desc: "Power, price, cost and phases of a Cozify HAN. Switch on Advanced for technology and diagnostics.",
+    strategy_desc: "Power, price, cost and phases of a Cozify HAN, and the appliances it recognises. Switch on Advanced for technology and diagnostics.",
   },
   sv: {
     overview: "Översikt", appliances: "Apparater", tech: "Teknik", diagnostics: "Diagnostik",
@@ -171,7 +171,7 @@ const STR = {
     fees_incl: "varav fasta avgifter", cheapest: "Billigaste {0} h börjar", 
     t_flat: "Allmän", t_day: "Dag", t_night: "Natt", t_winter_day: "Vinterdag", t_other_time: "Övrig tid",
     price_setup: "Lägg till överföring, skatt och marginal under Inställningar → Enheter och tjänster → Cozify → Konfigurera → Pris och tariffer för att se verkligt pris och kostnad.",
-    strategy_desc: "Effekt, pris, kostnad och faser för en Cozify HAN. Slå på Avancerat för teknik och diagnostik.",
+    strategy_desc: "Effekt, pris, kostnad och faser för en Cozify HAN samt apparaterna den känner igen. Slå på Avancerat för teknik och diagnostik.",
   },
   fi: {
     overview: "Yleiskatsaus", appliances: "Laitteet", tech: "Tekniikka", diagnostics: "Diagnostiikka",
@@ -246,7 +246,7 @@ const STR = {
     fees_incl: "josta kiinteät maksut", cheapest: "Halvin {0} h alkaa", 
     t_flat: "Yleis", t_day: "Päivä", t_night: "Yö", t_winter_day: "Talvipäivä", t_other_time: "Muu aika",
     price_setup: "Lisää siirto, vero ja marginaali kohdassa Asetukset → Laitteet ja palvelut → Cozify → Määritä → Hinta ja tariffit, niin näet todellisen hinnan ja kustannuksen.",
-    strategy_desc: "Cozify HANin teho, hinta, kustannus ja vaiheet. Valitse Edistynyt nähdäksesi tekniikan ja diagnostiikan.",
+    strategy_desc: "Cozify HANin teho, hinta, kustannus ja vaiheet sekä tunnistetut laitteet. Valitse Edistynyt nähdäksesi tekniikan ja diagnostiikan.",
   },
 };
 
