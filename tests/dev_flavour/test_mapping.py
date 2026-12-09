@@ -108,6 +108,12 @@ def test_the_han_dev_unique_ids():
     assert takeover.IDENTIFIERS["cozify_han_dev"](OLD_HAN, NEW, "01OLDHAN") == "01NEW"
 
 
+def test_keys_of_entities_that_depend_on_the_setup_are_mapped():
+    """The baseline holds only what a plain HAN makes; the current tariff only exists with a tariff set up."""
+    han = takeover.UNIQUE_IDS["cozify_han_dev"]
+    assert han(OLD_HAN, NEW, "01OLDHAN_tariff") == "01NEW_tariff"
+
+
 def test_every_key_of_a_han_is_mapped():
     baseline = json.loads((Path(__file__).parents[1] / "han" / "fixtures" / "entity_baseline.json").read_text())
     for key in baseline["entities"]:

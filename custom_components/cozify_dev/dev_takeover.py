@@ -53,7 +53,7 @@ HAN_KEYS = frozenset({
     "pe_1", "pe_2", "pe_3", "peak_p", "peak_pe", "peak_pi", "pi_0", "pi_1", "pi_2", "pi_3", "price_current",
     "price_total", "price_total_main", "r_0", "r_1", "r_2", "r_3", "serial_number", "setting_dashboard_advanced",
     "setting_electricity_tax", "setting_fee_energy_month", "setting_fee_transfer_month", "setting_prefer_sse",
-    "setting_price_margin", "setting_update_interval", "ts", "u_0", "u_1", "u_2",
+    "setting_price_margin", "setting_update_interval", "tariff", "ts", "u_0", "u_1", "u_2",
 })
 # Families whose members depend on the HAN (its configuration values, its alarms)
 HAN_KEY_PREFIXES = ("conf_", "alarm_", "setting_alarm_")
