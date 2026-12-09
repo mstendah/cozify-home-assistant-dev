@@ -126,9 +126,9 @@ def test_the_tool_reads_the_json_also_quoted_with_crlf_and_the_packed_block_of_1
     old = {"schema": 1, "product": "han", "report": {"area": "price"}, "data": {"x": [1, 2, 3]}}
     packed = base64.urlsafe_b64encode(zlib.compress(json.dumps(old).encode())).decode()
     assert report.decode(f"{report.BEGIN}\n{packed}\n{report.END}") == old      # a report made by 1.22.x
-    block = report.encode({"schema": 1, "product": "han", "report": {"area": "price", "text": "hemligt"},
+    block = report.encode({"schema": 1, "product": "han", "report": {"area": "price", "text": "secret"},
                            "integration": {"version": "1.22.0"}, "data": {"x": list(range(300))}})
-    mail = "Hej,\r\n\r\n> What happened:\r\n> fel pris\r\n" + "".join(f"> {ln}\r\n" for ln in block.split("\n")) + "\r\nMvh\r\n"
+    mail = "Hello,\r\n\r\n> What happened:\r\n> wrong price\r\n" + "".join(f"> {ln}\r\n" for ln in block.split("\n")) + "\r\nRegards\r\n"
     assert report.decode(mail)["data"]["x"][-1] == 299
     src = tmp_path / "mail.eml"
     src.write_text(mail, encoding="utf-8", newline="")

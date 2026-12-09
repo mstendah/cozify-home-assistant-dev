@@ -102,7 +102,7 @@ def token_expiry(token: str | None) -> datetime | None:
 def hub_mac(hub_id: str | None) -> str | None:
     """The hub's MAC address (12 lowercase hex digits) from its id, or None.
 
-    A hub id is a version 1 UUID whose node field is the hub's network MAC address (``...-f8dc7a35d42b``),
+    A hub id is a version 1 UUID whose node field is the hub's network MAC address (``...-f8dc7a000000``),
     so a hub seen on the network can be matched with its id.
     """
     try:

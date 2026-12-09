@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 
+import pytest
 from awesomeversion import AwesomeVersion
 
 _ROOT = Path(__file__).resolve().parent.parent
@@ -42,10 +43,14 @@ def test_the_marketplace_installs_the_release_zip():
 
 
 def test_no_private_names_in_the_tree():
-    """Names of a real home, a person or a personal host never belong in the public repository. The words are
-    written in two parts so that this file does not match itself."""
-    words = ["rose" + "bo", "grön" + "bo", "laxv" + "ägen", "absolutely" + ".fi", "villa " + "hemlig", "mstend" + "ah",
-             "stend" + "ahl", "kal" + "le@"]
+    """Names of a real home, a person or a personal host never belong in the public repository. The words
+    themselves are not kept here: they are read, one per line, from the file named by the environment variable
+    COZIFY_PRIVATE_WORDS (or ~/.cozify-private-words), so the check runs on a contributor's own machine."""
+    import os
+    source = Path(os.environ.get("COZIFY_PRIVATE_WORDS") or Path.home() / ".cozify-private-words")
+    if not source.is_file():
+        pytest.skip("no list of private words on this machine")
+    words = [w.strip().lower() for w in source.read_text(encoding="utf-8").splitlines() if w.strip()]
     found = []
     for name in pr_check.tracked_files():
         path = _ROOT / name

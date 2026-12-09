@@ -315,10 +315,16 @@ def _register_hub_device(hass: HomeAssistant, entry: ConfigEntry, api: CozifyHub
     if not hub_id:
         return None
     mac = hub_mac(hub_id)  # a hub's id carries its MAC address: the device shows as that network device
-    return dr.async_get(hass).async_get_or_create(
+    registry = dr.async_get(hass)
+    connection = (dr.CONNECTION_NETWORK_MAC, dr.format_mac(mac)) if mac else None
+    if connection is not None:
+        holder = registry.async_get_device(connections={connection})
+        if holder is not None and (DOMAIN, hub_identifier(hub_id)) not in holder.identifiers:
+            connection = None  # another device (the old integration's, say) still holds this MAC: it keeps it
+    return registry.async_get_or_create(
         config_entry_id=entry.entry_id,
         identifiers={(DOMAIN, hub_identifier(hub_id))},
-        connections={(dr.CONNECTION_NETWORK_MAC, dr.format_mac(mac))} if mac else set(),
+        connections={connection} if connection else set(),
         name=api.hub_info.get("name") or entry.data.get(CONF_HUB_NAME) or entry.title,
         manufacturer=MANUFACTURER,
         model="Cozify HUB",

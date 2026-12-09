@@ -135,3 +135,19 @@ async def test_a_command_the_hub_does_not_take_fails_the_action(hass, hub_api, e
     with pytest.raises(HomeAssistantError, match="Cozify HUB"):
         await hass.services.async_call("switch", "turn_on", {"entity_id": ids["hub_dev-plug"]}, blocking=True)
     assert hub_api["get_devices"].await_count == polls  # nothing to read back
+
+
+async def test_a_device_of_another_integration_that_holds_the_hubs_mac_does_not_stop_the_setup(hass, hub_api):
+    from homeassistant.helpers import device_registry as dr
+    hub_id = "8312d664-09fb-11eb-bbf7-f8dc7a000000"
+    other = MockConfigEntry(domain="other", data={})
+    other.add_to_hass(hass)
+    held = dr.async_get(hass).async_get_or_create(
+        config_entry_id=other.entry_id, identifiers={("other", "x")},
+        connections={(dr.CONNECTION_NETWORK_MAC, "f8:dc:7a:00:00:00")})
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=hub_id, data=entry_data(hub_id=hub_id))
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.LOADED
+    assert dr.async_get(hass).async_get(held.id).connections == {(dr.CONNECTION_NETWORK_MAC, "f8:dc:7a:00:00:00")}
