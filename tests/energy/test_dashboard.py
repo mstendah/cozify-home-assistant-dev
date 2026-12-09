@@ -255,7 +255,9 @@ def test_names_and_errors_are_escaped_in_button_card_html():
     js = (Path(__file__).parents[2] / "custom_components" / "cozify" / "frontend"
           / "cozify-energy-strategy.js").read_text(encoding="utf-8")
     assert "const escH = ${ESC_JS};" in js
-    for needle in ("escH(d.name)", "escH(x.name)", "escH(named.map(loc).join(', '))", "escH(st('${s}'))"):
+    # names in panels go through nm(), which escapes the shortened name and the tooltip with escH
+    assert "const nm = (n) => '<span title=\"' + escH(loc(n)) + '\">' + escH(short(loc(n))) + '</span>';" in js
+    for needle in ("nm(d.name)", "nm(x.name)", "nm(r.name)", "escH(st('${s}'))"):
         assert needle in js, needle
     assert "tile.name = `[[[ return ${ESC_JS}(" in js
     assert not re.search(r"line\([^;]*, d\.name \+", js)

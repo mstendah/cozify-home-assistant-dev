@@ -28,7 +28,7 @@ const KEYS = ["nilm_unknown", "nilm_last", "nilm_active", "nilm_today", "nilm_ba
   "nilm_category", "nilm_edit", "nilm_period", "nilm_name", "nilm_edit_name", "nilm_label", "nilm_ignore", "nilm_skip",
   "nilm_rename", "nilm_confirm", "nilm_forget", "nilm_choice_1", "nilm_choice_2", "nilm_choice_3",
   "nilm_make", "nilm_model", "nilm_type", "nilm_type_custom", "nilm_edit_make", "nilm_edit_model", "nilm_edit_type",
-  "nilm_edit_type_custom"];
+  "nilm_edit_type_custom", "nilm_learning", "nilm_show_in_dashboard"];
 const source = (await import("node:fs")).readFileSync(file, "utf8");
 const TEXTS = (() => {
   const at = source.indexOf("const STR = {");
@@ -120,6 +120,86 @@ if (source.includes('name: "language"')) failures.push("the strategy editor stil
   tabIcons(five); tabIcons(six);
   if (five.some((v) => v.icon)) failures.push("tab icons with five tabs");
   if (six.some((v) => !v.icon) || six[5].icon !== "mdi:tune-variant" || six[5].title !== "t5") failures.push("six tabs: every tab should have an icon and keep its name");
+}
+// --- the short appliance name (pure helper, taken from the strategy as it is)
+const shortApplianceName = (() => {
+  const at = source.indexOf("function shortApplianceName");
+  return new Function(source.slice(at, source.indexOf("\n}\n", at) + 3) + "\nreturn shortApplianceName;")();
+})();
+{
+  const long = "Heat pump (Maker CS-1 multi-split (3 indoor units), Maker NZ-2)";
+  const cases = [["Fridge", "Fridge"], ["Heat pump (Maker X)", "Heat pump (Maker X)"],       // short names are never cut
+    [long, "Heat pump"], ["Dishwasher, Maker model 1234 with a long tail", "Dishwasher"],
+    ["A".repeat(40), "A".repeat(23) + "…"], ["(Maker CS-1 multi-split of the whole house)", "(Maker CS-1 multi-split…"],
+    ["Heat pump with a very long sentence as its name (x)", "Heat pump with a very l…"], ["", ""], [null, ""]];
+  for (const [input, want] of cases) if (shortApplianceName(input) !== want) failures.push(`shortApplianceName(${JSON.stringify(input)}) = ${JSON.stringify(shortApplianceName(input))}, expected ${JSON.stringify(want)}`);
+  for (const [input] of cases) if (shortApplianceName(input).length > 24) failures.push(`shortApplianceName(${JSON.stringify(input)}) is longer than 24`);
+}
+
+// --- views with data: Settings switches, Learning and the question panel
+{
+  const find = (value, test, out = []) => {
+    if (Array.isArray(value)) value.forEach((v) => find(v, test, out));
+    else if (value && typeof value === "object") { if (test(value)) out.push(value); Object.values(value).forEach((v) => find(v, test, out)); }
+    return out;
+  };
+  const meter = meterOf();
+  for (const language of ["en", "sv", "fi"]) {
+    const t = TEXTS[language];
+    const out = await strategy.generate({ advanced: true, luxury: true, language }, hassOf(language, [meter]));
+    const settings = out.views[out.views.length - 1], learning = out.views.find((v) => v.path === "learning"), appl = out.views[0];
+    const cards = settings.sections[0].cards;
+    const names = cards.map((c) => c.heading || c.name || "");
+    const iF = cards.findIndex((c) => c.heading === t.set_features), iM = cards.findIndex((c) => c.heading === t.set_more);
+    if (iF !== 0 || iM < 3) failures.push(`${language}: Features is not above More in Settings (${iF}, ${iM})`);
+    const sw = cards.filter((c) => c.entity && c.tap_action && c.tap_action.action === "toggle");
+    if (sw.map((c) => c.entity).join() !== "sensor.energy_nilm_learning,sensor.energy_nilm_show_in_dashboard") failures.push(`${language}: Settings switches ${sw.map((c) => c.entity)}`);
+    for (const [c, label] of [[sw[0], t.set_learn], [sw[1], t.set_show]]) {
+      if (!String(c.name).includes(label + ": ") || !String(c.name).includes(t.set_on) || !String(c.name).includes(t.set_off)) failures.push(`${language}: switch "${label}" lacks the 'Name: On/Off' title`);
+    }
+    if (!cards.some((c) => c.name === t.set_rooms && c.tap_action.navigation_path === "/config/integrations/integration/cozify")) failures.push(`${language}: no Rooms link in More`);
+    // Report a problem: the same button (label, look) in Learning and in Settings
+    const rep = (v) => find(v, (c) => c.name === t.set_report && c.type === "custom:button-card");
+    const [a1] = rep(settings), [a2] = rep(learning);
+    if (!a1 || !a2 || JSON.stringify(a1) !== JSON.stringify(a2)) failures.push(`${language}: Report a problem differs between Learning and Settings`);
+    const lt = JSON.stringify(learning);
+    if (lt.includes(": Configure") || lt.includes("Configure →")) failures.push(`${language}: Learning still has the long report label`);
+    if (!find(learning, (c) => c.name === t.choose_rooms && c.tap_action && c.tap_action.navigation_path === "/config/integrations/integration/cozify").length) failures.push(`${language}: no Choose rooms button in Learning`);
+    if (lt.includes("named_appliances")) failures.push(`${language}: Learning still has the Named appliances row`);
+    // hints: closed until tapped, with their number
+    const hintBody = find(learning, (c) => c.custom_fields && typeof c.custom_fields.body === "string" && c.custom_fields.body.includes("<details>"))[0];
+    if (!hintBody) failures.push(`${language}: hints are not collapsed`);
+    else {
+      const html = new Function("states", "entity", "user", "hass", "variables", "html", hintBody.custom_fields.body.replace(/^\s*\[\[\[/, "").replace(/\]\]\]\s*$/, ""))(
+        { "sensor.energy_nilm_status": { state: "ok", attributes: { hints: [
+          { name: "Pump", power_w: 300, phases: 1, count: 3 }, { name: "Pump (Maker " + "x".repeat(40) + ")", power_w: 1, phases: null, count: 2 }] } } },
+        { entity_id: "sensor.energy_nilm_status", state: "ok", attributes: {} }, {}, { states: {} }, {}, String);
+      if (!html.includes(t.hints_n.replace("{0}", "2")) || !html.includes("<details>") || html.includes("<details open")) failures.push(`${language}: the hints summary is wrong: ${html.slice(0, 120)}`);
+      if (!html.includes('title="Pump (Maker ') || html.includes("x".repeat(40) + ")</span>")) failures.push(`${language}: a long hint name is not shortened with its full name in the tooltip`);
+    }
+    // the Last 7 days and this month table: the cost is on every row with energy for the month, or on none
+    const period = find(appl, (c) => c.custom_fields && typeof c.custom_fields.body === "string" && c.custom_fields.body.includes(t.p_week + " kWh"))[0];
+    if (!period) failures.push(`${language}: no period table`);
+    else {
+      const render = (month, week = { total_kwh: 20, base_kwh: 3, appliances: [] }) => new Function("states", "entity", "user", "hass", "variables", "html",
+        period.custom_fields.body.replace(/^\s*\[\[\[/, "").replace(/\]\]\]\s*$/, ""))(
+        {}, { entity_id: "sensor.energy_nilm_today", state: "1", attributes: { currency: "EUR", week, month } }, {}, { states: {} }, {}, String);
+      const rows = (html) => html.split("<tr").slice(2).map((r) => ({ text: r.replace(/<[^>]+>/g, " "), eur: r.includes("€") }));
+      const base = { total_kwh: 60, base_kwh: 10, appliances: [{ name: "Oven", kwh: 12, cost: 2.4 }, { name: "Fridge", kwh: 8, cost: 1.6 }] };
+      const all = rows(render(base));
+      if (!all.length || !all.every((r) => r.eur)) failures.push(`${language}: all priced, but not every row has a cost: ${JSON.stringify(all)}`);
+      const part = rows(render({ ...base, appliances: [{ name: "Oven", kwh: 12, cost: 2.4 }, { name: "Fridge", kwh: 8, cost: null }] }));
+      if (part.some((r) => r.eur)) failures.push(`${language}: a missing cost on one row, but others show one`);
+      // not identified: the day-by-day figure from the integration is shown, 6.8 stays 6.8
+      const unk = rows(render({ ...base, unknown_kwh: 6.8 })).find((r) => r.text.includes(t.flow_unknown));
+      if (!unk || !unk.text.includes(language === "en" ? "6.8" : "6,8")) failures.push(`${language}: not identified does not use unknown_kwh`);
+    }
+    // the question: suggested names, one Something else button, no always-open form
+    const q = JSON.stringify(appl);
+    if (!q.includes(t.q_else)) failures.push(`${language}: no "Something else" button in the question`);
+    for (const k of ["fix_make", "fix_model", "q_other"]) if (find(appl, (c) => c.type === "entities" && JSON.stringify(c).includes("nilm_make")).length) failures.push(`${language}: the question still has the always-open form (${k})`);
+    if (!q.includes(t.q_later) || !q.includes(t.q_never)) failures.push(`${language}: Ask me later / Never ask are not visible`);
+  }
 }
 // Several meters (a main meter and a group circuit): every navigate action must open a view that exists (the
 // paths carry a per-meter prefix).
