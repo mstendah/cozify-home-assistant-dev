@@ -1,5 +1,6 @@
 """The API client against the hub and the Cozify cloud at the HTTP level: URLs, headers, bodies, and how
 each failure is reported (a refused key is an authentication error, everything else a connection error)."""
+import json
 import aiohttp
 import pytest
 
@@ -425,3 +426,8 @@ async def test_an_answer_with_a_raw_line_break_inside_a_text_is_still_read(sessi
     """A name may hold a raw line break; the strict JSON reader refuses it, the hub's answer is otherwise fine."""
     aioclient_mock.get(f"{HUB_URL}/rooms", text='{"r1": {"name": "Plant\nroom"}}')
     assert await local(session).get_rooms() == {"r1": {"name": "Plant\nroom"}}
+
+
+async def test_an_answer_the_relay_wrapped_as_a_json_text_is_read_once_more(session, aioclient_mock):
+    aioclient_mock.get(f"{HUB_URL}/rooms", text=json.dumps(json.dumps({"r1": {"name": "Hall"}})))
+    assert await local(session).get_rooms() == {"r1": {"name": "Hall"}}
