@@ -332,11 +332,19 @@ def _register_hub_device(hass: HomeAssistant, entry: ConfigEntry, api: CozifyHub
     ).id
 
 
+def _is_scene_rule_or_alarm(unique_id: str, hub_id: str | None) -> bool:
+    """A scene, a rule or an alarm of the hub (what the current release makes of them; the older mirrors of a
+    rule's state are not these)."""
+    return (unique_id.startswith("hub_scene_")
+            or (f"hub_{hub_id}_rule_" in unique_id and "_rule_state_" not in unique_id)
+            or f"hub_{hub_id}_alarm" in unique_id)
+
+
 @callback
 def _remove_entities_no_longer_made(hass: HomeAssistant, entry: ConfigEntry, coordinator: CozifyHubCoordinator) -> None:
     """Remove the entities an older release made that this one does not (a light's colour temperature read as a
     temperature sensor, a thermostat's separate switch), for devices the hub still has. A device the hub does not
-    list right now keeps its entities. Generic entities (``hub_{device id}_x_{attribute}``) are never removed here."""
+    list right now keeps its entities, and scenes, rules and alarms are never removed here. Generic entities (``hub_{device id}_x_{attribute}``) are never removed here."""
     if is_read_only(entry):
         return  # the controlling entities are not made in this mode; they stay for when it ends
     ent_reg, dev_reg = er.async_get(hass), dr.async_get(hass)
@@ -353,6 +361,8 @@ def _remove_entities_no_longer_made(hass: HomeAssistant, entry: ConfigEntry, coo
         hub_ids = {ident for domain, ident in (device.identifiers if device else ()) if domain == DOMAIN}
         if any(entity.unique_id.startswith(f"{ident}_x_") for ident in hub_ids):
             continue  # a generic entity of an attribute the hub documents: it exists only while the hub reports it
+        if _is_scene_rule_or_alarm(entity.unique_id, coordinator.hub_id):
+            continue  # a first poll that lacks a side list must not delete what the user named and placed
         if hub_ids & ({hub_identifier(d) for d in present} | {hub_identifier(coordinator.hub_id)}):
             _LOGGER.info("Removing %s: this release no longer provides it", entity.entity_id)
             ent_reg.async_remove(entity.entity_id)

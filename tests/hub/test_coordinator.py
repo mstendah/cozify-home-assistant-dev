@@ -151,3 +151,15 @@ async def test_a_device_of_another_integration_that_holds_the_hubs_mac_does_not_
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
     assert dr.async_get(hass).async_get(held.id).connections == {(dr.CONNECTION_NETWORK_MAC, "f8:dc:7a:00:00:00")}
+
+
+async def test_scenes_and_rules_are_not_removed_when_the_hub_lists_no_devices_of_theirs(hass, hub_api, entry):
+    """The hub's own entities (scenes, rules, alarms) are never judged by the cleanup of an older release's entities."""
+    from homeassistant.helpers import device_registry as dr
+    ent = er.async_get(hass)
+    hub_device = next(d for d in dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+                      if any(i[1].startswith("hub_") and i[1].count("_") == 1 for i in d.identifiers))
+    made = ent.async_get_or_create("scene", DOMAIN, "hub_scene_left_over", config_entry=entry, device_id=hub_device.id)
+    from custom_components.cozify.hub import _remove_entities_no_longer_made
+    _remove_entities_no_longer_made(hass, entry, entry.runtime_data)
+    assert ent.async_get(made.entity_id) is not None

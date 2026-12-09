@@ -42,7 +42,7 @@ class CozifyConfigFlow(HanFlow, HubFlow, EnergyFlow, config_entries.ConfigFlow, 
     """Adding a Cozify HAN, a Cozify HUB or appliance learning, or moving an entry of the old integrations."""
 
     VERSION = 1
-    MINOR_VERSION = 1
+    MINOR_VERSION = 2
 
     def __init__(self) -> None:
         self._hub_init()
