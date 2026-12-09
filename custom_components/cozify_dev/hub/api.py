@@ -373,7 +373,15 @@ class CozifyHubApi:
                         return {}
                     try:
                         return await resp.json(content_type=None)
-                    except ValueError:
+                    except ValueError as err:
+                        try:
+                            # raw control characters inside a text (a line break in a name or a rule) are
+                            # refused by the strict reader; the answer is otherwise fine
+                            return json.loads(text, strict=False)
+                        except ValueError:
+                            pass
+                        # the answer looks like JSON but does not parse: say where, never what (support needs the cause)
+                        _LOGGER.debug("%s %s: %d characters, not valid JSON: %s", method, endpoint, len(text), err)
                         return text
         except TimeoutError as err:
             raise CozifyHubConnectionError(f"Timeout: {method} {endpoint}") from err
