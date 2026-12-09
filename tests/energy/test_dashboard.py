@@ -281,6 +281,22 @@ async def test_the_appliances_found_are_listed_and_the_lost_ones_left_out(hass, 
     assert meters(hass)[0]["appliances"] == [found.entity_id]
 
 
+async def test_a_hidden_meter_keeps_its_switches_in_the_hidden_list(hass, mock_meter, tmp_path):
+    from homeassistant.helpers import entity_registry as er
+
+    from custom_components.cozify.energy.dashboard import hidden_meters, meters
+    from custom_components.cozify.energy.learning import SHOWN
+
+    mock_meter()
+    entry = await _setup(hass, {SHOWN: False}, tmp_path)
+    reg = er.async_get(hass)
+    show = reg.async_get_or_create("switch", DOMAIN, f"{entry.entry_id}_nilm_show_in_dashboard", config_entry=entry)
+    assert meters(hass) == []
+    hidden = hidden_meters(hass)
+    assert [h["entry_id"] for h in hidden] == [entry.entry_id]
+    assert hidden[0]["entities"]["nilm_show_in_dashboard"] == show.entity_id
+
+
 def test_the_strategy_follows_the_ui_standard():
     from pathlib import Path
 

@@ -99,7 +99,28 @@ def meters(hass: HomeAssistant) -> list[dict]:
     return out
 
 
+def hidden_meters(hass: HomeAssistant) -> list[dict]:
+    """The meters the dashboard does not show (learning off, or hidden by the user) with their two switches, so the
+    Settings tab can always bring them back."""
+    from .learning import registered
+
+    reg = er.async_get(hass)
+    out = []
+    for entry in registered(hass):
+        data = getattr(entry, "runtime_data", None)
+        if entry.enabled and getattr(data, "meter", None) is not None and entry.shown:
+            continue
+        prefix = f"{entry.entry_id}_"
+        ents = {e.unique_id[len(prefix):]: e.entity_id
+                for e in er.async_entries_for_config_entry(reg, entry.host_id)
+                if e.disabled_by is None and (e.unique_id or "").startswith(prefix)
+                and e.unique_id[len(prefix):] in ("nilm_learning", "nilm_show_in_dashboard")}
+        if ents:
+            out.append({"entry_id": entry.entry_id, "title": entry.title, "entities": ents})
+    return out
+
+
 @callback
 @websocket_api.websocket_command({vol.Required("type"): WS_TYPE})
 def ws_dashboard(hass, connection, msg) -> None:
-    connection.send_result(msg["id"], {"meters": meters(hass)})
+    connection.send_result(msg["id"], {"meters": meters(hass), "hidden": hidden_meters(hass)})
