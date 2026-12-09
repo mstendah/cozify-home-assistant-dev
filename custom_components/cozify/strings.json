@@ -1064,6 +1064,9 @@
     },
     "nothing_to_contribute": {
       "message": "Nothing to contribute yet: no appliance has been named at least five times, with a type that can be shared."
+    },
+    "hub_key_expired": {
+      "message": "The hub key has expired and the Cozify cloud did not renew it yet."
     }
   },
   "issues": {

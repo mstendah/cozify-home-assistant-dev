@@ -169,7 +169,7 @@ async def _renew_session_first(hass: HomeAssistant, entry: ConfigEntry) -> None:
         _LOGGER.exception("Unexpected error renewing the Cozify sign-in at setup")
         result = FAILED
     if result == FAILED and hub_key_expired(entry):
-        raise ConfigEntryNotReady("The hub key has expired and the Cozify cloud did not renew it yet")
+        raise ConfigEntryNotReady(translation_domain=DOMAIN, translation_key="hub_key_expired")
 
 
 @callback

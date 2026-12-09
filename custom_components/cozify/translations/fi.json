@@ -1064,6 +1064,9 @@
     },
     "nothing_to_contribute": {
       "message": "Ei vielä mitään jaettavaa: yhtäkään laitetta ei ole nimetty vähintään viisi kertaa jaettavalla tyypillä."
+    },
+    "hub_key_expired": {
+      "message": "Keskuksen avain on vanhentunut, eikä Cozify-pilvi ole vielä uusinut sitä."
     }
   },
   "issues": {

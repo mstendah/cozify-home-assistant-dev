@@ -1064,6 +1064,9 @@
     },
     "nothing_to_contribute": {
       "message": "Inget att bidra med än: ingen apparat har namngetts minst fem gånger med en typ som kan delas."
+    },
+    "hub_key_expired": {
+      "message": "Hubbens nyckel har gått ut och Cozify-molnet har inte förnyat den än."
     }
   },
   "issues": {
