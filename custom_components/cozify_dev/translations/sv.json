@@ -1,0 +1,1364 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Cozify (dev)",
+        "description": "Vad vill du lägga till?",
+        "menu_options": {
+          "move": "Flytta från integrationen Cozify HAN eller Cozify HUB (dev)",
+          "han": "Cozify HAN",
+          "hub": "Cozify HUB",
+          "energy": "Apparatinlärning för en annan mätare"
+        }
+      },
+      "move": {
+        "title": "Flytta från Cozify HAN eller Cozify HUB (dev)",
+        "description": "Välj en post i integrationen Cozify HAN eller Cozify HUB. Den flyttas hit med sina inställningar, enheter och entiteter; entiteternas id:n behålls, så historik, instrumentpaneler och automationer fortsätter att fungera.\n\n**Inaktivera** först posten (Inställningar → Enheter och tjänster → integrationen → ⋮ → Inaktivera). Ta inte bort den innan den har flyttats: dess entiteter skulle försvinna med den. Efter flytten är den tom och kan tas bort.",
+        "data": {
+          "old_entry": "Post"
+        }
+      },
+      "han": {
+        "title": "Cozify HAN",
+        "description": "Ange IP-adressen till din Cozify HAN. Oftast behövs det inte: Home Assistant hittar mätaren i nätverket själv.",
+        "data": {
+          "host": "IP-adress",
+          "name": "Namn (valfritt)"
+        }
+      },
+      "discovery_confirm": {
+        "title": "Cozify HAN",
+        "description": "Hittade {name} på {host}. Vill du lägga till den?",
+        "data": {
+          "name": "Namn (valfritt)"
+        }
+      },
+      "han_reconfigure": {
+        "title": "Cozify HAN",
+        "description": "En ny IP-adress för den här Cozify HAN. Den HAN som svarar där måste vara densamma.",
+        "data": {
+          "host": "IP-adress"
+        }
+      },
+      "hub": {
+        "title": "Anslut en Cozify HUB",
+        "description": "Ange e-postadressen till ditt Cozify-konto. En inloggningskod skickas dit.",
+        "data": {
+          "email": "E-postadress"
+        }
+      },
+      "hub_account": {
+        "title": "Anslut en Cozify HUB",
+        "description": "Välj ett Cozify-konto som Home Assistant redan är inloggad på (ingen inloggningskod behövs), eller ange e-postadressen till ett annat konto.",
+        "data": {
+          "account": "Inloggat konto",
+          "email": "Eller ett annat kontos e-postadress"
+        },
+        "data_description": {
+          "email": "En inloggningskod skickas dit."
+        }
+      },
+      "hub_discovery": {
+        "title": "Cozify HUB hittades",
+        "description": "Cozify HUB {hub_name} hittades på {host}. Ange e-postadressen till det Cozify-konto som HUB:en hör till. En inloggningskod skickas dit.",
+        "data": {
+          "email": "E-postadress"
+        }
+      },
+      "hub_discovery_account": {
+        "title": "Cozify HUB hittades",
+        "description": "Cozify HUB {hub_name} hittades på {host}. Välj det Cozify-konto som HUB:en hör till, om Home Assistant redan är inloggad på det (ingen inloggningskod behövs), eller ange e-postadressen till ett annat konto.",
+        "data": {
+          "account": "Inloggat konto",
+          "email": "Eller ett annat kontos e-postadress"
+        },
+        "data_description": {
+          "email": "En inloggningskod skickas dit."
+        }
+      },
+      "otp": {
+        "title": "Ange inloggningskoden",
+        "description": "En inloggningskod skickades till {email}. Ange den nedan.",
+        "data": {
+          "otp": "Inloggningskod"
+        }
+      },
+      "hub_ip": {
+        "title": "HUB:ens IP-adress",
+        "description": "Ange den lokala IP-adressen för {hub_name}: den syns i routern eller i Cozify-appen. Home Assistant kontrollerar att just denna HUB svarar på adressen.",
+        "data": {
+          "hub_ip": "HUB:ens IP-adress (t.ex. 192.0.2.75)"
+        }
+      },
+      "hub_remote": {
+        "title": "HUB:en hittades inte i det här nätverket",
+        "description": "{hub_name} svarade inte i nätverket där Home Assistant finns, men Cozify-molnet når den. Använd fjärranslutningen via Cozify-molnet, eller ange HUB:ens lokala IP-adress.",
+        "menu_options": {
+          "hub_remote_use": "Fjärranslutning via Cozify-molnet (en betalfunktion i HUB:en; långsammare; byter automatiskt till lokal så snart HUB:en hittas i nätverket)",
+          "hub_ip": "Ange HUB:ens IP-adress"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Logga in på Cozify igen",
+        "description": "HUB:en avvisade den sparade nyckeln. Ange e-postadressen till ditt Cozify-konto för att få en ny inloggningskod.",
+        "data": {
+          "email": "E-postadress"
+        }
+      },
+      "pick_hub": {
+        "title": "Välj HUB",
+        "description": "Dessa HUB:ar på ditt Cozify-konto är inte konfigurerade ännu. Adressen som visas är där HUB:en hittades i ditt nätverk; för en HUB utan adress frågas härnäst om fjärranslutning via Cozify-molnet eller om adressen.",
+        "data": {
+          "hub_id": "HUB",
+          "hub_ip": "Eller HUB:ens IP-adress"
+        },
+        "data_description": {
+          "hub_ip": "För att uppdatera adressen till en HUB som redan är konfigurerad, ange dess IP-adress här i stället för att välja."
+        }
+      },
+      "energy_entities": {
+        "title": "Din mätares sensorer",
+        "description": "Välj hela husets effektsensorer: en per fas (L1, L2, L3) när mätaren visar dem, vilket ger bäst igenkänning, eller en total effekt i fältet L1. Export och reaktiv effekt gör den ännu bättre. Enheterna räknas om (W, kW).",
+        "data": {
+          "power_l1": "Effekt L1 (eller total effekt)",
+          "power_l2": "Effekt L2",
+          "power_l3": "Effekt L3",
+          "export_l1": "Export L1 (eller total export)",
+          "export_l2": "Export L2",
+          "export_l3": "Export L3",
+          "reactive_l1": "Reaktiv effekt L1 (eller total)",
+          "reactive_l2": "Reaktiv effekt L2",
+          "reactive_l3": "Reaktiv effekt L3",
+          "total_power": "Husets totala effekt (frivilligt)",
+          "energy": "Energimätare, import (frivilligt)",
+          "price": "Elpris per kWh (frivilligt)"
+        }
+      },
+      "home": {
+        "title": "Om ditt hem",
+        "description": "Två frivilliga frågor. De gör att inlärningen inte gissar på sådant som hemmet inte har. Allt går att ändra senare under Konfigurera.",
+        "data": {
+          "household_heating": "Hur hemmet värms",
+          "household_appliances": "Vad som finns i hemmet"
+        }
+      },
+      "household_models": {
+        "title": "Märke och modell (frivilligt)",
+        "description": "Skriv märke och modell för de apparater du känner till, till exempel \"Harvia Kivi PI70\". En modell som integrationen känner till får direkt en exakt startpunkt. En modell den inte känner till än lärs in hos dig som förut, och namnet följer med exporterad data så att den kan läggas till i den gemensamma listan för alla. Lämna tomt det du inte vet.",
+        "data": {
+          "model_ev": "Bil eller laddare",
+          "model_sauna": "Bastuaggregat",
+          "model_air_heat_pump": "AC eller luftvärmepump",
+          "model_water_heater": "Varmvattenberedare",
+          "model_floor_heating": "Golvvärme",
+          "model_car_heater": "Motor- eller kupévärmare",
+          "model_dishwasher": "Diskmaskin",
+          "model_washer": "Tvättmaskin",
+          "model_dryer": "Torktumlare"
+        }
+      },
+      "more": {
+        "title": "Mer du kan göra",
+        "description": "Cozify Energy är klar. Resten är frivilligt och finns under Inställningar → Enheter och tjänster → Cozify → Konfigurera:\n\n- **Berätta om en apparat**: beskriv med egna ord vad en apparat är, hur och när den används och dess märke och modell. Inlärningen gissar den då under ditt namn från första gången.\n- **Rum**: med flera mätare (en huvudmätare och gruppcentraler), vilka rum var och en mäter.\n- **Hushållet**: uppvärmning, stora apparater och deras märke och modell kan ändras när som helst.\n- **Enheter som hjälper**: vilka enheter som ger ledtrådar, vilka kända laster (en elbilsladdare) som maskas och vilka som utesluts.\n\n**Färdig dashboard**: lägg till den under Inställningar → Dashboards → Lägg till dashboard → Cozify Energy. Där namnger du det som inlärningen frågar om, byter namn på eller slår ihop apparater, och slår på det avancerade läget med inlärningssidan i dashboardens egna inställningar.\n\nFör den nyfikne: åtgärderna *Learn from history* (läser de inspelade dagarna direkt) och *Export appliance events* (för att träna en modell utanför Home Assistant) finns under Utvecklarverktyg → Åtgärder."
+      },
+      "energy_reconfigure": {
+        "title": "Ändra mätarens sensorer",
+        "description": "Samma fält som när mätaren lades till.",
+        "data": {
+          "power_l1": "Effekt L1 (eller total effekt)",
+          "power_l2": "Effekt L2",
+          "power_l3": "Effekt L3",
+          "export_l1": "Export L1 (eller total export)",
+          "export_l2": "Export L2",
+          "export_l3": "Export L3",
+          "reactive_l1": "Reaktiv effekt L1 (eller total)",
+          "reactive_l2": "Reaktiv effekt L2",
+          "reactive_l3": "Reaktiv effekt L3",
+          "total_power": "Husets totala effekt (frivilligt)",
+          "energy": "Energimätare, import (frivilligt)",
+          "price": "Elpris per kWh (frivilligt)"
+        }
+      }
+    },
+    "error": {
+      "phases": "Välj en sensor per fas (L1, L2, L3), eller bara den totala effekten i fältet L1.",
+      "not_power": "Det här är ingen effektsensor i W eller kW.",
+      "not_reactive": "Det här är ingen sensor för reaktiv effekt i var eller kvar.",
+      "same_phases": "Välj lika många av dessa som effektsensorer.",
+      "not_energy": "Det här är ingen energimätare i Wh, kWh eller MWh.",
+      "not_price": "Det här är inget pris per kWh (till exempel EUR/kWh eller c/kWh).",
+      "meter_missing": "Mätarens sensorer hittades inte. Är dess integration installerad?",
+      "cannot_connect": "Kunde inte ansluta till Cozify-molnet. Kontrollera nätverket och försök igen.",
+      "invalid_auth": "Fel inloggningskod.",
+      "no_hubs": "Inga HUB-enheter hittades på kontot.",
+      "unknown": "Oväntat fel. Se loggarna.",
+      "invalid_email": "Cozify-molnet godkände inte den här e-postadressen.",
+      "account_signed_out": "Inloggningen för det här kontot har gått ut. En inloggningskod skickas till adressen nedan.",
+      "hub_not_on_account": "En HUB svarar på den här adressen, men den finns inte på det Cozify-konto du loggade in med.",
+      "hub_not_found": "Ingenting svarar på den här adressen. Kontrollera IP-adressen och att HUB:en finns i samma nätverk som Home Assistant.",
+      "not_a_hub": "Något svarar på den här adressen, men det är inte en Cozify HUB.",
+      "wrong_hub": "En annan HUB svarar på den här adressen. Ange adressen till den HUB du valde.",
+      "remote_not_allowed": "HUB:en hittades inte i det här nätverket, och fjärranvändning via Cozify-molnet är inte tillgänglig för den här HUB:en (en betalfunktion). Ange HUB:ens lokala IP-adress.",
+      "remote_refused": "HUB:en hittades inte i det här nätverket, och Cozify-molnet nekade fjärranvändning av den (inga rättigheter till HUB:en, eller HUB:en är inaktiv). Ange HUB:ens lokala IP-adress.",
+      "hub_offline": "HUB:en hittades inte i det här nätverket, och den är inte heller ansluten till Cozify-molnet (offline). Kontrollera att HUB:en är på, eller ange dess lokala IP-adress.",
+      "cloud_incomplete": "Cozify-molnet listade inte alla kontots HUB:ar. Försök igen om en stund.",
+      "no_choice": "Välj en HUB eller ange en IP-adress.",
+      "no_identity": "Enheten svarade men berättade inte vilken Cozify HAN den är.",
+      "another_han": "En annan Cozify HAN svarar på den här adressen.",
+      "old_still_loaded": "{title} används fortfarande. Inaktivera den först (Inställningar → Enheter och tjänster → integrationen → ⋮ → Inaktivera) och försök igen.",
+      "nothing_to_move": "Det finns ingen Cozify HAN- eller Cozify HUB-post att flytta.",
+      "han_cannot_connect": "Kunde inte ansluta till Cozify HAN. Kontrollera adressen och att den finns i samma nätverk."
+    },
+    "abort": {
+      "already_configured": "Detta är redan konfigurerat. En ändrad adress har uppdaterats.",
+      "reconfigure_successful": "Mätaren ändrades.",
+      "no_identity": "Enheten svarade men berättade inte vilken Cozify HAN den är.",
+      "reauth_successful": "Inloggningen lyckades.",
+      "hub_not_on_account": "Denna HUB finns inte på det Cozify-konto du loggade in med.",
+      "cloud_incomplete": "Cozify-molnet listade inte alla kontots HUB:ar. Försök igen om en stund.",
+      "nothing_to_move": "Det finns ingen Cozify HAN- eller Cozify HUB-post att flytta.",
+      "hub_reconfigure": "Ändra adressen till en Cozify HUB genom att lägga till HUB:en igen: dess post får den nya adressen.",
+      "han_cannot_connect": "Hittade en Cozify HAN men kunde inte ansluta till den.",
+      "not_a_hub": "Ingen Cozify HUB svarar på den annonserade adressen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cozify",
+        "menu_options": {
+          "general": "Integrationen: uppdateringsintervall, liveström, entitetsnamn",
+          "pricing": "Pris och tariffer: marginal, överföring, skatt, avgifter",
+          "alarms": "Larm: huvudsäkring och effekttariff",
+          "han_report": "Rapportera ett fel: ett färdigt mejl till supporten",
+          "describe": "Berätta om en apparat: vad, hur, när, märke",
+          "house": "Rum: vilka rum den här mätaren mäter",
+          "household": "Hushållet: uppvärmning och de stora apparater du har",
+          "learning": "Enheter som hjälper: ledtrådar, kända laster, enheter att utesluta",
+          "report": "Rapportera ett fel: ett färdigt mejl till supporten",
+          "learning_role": "Apparatinlärning: på eller av, och mätarens roll",
+          "learning_menu": "Apparatinlärning för den här mätaren",
+          "hub_settings": "Inställningar: adress, skrivskyddat, entitetsnamn",
+          "hub_report": "Rapportera ett problem: ett färdigt e-postmeddelande till supporten",
+          "names": "Entitetsnamn: engelska eller Home Assistants språk"
+        }
+      },
+      "general": {
+        "title": "Cozify HAN",
+        "data": {
+          "update_interval": "Uppdateringsintervall (s)",
+          "prefer_sse": "Liveström (SSE) när mätaren stöder det, annars polling (experimentellt)",
+          "entity_names": "Entitetsnamn"
+        },
+        "data_description": {
+          "prefer_sse": "Läser mätvärdena från mätarens Server-Sent Events (GET /sse). Om firmwaren saknar /sse eller strömmen stannar pollar integrationen som förut.",
+          "entity_names": "Namnen på sensorerna och de andra entiteterna. Entitets-id:n förblir desamma oavsett val."
+        }
+      },
+      "pricing": {
+        "title": "Pris och tariffer (1/4)",
+        "description": "Cozify HAN visar energipriset (spot eller fast) med moms. Fyll i resten av din räkning här, moms inkluderad, så ser du det verkliga priset och kostnaden. Använd komma eller punkt som decimaltecken; lämna 0 om något inte gäller.",
+        "data": {
+          "price_margin": "Elbolagets marginal på spotpriset (c/kWh)",
+          "fee_energy_month": "Månadsavgift för elavtalet",
+          "electricity_tax": "Elskatt (c/kWh)",
+          "fee_transfer_month": "Månadsavgift för överföringen"
+        },
+        "data_description": {
+          "price_margin": "Läggs på varje spotpris. Används inte med fast pris."
+        }
+      },
+      "tariff": {
+        "title": "Överföringstariff (2/4)",
+        "description": "Vilken sorts överföringspris har ditt elnätsbolag?",
+        "menu_options": {
+          "tariff_flat": "Fast: ett pris hela tiden",
+          "tariff_day_night": "Dag och natt: två priser efter klockslag",
+          "tariff_season": "Säsong: vinterdag och övrig tid"
+        }
+      },
+      "tariff_flat": {
+        "title": "Överföringspris (3/4)",
+        "data": {
+          "transfer_price": "Överföringspris (c/kWh)"
+        }
+      },
+      "tariff_day_night": {
+        "title": "Överföring dag och natt (3/4)",
+        "data": {
+          "transfer_price": "Dagpris (c/kWh)",
+          "transfer_price_other": "Nattpris (c/kWh)",
+          "transfer_day_start": "Dagen börjar (timme)",
+          "transfer_day_end": "Dagen slutar (timme)"
+        }
+      },
+      "tariff_season": {
+        "title": "Säsongsöverföring (3/4)",
+        "description": "Vinterdag är vintersäsongen, måndag till lördag, under dagtimmarna. Allt annat är övrig tid.",
+        "data": {
+          "transfer_price": "Pris vinterdag (c/kWh)",
+          "transfer_price_other": "Pris övrig tid (c/kWh)",
+          "transfer_day_start": "Dagen börjar (timme)",
+          "transfer_day_end": "Dagen slutar (timme)",
+          "transfer_winter_start": "Vintersäsongen börjar (dag.månad)",
+          "transfer_winter_end": "Vintersäsongen slutar (dag.månad)"
+        }
+      },
+      "limits": {
+        "title": "Billiga timmar och färger (4/4)",
+        "data": {
+          "cheap_hours": "Billiga timmar per dygn",
+          "price_low": "Priset är lågt under (c/kWh)",
+          "price_high": "Priset är högt från (c/kWh)"
+        },
+        "data_description": {
+          "cheap_hours": "Billig el nu är på under så här många av dygnets billigaste timmar.",
+          "price_low": "Prisets färger på dashboarden."
+        }
+      },
+      "alarms": {
+        "title": "Larmgränser",
+        "description": "Varnar när en fas bär mer än denna andel av huvudsäkringen i 10 sekunder. Effektavgiftslarmet följer medeleffekten för de senaste kvartarna i rad (4 = 60 minuter, enligt Energimyndighetens föreskrift som gäller senast från 2029) och varnar när den är på väg över gränsen. Avgiften gäller delen över 8 kW, så det är grundvärdet; med 0 är gränsen månadens högsta värde. Vissa nätbolag använder redan en annan regel: ställ in antal kvartar och gräns efter ditt nätbolag.",
+        "data": {
+          "warn_pct": "Varna vid denna andel av huvudsäkringen (%)",
+          "effect_limit": "Gräns för effektavgiftslarm (kW, 0 = månadens högsta värde)",
+          "periods": "Antal kvartar i rad (4 = 60 minuter)"
+        }
+      },
+      "han_report": {
+        "title": "Rapportera ett fel",
+        "description": "Berätta med egna ord vad som är fel. Nästa sida ger dig ett färdigt mejl till {address} med de data som behövs för att hitta felet. Inget skickas härifrån: din egen mejlapp skickar det, och du ser allt först.\n\nTas aldrig med: serienummer, nätverksadresser, Wi-Fi-namn, lösenord eller nycklar, e-postadresser samt namn på rum och andra enheter.",
+        "data": {
+          "report_area": "Vad gäller det?",
+          "report_when": "När hände det?",
+          "report_text": "Vad hände?"
+        },
+        "data_description": {
+          "report_text": "Vad du gjorde, vad du väntade dig och vad du såg i stället."
+        }
+      },
+      "describe": {
+        "title": "Berätta om en apparat",
+        "description": "Skriv fritt, med egna ord: vad det är och hur och när den används. Allt är frivilligt och inget tekniskt behövs. Exempel: namn \"Torktumlare\", märke och modell \"Miele TWE720 WP\", beskrivning \"Går oftast en timme på eftermiddagen efter tvätten.\" Integrationen använder det den förstår för att gissa bättre, under det namn du ger, och sparar resten som det står.\n\nVill du ändra en beskrivning skriver du samma namn igen. Vill du ta bort en skriver du bara namnet.\n\nOm du har valt en AI Task under Enheter som hjälper skickas orden du skriver här till den en gång när du sparar.\n\nRedan beskrivna:\n{list}",
+        "data": {
+          "appliance_name": "Namn",
+          "appliance_model": "Märke och modell",
+          "appliance_text": "Beskrivning"
+        },
+        "data_description": {
+          "appliance_model": "Märke och modell gör beskrivningen exakt i stället för vag: en modell som integrationen känner till får rätt siffror direkt, och en som den inte känner till kan slås upp i tillverkarens dokumentation och läggas till för alla. De står på typskylten eller i manualen."
+        }
+      },
+      "house": {
+        "title": "Rum",
+        "description": "Kryssa i de rum som den här mätaren mäter. Lägg varje enhet i ett rum i Home Assistant; en enhet i ett rum för en gruppcentral lärs då av den centralens mätare, och de andra lämnar den i fred. Ett rum hör bara till en mätare. Lämna listan tom för att använda alla rum.",
+        "data": {
+          "house_name": "Mätarens namn",
+          "appliance_areas": "Rum som den här mätaren mäter",
+          "test_device": "Testenhet: visa inte på instrumentpanelen"
+        }
+      },
+      "household": {
+        "title": "Ditt hushåll",
+        "description": "Några svar hjälper inlärningen. Det du lämnar okryssat gissas aldrig (med fjärrvärme föreslås ingen varmvattenberedare), och det du kryssar får förtur när en händelse passar flera apparater. Ett namn du själv skriver gäller alltid, så elementet i uteförrådet går fortfarande att namnge.",
+        "data": {
+          "household_heating": "Hur hemmet värms",
+          "household_appliances": "Vad som finns i hemmet"
+        }
+      },
+      "household_models": {
+        "title": "Märke och modell (frivilligt)",
+        "description": "Skriv märke och modell för de apparater du känner till, till exempel \"Harvia Kivi PI70\". En modell som integrationen känner till får direkt en exakt startpunkt. En modell den inte känner till än lärs in hos dig som förut, och namnet följer med exporterad data så att den kan läggas till i den gemensamma listan för alla. Lämna tomt det du inte vet.",
+        "data": {
+          "model_ev": "Bil eller laddare",
+          "model_sauna": "Bastuaggregat",
+          "model_air_heat_pump": "AC eller luftvärmepump",
+          "model_water_heater": "Varmvattenberedare",
+          "model_floor_heating": "Golvvärme",
+          "model_car_heater": "Motor- eller kupévärmare",
+          "model_dishwasher": "Diskmaskin",
+          "model_washer": "Tvättmaskin",
+          "model_dryer": "Torktumlare"
+        }
+      },
+      "learning": {
+        "title": "Enheter som hjälper",
+        "data": {
+          "appliance_mask_entities": "Kända laster att maska (t.ex. laddarens status)",
+          "appliance_context_entities": "Enheter som ger ledtrådar (brytare, uttag, sensorer)",
+          "appliance_auto_hints": "Använd husets enheter automatiskt (brytare, uttag, laddare, värmepumpar, temperaturer)",
+          "appliance_exclude_entities": "Enheter att utesluta",
+          "ai_task_entity": "Din egen AI-tjänst (valfritt)",
+          "appliance_shared_library": "Använd det delade apparatbiblioteket (valfritt)"
+        },
+        "data_description": {
+          "appliance_auto_hints": "Effektsensorer dras av från mätarens värden när det är klart vilka faser de använder, och namnger cykler direkt. Brytare, värmepumpar och temperaturtrender blir ledtrådar och namnger cykler själva när de har sammanfallit med samma slags cykel tillräckligt ofta. Allt stannar lokalt.",
+          "appliance_exclude_entities": "Till exempel en andra mätare för hela huset, som annars skulle dölja allt.",
+          "ai_task_entity": "Välj en AI Task från Home Assistant som hjälper till att förstå apparaterna du beskriver. Bara orden du skriver om en apparat (namn, märke, modell, text) skickas till tjänsten, en gång när du sparar beskrivningen, inget annat. Med en molntjänst lämnar de ditt hem. Lämna tomt för att hålla allt lokalt.",
+          "appliance_shared_library": "När det är påslaget, och så snart Cozify har publicerat ett delat bibliotek, läser integrationen en fil med apparatsignaturer från andra hem från Cozifys arkiv på GitHub ungefär en gång per dygn. Inget om ditt hem skickas, filen hämtas bara. Posterna används efter det inbyggda biblioteket och ersätter det aldrig. Av håller allt lokalt."
+        }
+      },
+      "report": {
+        "title": "Rapportera ett fel",
+        "description": "Berätta med egna ord vad som är fel. Nästa sida ger dig ett färdigt mejl till {address} med de data som behövs för att hitta felet. Inget skickas härifrån: din egen mejlapp skickar det, och du ser allt först.\n\nTas aldrig med: serienummer, nätverksadresser, Wi-Fi-namn, lösenord eller nycklar, e-postadresser samt namn på rum och andra enheter.",
+        "data": {
+          "report_area": "Vad gäller det?",
+          "report_when": "När hände det?",
+          "report_text": "Vad hände?",
+          "report_names": "Ta med namnen på mina apparater"
+        },
+        "data_description": {
+          "report_text": "Vad du gjorde, vad du väntade dig och vad du såg i stället.",
+          "report_names": "Med namnen går det att hitta ett fel som att diskmaskinen kallas tvättmaskin. Stäng av för att skicka dem som appliance 1, appliance 2."
+        }
+      },
+      "hub_report": {
+        "title": "Rapportera ett problem",
+        "description": "Beskriv vad som är fel med egna ord. Nästa sida ger ett färdigt e-postmeddelande till {address} med de uppgifter som behövs för att hitta felet. Inget skickas härifrån: din egen e-postapp skickar det, och du ser allt först.\n\nSkickas med avsikt: den här HUB:ens ID, så att supporten kan hitta den. Ingår aldrig: andra serienummer, nätverksadresser, MAC-adresser, Wi-Fi-namn, lösenord eller nycklar, e-postadresser, entitets-id och namn på rum, enheter, regler och scener (de skrivs som device 1, rule 1 och så vidare).",
+        "data": {
+          "report_area": "Vad gäller det?",
+          "report_when": "När hände det?",
+          "report_text": "Vad hände?"
+        },
+        "data_description": {
+          "report_text": "Vad du gjorde, vad du väntade dig och vad du såg i stället."
+        }
+      },
+      "report_fits": {
+        "title": "Skicka rapporten",
+        "description": "**1.** [Öppna mejlet till {address}]({mailto})\n\nDet är ifyllt, och allt i det är vanlig text som du kan läsa: dina egna ord, sedan vad integrationen vet om mätaren, apparaterna och de senaste händelserna. Läs det, ändra vad du vill och skicka.\n\n**2.** Det finns mer än som ryms i ett mejl. Om du kan, [ladda också ner rapportfilen]({file}) och bifoga den. Den är också vanlig text. Länken gäller i 30 minuter.\n\nÖppnades ingen mejlapp? Skriv till **{address}** med ämnet **{subject}** och bifoga filen.\n\nTryck Skicka när du är klar."
+      },
+      "learning_menu": {
+        "title": "Apparatinlärning",
+        "menu_options": {
+          "learning_role": "På eller av, och mätarens roll",
+          "describe": "Berätta om en apparat: vad, hur, när, märke",
+          "house": "Rum: vilka rum den här mätaren mäter",
+          "household": "Hushållet: uppvärmning och de stora apparater du har",
+          "learning": "Enheter som hjälper: ledtrådar, kända laster, enheter att utesluta",
+          "report": "Rapportera ett fel: ett färdigt mejl till supporten"
+        }
+      },
+      "learning_role": {
+        "title": "Apparatinlärning för {meter}",
+        "description": "En mätare mäter hela anslutningen: huvudmätaren. En gruppcentral mäter en del av den; dess värden dras av från huvudmätarens, så att varje last lärs in en gång, av mätaren närmast den. En mätare som mäter hela anslutningen igen jämförs med huvudmätaren och dras inte av. När du väljer en ny huvudmätare blir den gamla en gruppcentral.",
+        "data": {
+          "learning": "Lär dig apparater från den här mätaren",
+          "learning_role": "Vad den här mätaren mäter"
+        }
+      },
+      "hub_meter": {
+        "title": "Apparatinlärning",
+        "description": "Vilken mätare bakom den här hubben?",
+        "data": {
+          "meter": "Mätare"
+        }
+      },
+      "hub_settings": {
+        "title": "Cozify HUB",
+        "description": "När en inställning ändras laddas integrationen om.",
+        "data": {
+          "hub_host": "Hubbens adress (IP-adress eller värdnamn)",
+          "read_only": "Skrivskyddad (skriv aldrig till hubben)",
+          "entity_names": "Entitetsnamn",
+          "invert_covers": "Vänd gardinernas och persiennernas lägen"
+        },
+        "data_description": {
+          "hub_host": "Hubbens lokala adress. Ändra den när hubben har fått en ny adress; den kontrolleras innan den sparas.",
+          "read_only": "Inget skickas till hubben. Lampor, strömbrytare, termostater, gardiner, ventiler, fläktar, luftkonditionering och scener skapas inte medan det är på och kommer tillbaka med sin historik när det stängs av; deras tillstånd visas som sensorer i stället.",
+          "entity_names": "Namn på sensorer och andra entiteter. Entitets-id:n förblir engelska och desamma i båda fallen. Namn du själv har gett ändras aldrig.",
+          "invert_covers": "Slå på om dina gardiner visas som öppna när de är stängda. Gäller läget, öppna och stäng samt den skrivskyddade lägessensorn."
+        }
+      },
+      "names": {
+        "title": "Apparatinlärning",
+        "data": {
+          "entity_names": "Entitetsnamn"
+        },
+        "data_description": {
+          "entity_names": "Namnen på sensorerna, valen och de andra entiteterna. Entitets-id:n förblir engelska och desamma oavsett val. Namn du själv har gett ändras aldrig."
+        }
+      }
+    },
+    "error": {
+      "invalid_number": "Skriv ett tal, till exempel 2,5 eller 2.5",
+      "invalid_date": "Skriv datumet som dag.månad, till exempel 1.11",
+      "low_not_below_high": "Måste vara högre än det låga priset",
+      "main_needed": "Det finns alltid en huvudmätare. För att ändra den här, välj en annan mätare som huvudmätare i den mätarens inställningar.",
+      "hub_not_found": "Inget svarar på den här adressen. Kontrollera IP-adressen och att hubben är i samma nätverk som Home Assistant.",
+      "not_a_hub": "Något svarar på den här adressen, men det är inte en Cozify HUB.",
+      "wrong_hub": "En annan HUB svarar på den här adressen. Ange den här hubbens adress."
+    },
+    "abort": {
+      "alarms_not_ready": "Larmen är inte klara än. Försök igen om en minut.",
+      "no_meters": "Ingen mätare bakom den här hubben lär sig apparater: bara 3-fasmätare gör det. Hubben måste vara ansluten."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "nilm_unknown": {
+        "name": "Okända apparathändelser"
+      },
+      "nilm_last": {
+        "name": "Senaste apparathändelse"
+      },
+      "nilm_active": {
+        "name": "Aktiva apparater"
+      },
+      "nilm_today": {
+        "name": "Förbrukning i dag"
+      },
+      "nilm_base": {
+        "name": "Alltid på-effekt"
+      },
+      "nilm_status": {
+        "name": "Apparatinlärningens status"
+      },
+      "tariff": {
+        "state": {
+          "flat": "Allmän",
+          "day": "Dag",
+          "night": "Natt",
+          "winter_day": "Vinterdag",
+          "other_time": "Övrig tid"
+        }
+      },
+      "hub_temperature": {
+        "name": "Temperatur"
+      },
+      "hub_humidity": {
+        "name": "Luftfuktighet"
+      },
+      "hub_pressure": {
+        "name": "Lufttryck"
+      },
+      "hub_lux": {
+        "name": "Belysningsstyrka"
+      },
+      "hub_co2_ppm": {
+        "name": "CO₂"
+      },
+      "hub_voc_ppm": {
+        "name": "VOC"
+      },
+      "hub_active_power": {
+        "name": "Effekt"
+      },
+      "hub_power": {
+        "name": "Effekt"
+      },
+      "hub_active_current": {
+        "name": "Ström"
+      },
+      "hub_total_power": {
+        "name": "Energi"
+      },
+      "hub_power_today": {
+        "name": "Energi idag"
+      },
+      "hub_power_yesterday": {
+        "name": "Energi igår"
+      },
+      "hub_battery": {
+        "name": "Batteri"
+      },
+      "hub_battery_v": {
+        "name": "Batterispänning"
+      },
+      "hub_rssi": {
+        "name": "Signalstyrka"
+      },
+      "hub_flow": {
+        "name": "Vattenflöde"
+      },
+      "hub_flow_volume": {
+        "name": "Vattenvolym"
+      },
+      "hub_flow_temperature": {
+        "name": "Vattentemperatur"
+      },
+      "hub_fresh_temperature": {
+        "name": "Uteluftstemperatur"
+      },
+      "hub_supply_temperature": {
+        "name": "Tilluftstemperatur"
+      },
+      "hub_extract_temperature": {
+        "name": "Frånluftstemperatur"
+      },
+      "hub_heating_demand": {
+        "name": "Värmebehov"
+      },
+      "hub_analog_value": {
+        "name": "Värde"
+      },
+      "hub_last_seen": {
+        "name": "Senast sedd"
+      },
+      "hub_phase_power_1": {
+        "name": "Effekt L1"
+      },
+      "hub_phase_current_1": {
+        "name": "Ström L1"
+      },
+      "hub_phase_voltage_1": {
+        "name": "Spänning L1"
+      },
+      "hub_phase_power_2": {
+        "name": "Effekt L2"
+      },
+      "hub_phase_current_2": {
+        "name": "Ström L2"
+      },
+      "hub_phase_voltage_2": {
+        "name": "Spänning L2"
+      },
+      "hub_phase_power_3": {
+        "name": "Effekt L3"
+      },
+      "hub_phase_current_3": {
+        "name": "Ström L3"
+      },
+      "hub_phase_voltage_3": {
+        "name": "Spänning L3"
+      },
+      "hub_target_temperature": {
+        "name": "Måltemperatur"
+      },
+      "hub_cover_position": {
+        "name": "Läge"
+      },
+      "hub_valve_opening": {
+        "name": "Öppning"
+      },
+      "hub_ventilation_mode": {
+        "name": "Ventilationsläge",
+        "state": {
+          "stopped": "Stoppad",
+          "traveling": "På resa",
+          "away": "Borta",
+          "home": "Hemma",
+          "boost": "Boost"
+        }
+      },
+      "hub_fan_speed": {
+        "name": "Fläktläge",
+        "state": {
+          "off": "Av",
+          "min": "Lägsta",
+          "low": "Låg",
+          "medium": "Medel",
+          "high": "Hög",
+          "max": "Högsta",
+          "auto": "Automatisk"
+        }
+      },
+      "hub_aircon_mode": {
+        "name": "Läge",
+        "state": {
+          "off": "Av",
+          "auto": "Automatisk",
+          "cool": "Kyla",
+          "dry": "Torkning",
+          "heat": "Värme",
+          "lowheat": "Låg värme"
+        }
+      },
+      "hub_setpoint": {
+        "name": "Börvärde"
+      },
+      "hub_value": {
+        "name": "Värde"
+      },
+      "hub_volume": {
+        "name": "Volym"
+      },
+      "hub_microphone_volume": {
+        "name": "Mikrofonvolym"
+      },
+      "connection": {
+        "name": "Anslutning",
+        "state": {
+          "local": "Lokal",
+          "remote": "Fjärr (Cozify-molnet)",
+          "offline": "Offline"
+        }
+      },
+      "nilm_compare": {
+        "name": "Skillnad mot huvudmätaren"
+      }
+    },
+    "select": {
+      "nilm_pick": {
+        "name": "Händelse att döpa"
+      },
+      "nilm_category": {
+        "name": "Apparatens kategori",
+        "state": {
+          "other": "Övrigt",
+          "heating": "Uppvärmning",
+          "sauna": "Bastu",
+          "kitchen": "Kök",
+          "laundry": "Tvätt",
+          "cooling": "Kyl eller frys",
+          "water": "Varmvattenberedare",
+          "ev": "Elbil"
+        }
+      },
+      "nilm_edit": {
+        "name": "Apparat att ändra"
+      },
+      "nilm_period": {
+        "name": "Förbrukningsperiod",
+        "state": {
+          "today": "I dag",
+          "week": "7 dagar",
+          "month": "Månad"
+        }
+      },
+      "cost_period": {
+        "name": "Kostnadsperiod",
+        "state": {
+          "today": "Idag",
+          "24h": "24 h",
+          "7d": "7 d",
+          "month": "Månad",
+          "year": "År"
+        }
+      },
+      "nilm_type": {
+        "name": "Händelsens typ",
+        "state": {
+          "washing_machine": "Tvättmaskin",
+          "tumble_dryer": "Torktumlare",
+          "dishwasher": "Diskmaskin",
+          "oven": "Ugn",
+          "hob": "Spishäll",
+          "microwave_oven": "Mikrovågsugn",
+          "refrigerator": "Kylskåp",
+          "freezer": "Frys",
+          "coffee_machine": "Kaffemaskin",
+          "kettle": "Vattenkokare",
+          "toaster": "Brödrost",
+          "sauna_heater": "Bastuaggregat",
+          "ev_charger": "Elbilsladdare",
+          "air_heat_pump": "Luftvärmepump",
+          "water_heater": "Varmvattenberedare",
+          "floor_heating": "Golvvärme",
+          "electric_heater": "Elelement",
+          "tv": "TV",
+          "computer": "Dator",
+          "vacuum_cleaner": "Dammsugare",
+          "other": "Annat (skriv nedan)"
+        }
+      },
+      "nilm_edit_type": {
+        "name": "Apparatens typ",
+        "state": {
+          "washing_machine": "Tvättmaskin",
+          "tumble_dryer": "Torktumlare",
+          "dishwasher": "Diskmaskin",
+          "oven": "Ugn",
+          "hob": "Spishäll",
+          "microwave_oven": "Mikrovågsugn",
+          "refrigerator": "Kylskåp",
+          "freezer": "Frys",
+          "coffee_machine": "Kaffemaskin",
+          "kettle": "Vattenkokare",
+          "toaster": "Brödrost",
+          "sauna_heater": "Bastuaggregat",
+          "ev_charger": "Elbilsladdare",
+          "air_heat_pump": "Luftvärmepump",
+          "water_heater": "Varmvattenberedare",
+          "floor_heating": "Golvvärme",
+          "electric_heater": "Elelement",
+          "tv": "TV",
+          "computer": "Dator",
+          "vacuum_cleaner": "Dammsugare",
+          "other": "Annat (skriv nedan)"
+        }
+      }
+    },
+    "text": {
+      "nilm_name": {
+        "name": "Apparatens namn"
+      },
+      "nilm_edit_name": {
+        "name": "Apparatens nya namn"
+      },
+      "nilm_make": {
+        "name": "Händelsens märke"
+      },
+      "nilm_model": {
+        "name": "Händelsens modell"
+      },
+      "nilm_type_custom": {
+        "name": "Händelsens andra typ"
+      },
+      "nilm_edit_make": {
+        "name": "Apparatens märke"
+      },
+      "nilm_edit_model": {
+        "name": "Apparatens modell"
+      },
+      "nilm_edit_type_custom": {
+        "name": "Apparatens andra typ"
+      }
+    },
+    "button": {
+      "nilm_label": {
+        "name": "Döp händelsen"
+      },
+      "nilm_ignore": {
+        "name": "Ignorera händelsen"
+      },
+      "nilm_skip": {
+        "name": "Hoppa över händelse"
+      },
+      "nilm_choice_1": {
+        "name": "Föreslaget namn 1"
+      },
+      "nilm_choice_2": {
+        "name": "Föreslaget namn 2"
+      },
+      "nilm_choice_3": {
+        "name": "Föreslaget namn 3"
+      },
+      "nilm_rename": {
+        "name": "Byt namn på apparat"
+      },
+      "nilm_confirm": {
+        "name": "Bekräfta apparat"
+      },
+      "nilm_forget": {
+        "name": "Ta bort apparat"
+      }
+    },
+    "number": {
+      "setpoint": {
+        "name": "Börvärde"
+      },
+      "value": {
+        "name": "Värde"
+      },
+      "volume": {
+        "name": "Volym"
+      },
+      "microphone_volume": {
+        "name": "Mikrofonvolym"
+      }
+    },
+    "switch": {
+      "mute": {
+        "name": "Ljud av"
+      },
+      "microphone_mute": {
+        "name": "Mikrofon av"
+      },
+      "signal": {
+        "name": "Signal"
+      },
+      "rule": {
+        "name": "Regel: {name}"
+      },
+      "read_only_mode": {
+        "name": "Skrivskyddat läge"
+      },
+      "nilm_learning": {
+        "name": "Apparatinlärning"
+      }
+    },
+    "event": {
+      "alert": {
+        "name": "Larm",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "Tryckt"
+            }
+          }
+        }
+      },
+      "doorbell": {
+        "name": "Ringklocka",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ring": "Ringning"
+            }
+          }
+        }
+      }
+    },
+    "fan": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "traveling": "På resa",
+              "away": "Borta",
+              "home": "Hemma",
+              "boost": "Boost",
+              "auto": "Automatisk",
+              "fireplace": "Eldstad"
+            }
+          }
+        }
+      }
+    },
+    "climate": {
+      "aircon": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "low_heat": "Låg värme"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "auto": "Automatisk",
+              "min": "Lägsta",
+              "norm": "Normal",
+              "max": "Högsta"
+            }
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "motion": {
+        "name": "Rörelse"
+      },
+      "open": {
+        "name": "Kontakt"
+      },
+      "alert": {
+        "name": "Rök"
+      },
+      "moisture": {
+        "name": "Fukt"
+      },
+      "twilight": {
+        "name": "Skymning"
+      },
+      "low_temp": {
+        "name": "Låg temperatur"
+      },
+      "co_detected": {
+        "name": "Kolmonoxid"
+      },
+      "battery_low": {
+        "name": "Svagt batteri"
+      },
+      "siren_on": {
+        "name": "Siren"
+      },
+      "mute": {
+        "name": "Ljud av"
+      },
+      "microphone_mute": {
+        "name": "Mikrofon av"
+      },
+      "signal": {
+        "name": "Signal"
+      },
+      "fireplace_function": {
+        "name": "Eldstadsfunktion"
+      },
+      "rule": {
+        "name": "Regel: {name}"
+      }
+    }
+  },
+  "exceptions": {
+    "pick_event": {
+      "message": "Välj först vilken händelse du vill döpa."
+    },
+    "enter_name": {
+      "message": "Skriv först ett namn på apparaten."
+    },
+    "pick_appliance": {
+      "message": "Välj en apparat först."
+    },
+    "measured_name": {
+      "message": "En enhet som mäts får sitt namn från enheten eller sensorn i Home Assistant och kan inte tas bort här. Byt namn på enheten där, eller lämna dess rum utanför under Rum."
+    },
+    "nothing_to_confirm": {
+      "message": "Den här apparaten är redan bekräftad: den är namngiven av dig eller mäts av en enhet. Bara en gissning märkt med ? behöver bekräftas."
+    },
+    "unknown_cycle": {
+      "message": "Det finns ingen apparathändelse {cycle_id}."
+    },
+    "not_running": {
+      "message": "Apparatinlärningen körs inte."
+    },
+    "other_entry": {
+      "message": "Den mätarens appinlärning är inte igång; ladda om instrumentpanelen."
+    },
+    "history_running": {
+      "message": "Inlärning från historiken pågår redan."
+    },
+    "no_power_sensors": {
+      "message": "Mätarens effektsensorer hittades inte (L1–L3, eller en total)."
+    },
+    "meter_missing": {
+      "message": "Mätarens sensorer finns inte i Home Assistant ännu."
+    },
+    "han_still_learning": {
+      "message": "Den gamla Cozify HAN-posten kör fortfarande apparatinlärningen; inaktivera den, så flyttas inlärningen hit."
+    },
+    "old_still_loaded": {
+      "message": "{title} i den gamla integrationen används fortfarande; inaktivera den, så tar den här posten över dess entiteter."
+    },
+    "hub_error": {
+      "message": "Cozify HUB tog inte emot kommandot: {error}"
+    },
+    "hub_key_refused": {
+      "message": "Cozify HUB nekade nyckeln: {error}"
+    },
+    "hub_read_only": {
+      "message": "Den här hubben är skrivskyddad, så ingenting kan skrivas till den. Stäng av skrivskyddat läge i integrationens alternativ för att tillåta det."
+    },
+    "no_loaded_hub": {
+      "message": "Ingen inläst Cozify HUB hittades. Lägg till integrationen eller vänta tills den har lästs in."
+    },
+    "several_hubs": {
+      "message": "Flera hubbar är konfigurerade. Ange config_entry_id för att välja en."
+    },
+    "not_found": {
+      "message": "\"{ref}\" hittades inte på hubben."
+    },
+    "ambiguous": {
+      "message": "\"{ref}\" motsvarar fler än ett objekt på hubben. Använd id i stället."
+    },
+    "confirm_required": {
+      "message": "Sätt confirm till true för att ta bort en hubbregel."
+    },
+    "path_not_allowed": {
+      "message": "{path} finns inte i allowlist_external_dirs."
+    },
+    "no_devices_given": {
+      "message": "Ange entity_ids för Cozify-entiteter eller device_ids."
+    },
+    "rule_invalid": {
+      "message": "Regeln kunde inte installeras."
+    },
+    "rule_source_too_large": {
+      "message": "Regelns källkod är för stor."
+    },
+    "rule_source_no_class": {
+      "message": "Källkoden måste definiera en klass som ärver från Rule."
+    },
+    "rule_source_no_type": {
+      "message": "Regelklassen behöver ett type-attribut, till exempel type = \"MY_RULE\"."
+    },
+    "rule_no_custom_feature": {
+      "message": "Den här hubben har inte funktionen CUSTOM_RULES."
+    },
+    "no_rule_source": {
+      "message": "Ange regelns källkod eller sökvägen till en .py-fil."
+    },
+    "name_taken": {
+      "message": "Namnet används redan av en annan apparat."
+    },
+    "nothing_to_contribute": {
+      "message": "Inget att bidra med än: ingen apparat har namngetts minst fem gånger med en typ som kan delas."
+    }
+  },
+  "issues": {
+    "unassigned_areas": {
+      "title": "Rum som inte hör till någon mätare",
+      "description": "De här rummen har enheter men hör inte till någon Cozify Energy-mätare: {rooms}. Öppna Konfigurera → Rum för rätt mätare och kryssa i dem, så lärs förbrukningen av rätt mätare."
+    },
+    "household_unanswered": {
+      "title": "Berätta om ditt hem: {house}",
+      "description": "Cozify Energy ställer två frivilliga frågor om {house} (uppvärmning och de stora apparaterna) som inte har besvarats. Öppna Inställningar → Enheter och tjänster → Cozify → Konfigurera → Hushållet. När du svarar försvinner det här meddelandet."
+    },
+    "same_appliance": {
+      "title": "Är {device} samma som {appliance}?",
+      "description": "Den mätta enheten {device} slår till och från samtidigt och med samma effekt som {appliance}. Om det är en plugg framför den apparaten: öppna apparatsidan i Cozify Energy-dashboarden, välj {device}, skriv {appliance} som nytt namn och tryck Byt namn. De två blir en, exakt mätt. Är det olika saker kan du ignorera detta."
+    },
+    "remote_not_allowed": {
+      "title": "Fjärranvändning är inte tillgänglig för {hub_name}",
+      "description": "{hub_name} är konfigurerad att nås på distans via Cozify-molnet, men fjärranvändning är inte tillgänglig för den här HUB:en (en betalfunktion i HUB:en). Home Assistant försöker igen mer sällan och byter själv till den lokala anslutningen så snart HUB:en hittas i nätverket. Slå på fjärranvändning för HUB:en, eller anslut den till samma nätverk som Home Assistant."
+    },
+    "remote_refused": {
+      "title": "Cozify-molnet nekade fjärranvändning av {hub_name}",
+      "description": "{hub_name} är konfigurerad att nås på distans via Cozify-molnet, men molnet nekade: kontot har inga rättigheter till HUB:en, eller HUB:en är inaktiv. Home Assistant försöker igen mer sällan och byter själv till den lokala anslutningen så snart HUB:en hittas i nätverket."
+    },
+    "learning_moved": {
+      "title": "Apparatinlärningen flyttade till mätaren: {title}",
+      "description": "Apparatinlärningen är nu en del av varje Cozify HAN och av 3-fasmätarna bakom en Cozify HUB, på mätarens egen enhet, och startar av sig själv. Den separata apparatinlärningsposten {title} togs bort; det den lärt sig, de namngivna apparaterna med sina entitets-id och inställningarna följde med till mätaren. Inställningarna finns under Konfigurera → Apparatinlärning för mätaren. Meddelandet försvinner vid nästa omstart."
+    },
+    "learning_ended": {
+      "title": "Apparatinlärningsposten togs bort: {title}",
+      "description": "Apparatinlärningen är nu en del av varje Cozify HAN och av 3-fasmätarna bakom en Cozify HUB. Apparatinlärningsposten {title} togs bort: dess mätare finns inte längre, eller så är det en mätare bakom en hubb utan effekt per fas, som inte lär sig av sig själv. Vill du ändå lära den, lägg till den med Lägg till integration → Cozify → Apparatinlärning för en annan mätare. Meddelandet försvinner vid nästa omstart."
+    },
+    "han_direct": {
+      "title": "Lägg till Cozify HAN {serial} direkt",
+      "description": "{hub} läser Cozify HAN {serial}. Tillagd som en egen Cozify HAN ger HAN:en snabbare och noggrannare värden direkt från ditt nätverk, och dess apparatinlärning körs på den. Den hittas oftast under Inställningar → Enheter och tjänster → Upptäckta; annars lägg till den med Lägg till integration → Cozify → Cozify HAN och dess IP-adress. När den är tillagd döljs hubbens kopia och meddelandet försvinner."
+    }
+  },
+  "selector": {
+    "household_heating": {
+      "options": {
+        "district": "Fjärrvärme",
+        "electric": "Direktverkande el",
+        "heat_pump": "Värmepump",
+        "other": "Annat (ved, olja, gas)"
+      }
+    },
+    "household_appliances": {
+      "options": {
+        "ev": "Elbil som laddas hemma",
+        "sauna": "Elbastu",
+        "air_heat_pump": "AC eller luftvärmepump",
+        "water_heater": "Elektrisk varmvattenberedare",
+        "floor_heating": "Elektrisk golvvärme",
+        "car_heater": "Motor- eller kupévärmare",
+        "dishwasher": "Diskmaskin",
+        "washer": "Tvättmaskin",
+        "dryer": "Torktumlare"
+      }
+    },
+    "report_area": {
+      "options": {
+        "appliances": "En apparat känns igen fel eller inte alls",
+        "values": "Effekt, energi eller faser visar fel värden",
+        "price": "Pris eller kostnad är fel",
+        "meter": "Mätarens avläsningar",
+        "dashboard": "Instrumentpanelen",
+        "other": "Något annat"
+      }
+    },
+    "report_when": {
+      "options": {
+        "hour": "Inom den senaste timmen",
+        "today": "I dag",
+        "day": "Inom de senaste 24 timmarna",
+        "week": "Inom den senaste veckan"
+      }
+    },
+    "han_report_area": {
+      "options": {
+        "values": "Effekt, energi eller faser visar fel värden",
+        "price": "Pris eller kostnad är fel",
+        "connection": "Anslutningen till mätaren",
+        "dashboard": "Instrumentpanelen",
+        "other": "Något annat"
+      }
+    },
+    "hub_report_area": {
+      "options": {
+        "devices": "En enhet saknas, är fel eller svarar inte",
+        "new_device": "En enhetstyp som inte stöds bra",
+        "rules": "Regler",
+        "scenes": "Scener",
+        "values": "Fel värden",
+        "connection": "Anslutningen till HUB:en",
+        "dashboard": "Instrumentpanelen",
+        "other": "Något annat"
+      }
+    },
+    "entity_names": {
+      "options": {
+        "english": "Engelska",
+        "language": "Home Assistants språk"
+      }
+    },
+    "learning_role": {
+      "options": {
+        "main": "Hela anslutningen: huvudmätaren",
+        "group": "En gruppcentral: dras av från huvudmätaren",
+        "duplicate": "Hela anslutningen igen: jämförs med huvudmätaren"
+      }
+    },
+    "on_off": {
+      "options": {
+        "on": "På",
+        "off": "Av"
+      }
+    }
+  },
+  "services": {
+    "run_scene": {
+      "name": "Kör scen",
+      "description": "Slå på eller av en hubbscen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubb (behövs om flera är konfigurerade)."
+        },
+        "scene": {
+          "name": "Scen",
+          "description": "Scenens namn eller id."
+        },
+        "state": {
+          "name": "Tillstånd",
+          "description": "Slå på eller av."
+        }
+      }
+    },
+    "set_rule_state": {
+      "name": "Ändra regelns tillstånd",
+      "description": "Aktivera eller inaktivera en hubbregel.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "rule": {
+          "name": "Regel",
+          "description": "Regelns namn eller id."
+        },
+        "state": {
+          "name": "Tillstånd",
+          "description": "Slå på eller av."
+        }
+      }
+    },
+    "delete_rule": {
+      "name": "Ta bort regel",
+      "description": "Ta bort en regelinstans från hubben.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "rule": {
+          "name": "Regel",
+          "description": "Regelns namn eller id."
+        },
+        "confirm": {
+          "name": "Bekräfta",
+          "description": "Måste vara true."
+        }
+      }
+    },
+    "deploy_custom_rule": {
+      "name": "Installera egen regel",
+      "description": "Installera eller uppgradera en egen Python-regel på hubben. Befintliga instanser skapas på nytt med sina inställningar.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "source": {
+          "name": "Källkod",
+          "description": "Regelns källkod."
+        },
+        "file": {
+          "name": "Fil",
+          "description": "Sökväg till en .py-fil (måste finnas i allowlist_external_dirs)."
+        },
+        "preserve_instances": {
+          "name": "Behåll instanser",
+          "description": "Skapa befintliga instanser på nytt efter installationen."
+        },
+        "turn_on": {
+          "name": "Slå på",
+          "description": "Slå på de återskapade instanserna."
+        },
+        "instance": {
+          "name": "Ny instans",
+          "description": "Inställningar för en ny instans (inputs/outputs/extras/name)."
+        }
+      }
+    },
+    "get_rule_log": {
+      "name": "Hämta regellogg",
+      "description": "Läs hubbens regellogg (tider i UTC).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "rule_type": {
+          "name": "Regeltyp",
+          "description": "Valfritt filter på regeltyp."
+        }
+      }
+    },
+    "get_rule_proposals": {
+      "name": "Hämta regelförslag",
+      "description": "Fråga hubben vilka regler den föreslår för enheter.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "entity_ids": {
+          "name": "Entiteter",
+          "description": "Cozify-entiteter."
+        },
+        "device_ids": {
+          "name": "Enhets-id",
+          "description": "Cozify-enheternas id."
+        },
+        "room": {
+          "name": "Rum",
+          "description": "Rummets id."
+        },
+        "max": {
+          "name": "Maximalt antal",
+          "description": "Maximalt antal förslag."
+        }
+      }
+    },
+    "create_rule_from_proposal": {
+      "name": "Skapa regel från förslag",
+      "description": "Skapa en hubbregel från ett förslag som get_rule_proposals har returnerat.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "proposal": {
+          "name": "Förslag",
+          "description": "Ett förslagsobjekt."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Valfritt nytt regelnamn."
+        }
+      }
+    },
+    "suggest_workload_split": {
+      "name": "Föreslå arbetsfördelning",
+      "description": "Analysera automationer och rekommendera vilka som bör köras i hubben, i Home Assistant eller delas upp.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "notify": {
+          "name": "Avisera",
+          "description": "Skapa också en bestående avisering."
+        }
+      }
+    },
+    "send_command": {
+      "name": "Skicka råkommando",
+      "description": "Skicka råa enhetskommandon enligt Cozifys API-dokumentation (PUT /devices/command).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "commands": {
+          "name": "Kommandon",
+          "description": "Lista med kommandoobjekt."
+        }
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "scene_activated": "Hubbscenen \"{subtype}\" slogs på",
+      "scene_deactivated": "Hubbscenen \"{subtype}\" slogs av",
+      "rule_enabled": "Hubbregeln \"{subtype}\" aktiverades",
+      "rule_disabled": "Hubbregeln \"{subtype}\" inaktiverades"
+    }
+  }
+}

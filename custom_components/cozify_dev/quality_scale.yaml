@@ -1,0 +1,143 @@
+# The dev flavour (cozify_dev), written by tools/make_dev.py from custom_components/cozify.
+# Home Assistant Integration Quality Scale, rule by rule (https://contributors.home-assistant.io/core/quality-scale/).
+# Custom integrations have no tier and hassfest does not read this file; tests/test_quality_scale.py does.
+# One integration, three kinds of entry (Cozify HAN, Cozify HUB, appliance learning of another meter), and appliance
+# learning on top of the meters of all three: a rule is done when every kind meets it. Target: one tier at a time. Bronze and Silver met; Gold next (see AGENTS.md).
+rules:
+  # Bronze
+  action-setup: done
+  appropriate-polling:
+    status: done
+    comment: >-
+      A Cozify HAN is read every 5 s by default (the user's choice in the options), with the HAN's event stream
+      in between; a Cozify HUB every 2 s on the local network and 5 s through the cloud, asking the hub only for what changed
+      (10 min up to 1 h after the cloud refuses remote use, and a search for the hub on the local network every 10 min);
+      appliance learning polls nothing and follows the meter's state changes (the optional shared appliance library is read
+      at most once a day, only when the user has switched it on and only once a repository is set).
+  brands: done
+  common-modules: done
+  config-flow: done
+  config-flow-test-coverage: done
+  dependency-transparency:
+    status: exempt
+    comment: No dependencies outside Home Assistant.
+  docs-actions: done
+  docs-conditions:
+    status: exempt
+    comment: The integration provides no conditions.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  docs-triggers:
+    status: exempt
+    comment: The integration provides no triggers (it fires events, documented in the README).
+  entity-event-setup: done
+  entity-unique-id:
+    status: done
+    comment: >-
+      The unique ids of the three kinds never meet; a meter's learning entities are on its host entry with the
+      learning's key as prefix (the HAN entry id, hub_<device id>). The scheme is in const.py.
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry:
+    status: done
+    comment: >-
+      A Cozify HAN on the uuid it reports at /han (zeroconf, DHCP and a manual address alike), a Cozify HUB on
+      its hub id, appliance learning of another meter on its power sensor.
+
+  # Silver
+  action-exceptions:
+    status: done
+    comment: A command a Cozify HUB does not take fails the action with a translated HomeAssistantError (hub_error, hub_key_refused, hub_read_only); the hub actions fail with ServiceValidationError for what the caller got wrong (not_found, confirm_required, ...).
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable:
+    status: done
+    comment: >-
+      Cozify HAN and Cozify HUB entities go unavailable with their device. Appliance learning's entities (on the
+      meter's device) are
+      its conclusions, not readings, and stay valid while the meter is down; its status sensor tells when
+      readings are missing.
+  integration-owner: done
+  log-when-unavailable: done
+  parallel-updates:
+    status: done
+    comment: 0 for the platforms that only report (sensor, binary_sensor, event; the alarm sensors of a Cozify HAN included), 1 for the ones that act (the rest; a Cozify HAN's number and switch settings included).
+  reauthentication-flow:
+    status: done
+    comment: A Cozify HUB signs in to the Cozify cloud and has a reauthentication flow; the other kinds sign in to nothing.
+  test-coverage: done
+
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery:
+    status: exempt
+    comment: >-
+      The dev flavour (cozify_dev) has no DHCP or zeroconf matchers, so that it never takes a device the
+      production and dev integrations on the same Home Assistant discover; hubs and HANs are added by hand or moved.
+  discovery-update-info:
+    status: exempt
+    comment: >-
+      The dev flavour (cozify_dev) has no DHCP or zeroconf matchers, so that it never takes a device the
+      production and dev integrations on the same Home Assistant discover; hubs and HANs are added by hand or moved.
+  docs-data-update: done
+  docs-examples:
+    status: done
+    comment: Examples for a Cozify HAN (blueprints, price tracking), a Cozify HUB (the event cozify_hub_event, the actions; docs/HUB.md) and appliance learning (events).
+  docs-known-limitations: todo
+  docs-supported-devices:
+    status: todo
+    comment: The Cozify HAN and the meters of appliance learning are described; a Cozify HUB's device types are listed only by platform.
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases:
+    status: done
+    comment: Described for a Cozify HAN, a Cozify HUB (docs/HUB.md, What you can do with it) and appliance learning.
+  dynamic-devices:
+    status: done
+    comment: A device paired with a Cozify HUB later gets its entities on every platform at once, and the hub's scenes and rules likewise, without a reload; a Cozify HAN is one device and appliance learning has none.
+  entity-category:
+    status: todo
+    comment: >-
+      Done for Cozify HAN and Cozify HUB entities and the learning's on/off switch (config); the learning's other
+      controls are not categorised yet.
+  entity-device-class:
+    status: todo
+    comment: Done for Cozify HAN and Cozify HUB entities; not yet checked for appliance learning's sensors.
+  entity-disabled-by-default:
+    status: todo
+    comment: Done for a Cozify HUB (what the hub reports beyond the curated entities, and rarely used readings, are diagnostic and disabled by default); not yet checked for a Cozify HAN and appliance learning.
+  entity-translations:
+    status: todo
+    comment: Appliance learning's and a Cozify HUB's entities are translated (English, Swedish, Finnish; a HUB's names a user types or the hub gives stay as they are), the HUB's Connection sensor included; a Cozify HAN's entities take their names from a data file.
+  exception-translations:
+    status: todo
+    comment: The actions' and the take-over's exceptions are translated (strings.json exceptions); the setup and update errors of a Cozify HAN's and a Cozify HUB's coordinators are still plain text.
+  icon-translations:
+    status: todo
+    comment: >-
+      icons.json has a Cozify HUB's Connection sensor (an icon per state); the other entities still set their icon
+      in code.
+  reconfiguration-flow:
+    status: todo
+    comment: >-
+      A Cozify HAN's address and another meter's learning sensors can be changed; a Cozify HUB's address can be
+      changed in its options (checked against the hub) but has no reconfigure flow yet.
+  repair-issues:
+    status: todo
+    comment: >-
+      Appliance learning raises repair issues (rooms that belong to no meter, household questions unanswered, a
+      device that is the same as an appliance, an old learning entry of a HAN or hub meter removed); a Cozify HUB used through the cloud raises one when the cloud
+      refuses remote use (not available for the hub, or no rights / an inactive hub); a Cozify HAN raises none yet.
+  stale-devices:
+    status: todo
+    comment: A device removed from a Cozify HUB stays until it is deleted by hand.
+
+  # Platinum
+  async-dependency: done
+  inject-websession: done
+  strict-typing: todo

@@ -1,0 +1,1364 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Cozify (dev)",
+        "description": "Mitä haluat lisätä?",
+        "menu_options": {
+          "move": "Siirrä Cozify HAN- tai Cozify HUB -integraatiosta (dev)",
+          "han": "Cozify HAN",
+          "hub": "Cozify HUB",
+          "energy": "Muun mittarin laitteiden tunnistus"
+        }
+      },
+      "move": {
+        "title": "Siirto Cozify HANista tai Cozify HUBista (dev)",
+        "description": "Valitse Cozify HAN- tai Cozify HUB -integraation merkintä. Se siirtyy tänne asetuksineen, laitteineen ja entiteetteineen; entiteettien tunnisteet säilyvät, joten historia, kojelaudat ja automaatiot toimivat edelleen.\n\n**Poista merkintä ensin käytöstä** (Asetukset → Laitteet ja palvelut → integraatio → ⋮ → Poista käytöstä). Älä poista sitä ennen siirtoa: sen entiteetit lähtisivät mukana. Siirron jälkeen se on tyhjä ja sen voi poistaa.",
+        "data": {
+          "old_entry": "Merkintä"
+        }
+      },
+      "han": {
+        "title": "Cozify HAN",
+        "description": "Syötä Cozify HAN -laitteesi IP-osoite. Yleensä tätä ei tarvita: Home Assistant löytää laitteen verkosta itse.",
+        "data": {
+          "host": "IP-osoite",
+          "name": "Nimi (valinnainen)"
+        }
+      },
+      "discovery_confirm": {
+        "title": "Cozify HAN",
+        "description": "Löytyi {name} osoitteesta {host}. Lisätäänkö?",
+        "data": {
+          "name": "Nimi (valinnainen)"
+        }
+      },
+      "han_reconfigure": {
+        "title": "Cozify HAN",
+        "description": "Tämän Cozify HANin uusi IP-osoite. Osoitteessa vastaavan HANin pitää olla sama.",
+        "data": {
+          "host": "IP-osoite"
+        }
+      },
+      "hub": {
+        "title": "Yhdistä Cozify HUB",
+        "description": "Anna Cozify-tilisi sähköpostiosoite. Saat kirjautumiskoodin sähköpostiisi.",
+        "data": {
+          "email": "Sähköpostiosoite"
+        }
+      },
+      "hub_account": {
+        "title": "Yhdistä Cozify HUB",
+        "description": "Valitse Cozify-tili, jolle Home Assistant on jo kirjautunut (kirjautumiskoodia ei tarvita), tai anna toisen tilin sähköpostiosoite.",
+        "data": {
+          "account": "Kirjautunut tili",
+          "email": "Tai toisen tilin sähköpostiosoite"
+        },
+        "data_description": {
+          "email": "Kirjautumiskoodi lähetetään siihen."
+        }
+      },
+      "hub_discovery": {
+        "title": "Cozify HUB löytyi",
+        "description": "Cozify HUB {hub_name} löytyi osoitteesta {host}. Anna sen Cozify-tilin sähköpostiosoite, jolle HUB kuuluu. Saat kirjautumiskoodin sähköpostiisi.",
+        "data": {
+          "email": "Sähköpostiosoite"
+        }
+      },
+      "hub_discovery_account": {
+        "title": "Cozify HUB löytyi",
+        "description": "Cozify HUB {hub_name} löytyi osoitteesta {host}. Valitse Cozify-tili, jolle HUB kuuluu, jos Home Assistant on jo kirjautunut sille (kirjautumiskoodia ei tarvita), tai anna toisen tilin sähköpostiosoite.",
+        "data": {
+          "account": "Kirjautunut tili",
+          "email": "Tai toisen tilin sähköpostiosoite"
+        },
+        "data_description": {
+          "email": "Kirjautumiskoodi lähetetään siihen."
+        }
+      },
+      "otp": {
+        "title": "Syötä kirjautumiskoodi",
+        "description": "Kirjautumiskoodi on lähetetty osoitteeseen {email}. Syötä koodi alle.",
+        "data": {
+          "otp": "Kirjautumiskoodi"
+        }
+      },
+      "hub_ip": {
+        "title": "HUB:n IP-osoite",
+        "description": "Anna laitteen {hub_name} paikallinen IP-osoite: sen näet reitittimestä tai Cozify-sovelluksesta. Home Assistant tarkistaa, että juuri tämä HUB vastaa osoitteessa.",
+        "data": {
+          "hub_ip": "HUB:n IP-osoite (esim. 192.0.2.75)"
+        }
+      },
+      "hub_remote": {
+        "title": "HUBia ei löytynyt tästä verkosta",
+        "description": "{hub_name} ei vastannut siinä verkossa, jossa Home Assistant on, mutta Cozify-pilvi tavoittaa sen. Käytä etäyhteyttä Cozify-pilven kautta tai anna HUBin paikallinen IP-osoite.",
+        "menu_options": {
+          "hub_remote_use": "Etäyhteys Cozify-pilven kautta (HUBin maksullinen ominaisuus; hitaampi; vaihtuu paikalliseen itsestään heti, kun HUB löytyy verkosta)",
+          "hub_ip": "Anna HUBin IP-osoite"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Kirjaudu Cozifyyn uudelleen",
+        "description": "HUB hylkäsi tallennetun avaimen. Anna Cozify-tilisi sähköpostiosoite, niin saat uuden kirjautumiskoodin.",
+        "data": {
+          "email": "Sähköpostiosoite"
+        }
+      },
+      "pick_hub": {
+        "title": "Valitse HUB",
+        "description": "Nämä Cozify-tilisi HUBit eivät ole vielä käytössä Home Assistantissa. Näkyvä osoite on se, josta HUB löytyi verkostasi; jos osoitetta ei ole, seuraavaksi kysytään etäyhteyttä Cozify-pilven kautta tai osoitetta.",
+        "data": {
+          "hub_id": "HUB",
+          "hub_ip": "Tai HUBin IP-osoite"
+        },
+        "data_description": {
+          "hub_ip": "Jo asetetun HUBin osoitteen voi päivittää antamalla sen IP-osoitteen tähän valinnan sijaan."
+        }
+      },
+      "energy_entities": {
+        "title": "Mittarisi anturit",
+        "description": "Valitse koko talon tehoanturit: yksi kullekin vaiheelle (L1, L2, L3), jos mittari näyttää ne, mikä antaa parhaan tunnistuksen, tai yksi kokonaisteho L1-kenttään. Myynti ja loisteho parantavat tunnistusta entisestään. Yksiköt muunnetaan (W, kW).",
+        "data": {
+          "power_l1": "Teho L1 (tai kokonaisteho)",
+          "power_l2": "Teho L2",
+          "power_l3": "Teho L3",
+          "export_l1": "Myynti L1 (tai kokonaismyynti)",
+          "export_l2": "Myynti L2",
+          "export_l3": "Myynti L3",
+          "reactive_l1": "Loisteho L1 (tai kokonais)",
+          "reactive_l2": "Loisteho L2",
+          "reactive_l3": "Loisteho L3",
+          "total_power": "Talon kokonaisteho (valinnainen)",
+          "energy": "Energiamittari, osto (valinnainen)",
+          "price": "Sähkön hinta kilowattitunnilta (valinnainen)"
+        }
+      },
+      "home": {
+        "title": "Kodistasi",
+        "description": "Kaksi valinnaista kysymystä. Ne estävät oppimista arvaamasta sellaista, mitä kodissasi ei ole. Kaiken voi muuttaa myöhemmin kohdasta Määritä.",
+        "data": {
+          "household_heating": "Miten koti lämmitetään",
+          "household_appliances": "Mitä kodissa on"
+        }
+      },
+      "household_models": {
+        "title": "Merkki ja malli (valinnainen)",
+        "description": "Kirjoita tuntemiesi laitteiden merkki ja malli, esimerkiksi \"Harvia Kivi PI70\". Malli, jonka integraatio tuntee, saa heti tarkan lähtökohdan. Malli, jota se ei vielä tunne, opitaan kotonasi kuten ennenkin, ja nimi kulkee viedyn datan mukana, jotta se voidaan lisätä yhteiseen luetteloon kaikille. Jätä tyhjäksi se, mitä et tiedä.",
+        "data": {
+          "model_ev": "Auto tai laturi",
+          "model_sauna": "Kiuas",
+          "model_air_heat_pump": "Ilmastointi tai ilmalämpöpumppu",
+          "model_water_heater": "Lämminvesivaraaja",
+          "model_floor_heating": "Lattialämmitys",
+          "model_car_heater": "Lohko- tai sisätilalämmitin",
+          "model_dishwasher": "Astianpesukone",
+          "model_washer": "Pyykinpesukone",
+          "model_dryer": "Kuivausrumpu"
+        }
+      },
+      "more": {
+        "title": "Mitä muuta voit tehdä",
+        "description": "Cozify Energy on valmis. Loppu on valinnaista ja löytyy kohdasta Asetukset → Laitteet ja palvelut → Cozify → Määritä:\n\n- **Kerro laitteesta**: kuvaile omin sanoin, mikä laite on, miten ja milloin sitä käytetään sekä sen merkki ja malli. Oppiminen arvaa sen silloin antamallasi nimellä ensimmäisestä kerrasta alkaen.\n- **Huoneet**: usealla mittarilla (päämittari ja ryhmäkeskukset), mitä huoneita kukin mittaa.\n- **Kotitalous**: lämmitystä, isoja laitteita sekä niiden merkkiä ja mallia voi muuttaa milloin tahansa.\n- **Avustavat laitteet**: mitkä laitteet antavat vihjeitä, mitkä tunnetut kuormat (sähköauton laturi) peitetään ja mitkä jätetään pois.\n\n**Valmis kojelauta**: lisää se kohdasta Asetukset → Kojelaudat → Lisää kojelauta → Cozify Energy. Siellä nimeät sen, mistä oppiminen kysyy, nimeät laitteita uudelleen tai yhdistät niitä ja otat käyttöön edistyneen näkymän oppimissivuineen kojelaudan omista asetuksista.\n\nUteliaille: toiminnot *Learn from history* (lukee tallennetut päivät heti) ja *Export appliance events* (mallin kouluttamiseen Home Assistantin ulkopuolella) löytyvät kohdasta Kehittäjätyökalut → Toiminnot."
+      },
+      "energy_reconfigure": {
+        "title": "Muuta mittarin antureita",
+        "description": "Samat kentät kuin mittaria lisättäessä.",
+        "data": {
+          "power_l1": "Teho L1 (tai kokonaisteho)",
+          "power_l2": "Teho L2",
+          "power_l3": "Teho L3",
+          "export_l1": "Myynti L1 (tai kokonaismyynti)",
+          "export_l2": "Myynti L2",
+          "export_l3": "Myynti L3",
+          "reactive_l1": "Loisteho L1 (tai kokonais)",
+          "reactive_l2": "Loisteho L2",
+          "reactive_l3": "Loisteho L3",
+          "total_power": "Talon kokonaisteho (valinnainen)",
+          "energy": "Energiamittari, osto (valinnainen)",
+          "price": "Sähkön hinta kilowattitunnilta (valinnainen)"
+        }
+      }
+    },
+    "error": {
+      "phases": "Valitse yksi anturi kullekin vaiheelle (L1, L2, L3) tai vain kokonaisteho L1-kenttään.",
+      "not_power": "Tämä ei ole tehoanturi (W tai kW).",
+      "not_reactive": "Tämä ei ole loistehoanturi (var tai kvar).",
+      "same_phases": "Valitse näitä yhtä monta kuin tehoantureita.",
+      "not_energy": "Tämä ei ole energiamittari (Wh, kWh tai MWh).",
+      "not_price": "Tämä ei ole hinta kilowattitunnilta (esimerkiksi EUR/kWh tai c/kWh).",
+      "meter_missing": "Mittarin antureita ei löytynyt. Onko sen integraatio asennettu?",
+      "cannot_connect": "Yhteys Cozify-pilveen epäonnistui. Tarkista verkko ja yritä uudelleen.",
+      "invalid_auth": "Virheellinen kirjautumiskoodi.",
+      "no_hubs": "Tililtä ei löytynyt HUB-laitteita.",
+      "unknown": "Odottamaton virhe. Tarkista lokit.",
+      "invalid_email": "Cozify-pilvi ei hyväksynyt tätä sähköpostiosoitetta.",
+      "account_signed_out": "Tämän tilin kirjautuminen on vanhentunut. Kirjautumiskoodi lähetetään alla olevaan osoitteeseen.",
+      "hub_not_on_account": "Osoitteessa vastaa HUB, mutta se ei ole Cozify-tilillä, jolla kirjauduit.",
+      "hub_not_found": "Osoitteessa ei vastaa mikään. Tarkista IP-osoite ja että HUB on samassa verkossa kuin Home Assistant.",
+      "not_a_hub": "Osoitteessa vastaa jokin laite, mutta se ei ole Cozify HUB.",
+      "wrong_hub": "Osoitteessa vastaa eri HUB. Anna valitsemasi HUB:n osoite.",
+      "remote_not_allowed": "HUBia ei löytynyt tästä verkosta, eikä etäkäyttö Cozify-pilven kautta ole käytettävissä tälle HUBille (maksullinen ominaisuus). Anna HUBin paikallinen IP-osoite.",
+      "remote_refused": "HUBia ei löytynyt tästä verkosta, ja Cozify-pilvi kieltäytyi sen etäkäytöstä (ei oikeuksia HUBiin, tai HUB ei ole aktiivinen). Anna HUBin paikallinen IP-osoite.",
+      "hub_offline": "HUBia ei löytynyt tästä verkosta, eikä se ole yhteydessä Cozify-pilveenkään (offline). Tarkista, että HUB on päällä, tai anna sen paikallinen IP-osoite.",
+      "cloud_incomplete": "Cozify-pilvi ei listannut kaikkia tilin HUBeja. Yritä hetken päästä uudelleen.",
+      "no_choice": "Valitse HUB tai anna IP-osoite.",
+      "no_identity": "Laite vastasi, mutta ei kertonut, mikä Cozify HAN se on.",
+      "another_han": "Tässä osoitteessa vastaa toinen Cozify HAN.",
+      "old_still_loaded": "{title} on yhä käytössä. Poista se ensin käytöstä (Asetukset → Laitteet ja palvelut → integraatio → ⋮ → Poista käytöstä) ja yritä uudelleen.",
+      "nothing_to_move": "Siirrettävää Cozify HAN- tai Cozify HUB -merkintää ei ole.",
+      "han_cannot_connect": "Cozify HANiin ei saatu yhteyttä. Tarkista osoite ja että HAN on samassa verkossa."
+    },
+    "abort": {
+      "already_configured": "Tämä on jo määritetty. Muuttunut osoite päivitettiin.",
+      "reconfigure_successful": "Mittari vaihdettiin.",
+      "no_identity": "Laite vastasi, mutta ei kertonut, mikä Cozify HAN se on.",
+      "reauth_successful": "Kirjautuminen onnistui.",
+      "hub_not_on_account": "Tämä HUB ei ole Cozify-tilillä, jolla kirjauduit.",
+      "cloud_incomplete": "Cozify-pilvi ei listannut kaikkia tilin HUBeja. Yritä hetken päästä uudelleen.",
+      "nothing_to_move": "Siirrettävää Cozify HAN- tai Cozify HUB -merkintää ei ole.",
+      "hub_reconfigure": "Vaihda Cozify HUBin osoite lisäämällä HUB uudelleen: sen merkintä saa uuden osoitteen.",
+      "han_cannot_connect": "Cozify HAN löytyi, mutta siihen ei saatu yhteyttä.",
+      "not_a_hub": "Ilmoitetussa osoitteessa ei vastaa Cozify HUB."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cozify",
+        "menu_options": {
+          "general": "Integraatio: päivitysväli, livevirta, entiteettien nimet",
+          "pricing": "Hinta ja tariffit: marginaali, siirto, vero, maksut",
+          "alarms": "Hälytykset: pääsulake ja tehomaksu",
+          "han_report": "Ilmoita viasta: valmis sähköposti tukeen",
+          "describe": "Kerro laitteesta: mikä, miten, milloin, merkki",
+          "house": "Huoneet: mitkä huoneet tämä mittari mittaa",
+          "household": "Kotitalous: lämmitys ja isot laitteet",
+          "learning": "Avustavat laitteet: vihjeet, tunnetut kuormat, pois jätettävät",
+          "report": "Ilmoita viasta: valmis sähköposti tukeen",
+          "learning_role": "Laitteiden tunnistus: päälle tai pois ja mittarin rooli",
+          "learning_menu": "Tämän mittarin laitteiden tunnistus",
+          "hub_settings": "Asetukset: osoite, vain luku, entiteettien nimet",
+          "hub_report": "Ilmoita ongelmasta: valmis sähköposti tukeen",
+          "names": "Entiteettien nimet: englanti tai Home Assistantin kieli"
+        }
+      },
+      "general": {
+        "title": "Cozify HAN",
+        "data": {
+          "update_interval": "Päivitysväli (s)",
+          "prefer_sse": "Reaaliaikainen tietovirta (SSE), kun laite tukee sitä, muuten kysely (kokeellinen)",
+          "entity_names": "Entiteettien nimet"
+        },
+        "data_description": {
+          "prefer_sse": "Lukee mittaukset laitteen Server-Sent Events -virrasta (GET /sse). Jos laiteohjelmistossa ei ole /sse-päätettä tai virta katkeaa, integraatio jatkaa kyselyllä kuten ennenkin.",
+          "entity_names": "Antureiden ja muiden entiteettien nimet. Entiteettien tunnisteet pysyvät samoina kummallakin valinnalla."
+        }
+      },
+      "pricing": {
+        "title": "Hinta ja tariffit (1/4)",
+        "description": "Cozify HAN näyttää energian hinnan (spot tai kiinteä) arvonlisäverollisena. Syötä laskusi muut osat tähän arvonlisävero mukaan lukien, niin näet todellisen hinnan ja kustannuksen. Desimaalierottimena käy pilkku tai piste; jätä 0, jos kohta ei koske sinua.",
+        "data": {
+          "price_margin": "Myyjän marginaali spot-hintaan (c/kWh)",
+          "fee_energy_month": "Sähkösopimuksen kuukausimaksu",
+          "electricity_tax": "Sähkövero (c/kWh)",
+          "fee_transfer_month": "Siirron kuukausimaksu"
+        },
+        "data_description": {
+          "price_margin": "Lisätään jokaiseen spot-hintaan. Ei käytössä kiinteällä hinnalla."
+        }
+      },
+      "tariff": {
+        "title": "Siirtotariffi (2/4)",
+        "description": "Minkä tyyppinen siirtohinta verkkoyhtiölläsi on?",
+        "menu_options": {
+          "tariff_flat": "Kiinteä: sama hinta koko ajan",
+          "tariff_day_night": "Päivä ja yö: kaksi hintaa kellonajan mukaan",
+          "tariff_season": "Kausi: talvipäivä ja muu aika"
+        }
+      },
+      "tariff_flat": {
+        "title": "Siirtohinta (3/4)",
+        "data": {
+          "transfer_price": "Siirtohinta (c/kWh)"
+        }
+      },
+      "tariff_day_night": {
+        "title": "Päivä- ja yösiirto (3/4)",
+        "data": {
+          "transfer_price": "Päivähinta (c/kWh)",
+          "transfer_price_other": "Yöhinta (c/kWh)",
+          "transfer_day_start": "Päivä alkaa (tunti)",
+          "transfer_day_end": "Päivä päättyy (tunti)"
+        }
+      },
+      "tariff_season": {
+        "title": "Kausisiirto (3/4)",
+        "description": "Talvipäivä on talvikaudella maanantaista lauantaihin päiväsaikaan. Kaikki muu on muuta aikaa.",
+        "data": {
+          "transfer_price": "Talvipäivän hinta (c/kWh)",
+          "transfer_price_other": "Muun ajan hinta (c/kWh)",
+          "transfer_day_start": "Päivä alkaa (tunti)",
+          "transfer_day_end": "Päivä päättyy (tunti)",
+          "transfer_winter_start": "Talvikausi alkaa (päivä.kuukausi)",
+          "transfer_winter_end": "Talvikausi päättyy (päivä.kuukausi)"
+        }
+      },
+      "limits": {
+        "title": "Halvat tunnit ja värit (4/4)",
+        "data": {
+          "cheap_hours": "Halvat tunnit vuorokaudessa",
+          "price_low": "Hinta on matala alle (c/kWh)",
+          "price_high": "Hinta on korkea alkaen (c/kWh)"
+        },
+        "data_description": {
+          "cheap_hours": "Halpa sähkö nyt on päällä näinä vuorokauden halvimpina tunteina.",
+          "price_low": "Hinnan värit kojelaudalla."
+        }
+      },
+      "alarms": {
+        "title": "Hälytysrajat",
+        "description": "Varoittaa, kun yksi vaihe kuormittaa yli tämän osuuden pääsulakkeesta 10 sekunnin ajan. Tehomaksuhälytys seuraa viimeisten peräkkäisten 15 minuutin jaksojen keskitehoa (4 = 60 minuuttia, Energiaviraston määräyksen mukaan viimeistään vuodesta 2029) ja varoittaa, kun se on ylittämässä rajan. Maksu koskee 8 kW ylittävää osaa, joten se on oletus; arvolla 0 raja on kuukauden suurin arvo. Jotkin verkkoyhtiöt käyttävät jo eri sääntöä: aseta jaksojen määrä ja raja oman verkkoyhtiösi mukaan.",
+        "data": {
+          "warn_pct": "Varoita tällä osuudella pääsulakkeesta (%)",
+          "effect_limit": "Tehomaksuhälytyksen raja (kW, 0 = kuukauden suurin arvo)",
+          "periods": "Peräkkäisten 15 minuutin jaksojen määrä (4 = 60 minuuttia)"
+        }
+      },
+      "han_report": {
+        "title": "Ilmoita viasta",
+        "description": "Kerro omin sanoin, mikä on vialla. Seuraava sivu antaa valmiin sähköpostin osoitteeseen {address} ja mukana ovat tiedot, joita vian löytämiseen tarvitaan. Täältä ei lähetetä mitään: oma sähköpostisovelluksesi lähettää viestin, ja näet kaiken ensin.\n\nMukaan ei koskaan tule: sarjanumero, verkko-osoitteet, Wi-Fi-verkon nimi, salasanat tai avaimet, sähköpostiosoitteet eikä huoneiden ja muiden laitteiden nimiä.",
+        "data": {
+          "report_area": "Mitä asia koskee?",
+          "report_when": "Milloin se tapahtui?",
+          "report_text": "Mitä tapahtui?"
+        },
+        "data_description": {
+          "report_text": "Mitä teit, mitä odotit ja mitä näit sen sijaan."
+        }
+      },
+      "describe": {
+        "title": "Kerro laitteesta",
+        "description": "Kirjoita vapaasti omin sanoin: mikä se on sekä miten ja milloin sitä käytetään. Kaikki on valinnaista eikä mitään teknistä tarvita. Esimerkki: nimi \"Kuivausrumpu\", merkki ja malli \"Miele TWE720 WP\", kuvaus \"Käy yleensä tunnin iltapäivällä pyykin jälkeen.\" Integraatio käyttää ymmärtämäänsä arvatakseen paremmin antamallasi nimellä ja säilyttää loput sellaisenaan.\n\nMuuttaaksesi kuvausta kirjoita sama nimi uudelleen. Poistaaksesi kirjoita vain nimi.\n\nJos olet valinnut AI Taskin kohdassa Avustavat laitteet, tähän kirjoittamasi sanat lähetetään sille kerran, kun tallennat.\n\nJo kuvatut:\n{list}",
+        "data": {
+          "appliance_name": "Nimi",
+          "appliance_model": "Merkki ja malli",
+          "appliance_text": "Kuvaus"
+        },
+        "data_description": {
+          "appliance_model": "Merkki ja malli tekevät kuvauksesta tarkan eikä epämääräisen: malli, jonka integraatio tuntee, saa heti oikeat luvut, ja tuntematon malli voidaan tarkistaa valmistajan dokumentaatiosta ja lisätä kaikille. Ne löytyvät arvokilvestä tai käyttöohjeesta."
+        }
+      },
+      "house": {
+        "title": "Huoneet",
+        "description": "Valitse huoneet, jotka tämä mittari mittaa. Sijoita jokainen laite huoneeseen Home Assistantissa; ryhmäkeskuksen huoneessa olevan laitteen oppii silloin sen mittari, eivätkä muut koske siihen. Huone kuuluu vain yhdelle mittarille. Jätä lista tyhjäksi, jos kaikki huoneet kuuluvat tähän.",
+        "data": {
+          "house_name": "Mittarin nimi",
+          "appliance_areas": "Tämän mittarin mittaamat huoneet",
+          "test_device": "Testilaite: jätä pois kojelaudalta"
+        }
+      },
+      "household": {
+        "title": "Kotitaloutesi",
+        "description": "Muutama vastaus auttaa oppimista. Rastittamatta jätettyä ei koskaan arvata (kaukolämmön kanssa ei ehdoteta lämminvesivaraajaa), ja rastitettu saa etusijan, kun tapahtuma sopii useaan laitteeseen. Itse kirjoittamasi nimi pätee aina, joten varaston lämmittimen voi silti nimetä.",
+        "data": {
+          "household_heating": "Miten koti lämmitetään",
+          "household_appliances": "Mitä kodissa on"
+        }
+      },
+      "household_models": {
+        "title": "Merkki ja malli (valinnainen)",
+        "description": "Kirjoita tuntemiesi laitteiden merkki ja malli, esimerkiksi \"Harvia Kivi PI70\". Malli, jonka integraatio tuntee, saa heti tarkan lähtökohdan. Malli, jota se ei vielä tunne, opitaan kotonasi kuten ennenkin, ja nimi kulkee viedyn datan mukana, jotta se voidaan lisätä yhteiseen luetteloon kaikille. Jätä tyhjäksi se, mitä et tiedä.",
+        "data": {
+          "model_ev": "Auto tai laturi",
+          "model_sauna": "Kiuas",
+          "model_air_heat_pump": "Ilmastointi tai ilmalämpöpumppu",
+          "model_water_heater": "Lämminvesivaraaja",
+          "model_floor_heating": "Lattialämmitys",
+          "model_car_heater": "Lohko- tai sisätilalämmitin",
+          "model_dishwasher": "Astianpesukone",
+          "model_washer": "Pyykinpesukone",
+          "model_dryer": "Kuivausrumpu"
+        }
+      },
+      "learning": {
+        "title": "Avustavat laitteet",
+        "data": {
+          "appliance_mask_entities": "Peitettävät tunnetut kuormat (esim. latauslaitteen tila)",
+          "appliance_context_entities": "Vihjeitä antavat laitteet (kytkimet, pistorasiat, anturit)",
+          "appliance_auto_hints": "Käytä talon laitteita automaattisesti (kytkimet, pistorasiat, latauslaitteet, lämpöpumput, lämpötilat)",
+          "appliance_exclude_entities": "Pois jätettävät laitteet",
+          "ai_task_entity": "Oma tekoälypalvelusi (valinnainen)",
+          "appliance_shared_library": "Käytä jaettua laitekirjastoa (valinnainen)"
+        },
+        "data_description": {
+          "appliance_auto_hints": "Tehoanturit vähennetään mittarin lukemista, kun niiden vaiheet ovat selvillä, ja ne nimeävät tapahtumat suoraan. Kytkimet, lämpöpumput ja lämpötilan muutokset toimivat vihjeinä ja nimeävät tapahtumat itse, kun ne ovat osuneet samanlaiseen tapahtumaan tarpeeksi usein. Kaikki pysyy paikallisena.",
+          "appliance_exclude_entities": "Esimerkiksi toinen koko talon mittari, joka peittäisi kaiken.",
+          "ai_task_entity": "Valitse Home Assistantin AI Task, joka auttaa ymmärtämään kuvaamasi laitteet. Palvelulle lähtee vain laitteesta kirjoittamasi teksti (nimi, merkki, malli, teksti), kerran, kun tallennat kuvauksen, ei muuta. Pilvipalvelun kanssa ne lähtevät kodistasi. Jätä tyhjäksi, niin kaikki pysyy paikallisena.",
+          "appliance_shared_library": "Kun tämä on päällä ja Cozify on julkaissut jaetun kirjaston, muiden kotien laitteiden tunnisteiden tiedosto luetaan Cozifyn GitHub-arkistosta noin kerran vuorokaudessa. Kotisi tietoja ei lähetetä, vain tiedosto haetaan. Tietoja käytetään sisäänrakennetun kirjaston jälkeen eikä ne koskaan korvaa sitä. Pois päältä kaikki pysyy paikallisena."
+        }
+      },
+      "report": {
+        "title": "Ilmoita viasta",
+        "description": "Kerro omin sanoin, mikä on vialla. Seuraava sivu antaa valmiin sähköpostin osoitteeseen {address} ja mukana ovat tiedot, joita vian löytämiseen tarvitaan. Täältä ei lähetetä mitään: oma sähköpostisovelluksesi lähettää viestin, ja näet kaiken ensin.\n\nMukaan ei koskaan tule: sarjanumero, verkko-osoitteet, Wi-Fi-verkon nimi, salasanat tai avaimet, sähköpostiosoitteet eikä huoneiden ja muiden laitteiden nimiä.",
+        "data": {
+          "report_area": "Mitä asia koskee?",
+          "report_when": "Milloin se tapahtui?",
+          "report_text": "Mitä tapahtui?",
+          "report_names": "Ota mukaan laitteideni nimet"
+        },
+        "data_description": {
+          "report_text": "Mitä teit, mitä odotit ja mitä näit sen sijaan.",
+          "report_names": "Nimien avulla löytyy vika, jossa esimerkiksi astianpesukone tunnistetaan pyykinpesukoneeksi. Poista valinta, niin ne lähetetään muodossa appliance 1, appliance 2."
+        }
+      },
+      "hub_report": {
+        "title": "Ilmoita ongelmasta",
+        "description": "Kerro omin sanoin, mikä on vialla. Seuraavalla sivulla on valmis sähköposti osoitteeseen {address} ja vian löytämiseen tarvittavat tiedot. Täältä ei lähetetä mitään: oma sähköpostisovelluksesi lähettää sen, ja näet kaiken ensin.\n\nLähetetään tarkoituksella: tämän HUBin tunnus, jotta tuki löytää sen. Ei koskaan mukana: muut sarjanumerot, verkkoosoitteet, MAC-osoitteet, Wi-Fi-verkon nimi, salasanat tai avaimet, sähköpostiosoitteet, entiteettien tunnukset sekä huoneiden, laitteiden, sääntöjen ja tilanteiden nimet (ne kirjoitetaan muodossa device 1, rule 1 ja niin edelleen).",
+        "data": {
+          "report_area": "Mitä asia koskee?",
+          "report_when": "Milloin se tapahtui?",
+          "report_text": "Mitä tapahtui?"
+        },
+        "data_description": {
+          "report_text": "Mitä teit, mitä odotit ja mitä näit sen sijaan."
+        }
+      },
+      "report_fits": {
+        "title": "Lähetä raportti",
+        "description": "**1.** [Avaa viesti osoitteeseen {address}]({mailto})\n\nSe on täytetty valmiiksi, ja kaikki siinä on tavallista tekstiä, jonka voit lukea: omat sanasi ja sen jälkeen se, mitä integraatio tietää mittarista, laitteista ja viimeisimmistä tapahtumista. Lue se, muuta mitä haluat ja lähetä.\n\n**2.** Tietoa on enemmän kuin viestiin mahtuu. Jos voit, [lataa myös raporttitiedosto]({file}) ja liitä se. Sekin on tavallista tekstiä. Linkki toimii 30 minuuttia.\n\nEikö sähköpostisovellus auennut? Kirjoita osoitteeseen **{address}** aiheella **{subject}** ja liitä tiedosto.\n\nPaina Lähetä, kun olet valmis."
+      },
+      "learning_menu": {
+        "title": "Laitteiden tunnistus",
+        "menu_options": {
+          "learning_role": "Päälle tai pois ja mittarin rooli",
+          "describe": "Kerro laitteesta: mikä, miten, milloin, merkki",
+          "house": "Huoneet: mitkä huoneet tämä mittari mittaa",
+          "household": "Kotitalous: lämmitys ja isot laitteet",
+          "learning": "Avustavat laitteet: vihjeet, tunnetut kuormat, pois jätettävät",
+          "report": "Ilmoita viasta: valmis sähköposti tukeen"
+        }
+      },
+      "learning_role": {
+        "title": "{meter}: laitteiden tunnistus",
+        "description": "Yksi mittari mittaa koko liittymän: päämittari. Ryhmäkeskus mittaa osan siitä; sen lukemat vähennetään päämittarin lukemista, joten jokainen kuorma opitaan kerran, lähimmällä mittarilla. Mittaria, joka mittaa saman liittymän uudelleen, verrataan päämittariin eikä sitä vähennetä. Kun valitset uuden päämittarin, vanhasta tulee ryhmäkeskus.",
+        "data": {
+          "learning": "Tunnista laitteet tämän mittarin lukemista",
+          "learning_role": "Mitä tämä mittari mittaa"
+        }
+      },
+      "hub_meter": {
+        "title": "Laitteiden tunnistus",
+        "description": "Mikä tämän keskittimen takana olevista mittareista?",
+        "data": {
+          "meter": "Mittari"
+        }
+      },
+      "hub_settings": {
+        "title": "Cozify HUB",
+        "description": "Asetuksen muuttaminen lataa integraation uudelleen.",
+        "data": {
+          "hub_host": "Keskittimen osoite (IP-osoite tai isäntänimi)",
+          "read_only": "Vain luku (ei kirjoiteta koskaan keskittimeen)",
+          "entity_names": "Entiteettien nimet",
+          "invert_covers": "Käännä verhojen ja kaihtimien asennot"
+        },
+        "data_description": {
+          "hub_host": "Keskittimen paikallinen osoite. Muuta se, kun keskittimellä on uusi osoite; se tarkistetaan ennen tallennusta.",
+          "read_only": "Keskittimeen ei lähetetä mitään. Valoja, kytkimiä, termostaatteja, verhoja, venttiileitä, tuulettimia, ilmastointilaitteita ja tunnelmia ei luoda, kun tämä on päällä, ja ne palaavat historiansa kanssa, kun se kytketään pois; niiden tila näytetään antureina.",
+          "entity_names": "Anturien ja muiden entiteettien nimet. Entiteettien tunnisteet pysyvät englanninkielisinä ja samoina kummassakin tapauksessa. Itse antamiasi nimiä ei koskaan muuteta.",
+          "invert_covers": "Kytke päälle, jos verhosi näkyvät avoimina, kun ne ovat kiinni. Koskee asentoa, avaamista ja sulkemista sekä vain luku -asentoanturia."
+        }
+      },
+      "names": {
+        "title": "Laitteiden oppiminen",
+        "data": {
+          "entity_names": "Entiteettien nimet"
+        },
+        "data_description": {
+          "entity_names": "Antureiden, valintojen ja muiden entiteettien nimet. Entiteettien tunnisteet pysyvät englanninkielisinä ja samoina kummallakin valinnalla. Itse antamiasi nimiä ei koskaan muuteta."
+        }
+      }
+    },
+    "error": {
+      "invalid_number": "Kirjoita luku, esimerkiksi 2,5 tai 2.5",
+      "invalid_date": "Kirjoita päivämäärä muodossa päivä.kuukausi, esimerkiksi 1.11",
+      "low_not_below_high": "Oltava suurempi kuin matala hinta",
+      "main_needed": "Päämittari on aina yksi. Muuttaaksesi tätä valitse toinen mittari päämittariksi sen omista asetuksista.",
+      "hub_not_found": "Osoitteessa ei vastaa mikään. Tarkista IP-osoite ja että keskitin on samassa verkossa kuin Home Assistant.",
+      "not_a_hub": "Osoitteessa vastaa jokin, mutta se ei ole Cozify HUB.",
+      "wrong_hub": "Osoitteessa vastaa toinen HUB. Anna tämän HUBin osoite."
+    },
+    "abort": {
+      "alarms_not_ready": "Hälytykset eivät ole vielä valmiit. Yritä uudelleen minuutin kuluttua.",
+      "no_meters": "Mikään tämän keskittimen takana oleva mittari ei tunnista laitteita: vain 3-vaiheiset mittarit tunnistavat. Keskittimen on oltava yhteydessä."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "nilm_unknown": {
+        "name": "Tuntemattomat laitetapahtumat"
+      },
+      "nilm_last": {
+        "name": "Viimeisin laitetapahtuma"
+      },
+      "nilm_active": {
+        "name": "Käynnissä olevat laitteet"
+      },
+      "nilm_today": {
+        "name": "Kulutus tänään"
+      },
+      "nilm_base": {
+        "name": "Pohjakulutuksen teho"
+      },
+      "nilm_status": {
+        "name": "Laitteiden oppimisen tila"
+      },
+      "tariff": {
+        "state": {
+          "flat": "Yleis",
+          "day": "Päivä",
+          "night": "Yö",
+          "winter_day": "Talvipäivä",
+          "other_time": "Muu aika"
+        }
+      },
+      "hub_temperature": {
+        "name": "Lämpötila"
+      },
+      "hub_humidity": {
+        "name": "Kosteus"
+      },
+      "hub_pressure": {
+        "name": "Ilmanpaine"
+      },
+      "hub_lux": {
+        "name": "Valaistusvoimakkuus"
+      },
+      "hub_co2_ppm": {
+        "name": "CO₂"
+      },
+      "hub_voc_ppm": {
+        "name": "VOC"
+      },
+      "hub_active_power": {
+        "name": "Teho"
+      },
+      "hub_power": {
+        "name": "Teho"
+      },
+      "hub_active_current": {
+        "name": "Virta"
+      },
+      "hub_total_power": {
+        "name": "Energia"
+      },
+      "hub_power_today": {
+        "name": "Energia tänään"
+      },
+      "hub_power_yesterday": {
+        "name": "Energia eilen"
+      },
+      "hub_battery": {
+        "name": "Akku"
+      },
+      "hub_battery_v": {
+        "name": "Akun jännite"
+      },
+      "hub_rssi": {
+        "name": "Signaalin voimakkuus"
+      },
+      "hub_flow": {
+        "name": "Veden virtaus"
+      },
+      "hub_flow_volume": {
+        "name": "Vesimäärä"
+      },
+      "hub_flow_temperature": {
+        "name": "Veden lämpötila"
+      },
+      "hub_fresh_temperature": {
+        "name": "Ulkoilman lämpötila"
+      },
+      "hub_supply_temperature": {
+        "name": "Tuloilman lämpötila"
+      },
+      "hub_extract_temperature": {
+        "name": "Poistoilman lämpötila"
+      },
+      "hub_heating_demand": {
+        "name": "Lämmöntarve"
+      },
+      "hub_analog_value": {
+        "name": "Arvo"
+      },
+      "hub_last_seen": {
+        "name": "Viimeksi nähty"
+      },
+      "hub_phase_power_1": {
+        "name": "Teho L1"
+      },
+      "hub_phase_current_1": {
+        "name": "Virta L1"
+      },
+      "hub_phase_voltage_1": {
+        "name": "Jännite L1"
+      },
+      "hub_phase_power_2": {
+        "name": "Teho L2"
+      },
+      "hub_phase_current_2": {
+        "name": "Virta L2"
+      },
+      "hub_phase_voltage_2": {
+        "name": "Jännite L2"
+      },
+      "hub_phase_power_3": {
+        "name": "Teho L3"
+      },
+      "hub_phase_current_3": {
+        "name": "Virta L3"
+      },
+      "hub_phase_voltage_3": {
+        "name": "Jännite L3"
+      },
+      "hub_target_temperature": {
+        "name": "Tavoitelämpötila"
+      },
+      "hub_cover_position": {
+        "name": "Asento"
+      },
+      "hub_valve_opening": {
+        "name": "Avautuma"
+      },
+      "hub_ventilation_mode": {
+        "name": "Ilmanvaihdon tila",
+        "state": {
+          "stopped": "Pysäytetty",
+          "traveling": "Matkalla",
+          "away": "Poissa",
+          "home": "Kotona",
+          "boost": "Tehostus"
+        }
+      },
+      "hub_fan_speed": {
+        "name": "Puhaltimen tila",
+        "state": {
+          "off": "Pois",
+          "min": "Pienin",
+          "low": "Matala",
+          "medium": "Keskitaso",
+          "high": "Korkea",
+          "max": "Suurin",
+          "auto": "Automaattinen"
+        }
+      },
+      "hub_aircon_mode": {
+        "name": "Tila",
+        "state": {
+          "off": "Pois",
+          "auto": "Automaattinen",
+          "cool": "Jäähdytys",
+          "dry": "Kuivaus",
+          "heat": "Lämmitys",
+          "lowheat": "Vähäinen lämmitys"
+        }
+      },
+      "hub_setpoint": {
+        "name": "Asetusarvo"
+      },
+      "hub_value": {
+        "name": "Arvo"
+      },
+      "hub_volume": {
+        "name": "Äänenvoimakkuus"
+      },
+      "hub_microphone_volume": {
+        "name": "Mikrofonin äänenvoimakkuus"
+      },
+      "connection": {
+        "name": "Yhteys",
+        "state": {
+          "local": "Paikallinen",
+          "remote": "Etä (Cozify-pilvi)",
+          "offline": "Ei yhteyttä"
+        }
+      },
+      "nilm_compare": {
+        "name": "Ero päämittariin"
+      }
+    },
+    "select": {
+      "nilm_pick": {
+        "name": "Nimettävä tapahtuma"
+      },
+      "nilm_category": {
+        "name": "Laitteen luokka",
+        "state": {
+          "other": "Muu",
+          "heating": "Lämmitys",
+          "sauna": "Sauna",
+          "kitchen": "Keittiö",
+          "laundry": "Pyykki",
+          "cooling": "Jääkaappi tai pakastin",
+          "water": "Lämminvesivaraaja",
+          "ev": "Sähköauto"
+        }
+      },
+      "nilm_edit": {
+        "name": "Muutettava laite"
+      },
+      "nilm_period": {
+        "name": "Kulutusjakso",
+        "state": {
+          "today": "Tänään",
+          "week": "7 päivää",
+          "month": "Kuukausi"
+        }
+      },
+      "cost_period": {
+        "name": "Kustannusjakso",
+        "state": {
+          "today": "Tänään",
+          "24h": "24 h",
+          "7d": "7 pv",
+          "month": "Kuukausi",
+          "year": "Vuosi"
+        }
+      },
+      "nilm_type": {
+        "name": "Tapahtuman tyyppi",
+        "state": {
+          "washing_machine": "Pesukone",
+          "tumble_dryer": "Kuivausrumpu",
+          "dishwasher": "Astianpesukone",
+          "oven": "Uuni",
+          "hob": "Keittotaso",
+          "microwave_oven": "Mikroaaltouuni",
+          "refrigerator": "Jääkaappi",
+          "freezer": "Pakastin",
+          "coffee_machine": "Kahvinkeitin",
+          "kettle": "Vedenkeitin",
+          "toaster": "Leivänpaahdin",
+          "sauna_heater": "Kiuas",
+          "ev_charger": "Sähköauton latauspiste",
+          "air_heat_pump": "Ilmalämpöpumppu",
+          "water_heater": "Lämminvesivaraaja",
+          "floor_heating": "Lattialämmitys",
+          "electric_heater": "Sähköpatteri",
+          "tv": "TV",
+          "computer": "Tietokone",
+          "vacuum_cleaner": "Imuri",
+          "other": "Muu (kirjoita alle)"
+        }
+      },
+      "nilm_edit_type": {
+        "name": "Laitteen tyyppi",
+        "state": {
+          "washing_machine": "Pesukone",
+          "tumble_dryer": "Kuivausrumpu",
+          "dishwasher": "Astianpesukone",
+          "oven": "Uuni",
+          "hob": "Keittotaso",
+          "microwave_oven": "Mikroaaltouuni",
+          "refrigerator": "Jääkaappi",
+          "freezer": "Pakastin",
+          "coffee_machine": "Kahvinkeitin",
+          "kettle": "Vedenkeitin",
+          "toaster": "Leivänpaahdin",
+          "sauna_heater": "Kiuas",
+          "ev_charger": "Sähköauton latauspiste",
+          "air_heat_pump": "Ilmalämpöpumppu",
+          "water_heater": "Lämminvesivaraaja",
+          "floor_heating": "Lattialämmitys",
+          "electric_heater": "Sähköpatteri",
+          "tv": "TV",
+          "computer": "Tietokone",
+          "vacuum_cleaner": "Imuri",
+          "other": "Muu (kirjoita alle)"
+        }
+      }
+    },
+    "text": {
+      "nilm_name": {
+        "name": "Laitteen nimi"
+      },
+      "nilm_edit_name": {
+        "name": "Laitteen uusi nimi"
+      },
+      "nilm_make": {
+        "name": "Tapahtuman merkki"
+      },
+      "nilm_model": {
+        "name": "Tapahtuman malli"
+      },
+      "nilm_type_custom": {
+        "name": "Tapahtuman muu tyyppi"
+      },
+      "nilm_edit_make": {
+        "name": "Laitteen merkki"
+      },
+      "nilm_edit_model": {
+        "name": "Laitteen malli"
+      },
+      "nilm_edit_type_custom": {
+        "name": "Laitteen muu tyyppi"
+      }
+    },
+    "button": {
+      "nilm_label": {
+        "name": "Nimeä tapahtuma"
+      },
+      "nilm_ignore": {
+        "name": "Ohita tapahtuma"
+      },
+      "nilm_skip": {
+        "name": "Ohita tapahtuma toistaiseksi"
+      },
+      "nilm_choice_1": {
+        "name": "Ehdotettu nimi 1"
+      },
+      "nilm_choice_2": {
+        "name": "Ehdotettu nimi 2"
+      },
+      "nilm_choice_3": {
+        "name": "Ehdotettu nimi 3"
+      },
+      "nilm_rename": {
+        "name": "Nimeä laite uudelleen"
+      },
+      "nilm_confirm": {
+        "name": "Vahvista laite"
+      },
+      "nilm_forget": {
+        "name": "Poista laite"
+      }
+    },
+    "number": {
+      "setpoint": {
+        "name": "Asetusarvo"
+      },
+      "value": {
+        "name": "Arvo"
+      },
+      "volume": {
+        "name": "Äänenvoimakkuus"
+      },
+      "microphone_volume": {
+        "name": "Mikrofonin äänenvoimakkuus"
+      }
+    },
+    "switch": {
+      "mute": {
+        "name": "Mykistys"
+      },
+      "microphone_mute": {
+        "name": "Mikrofonin mykistys"
+      },
+      "signal": {
+        "name": "Signaali"
+      },
+      "rule": {
+        "name": "Sääntö: {name}"
+      },
+      "read_only_mode": {
+        "name": "Vain luku -tila"
+      },
+      "nilm_learning": {
+        "name": "Laitteiden tunnistus"
+      }
+    },
+    "event": {
+      "alert": {
+        "name": "Hälytys",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "Painettu"
+            }
+          }
+        }
+      },
+      "doorbell": {
+        "name": "Ovikello",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ring": "Soitto"
+            }
+          }
+        }
+      }
+    },
+    "fan": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "traveling": "Matkalla",
+              "away": "Poissa",
+              "home": "Kotona",
+              "boost": "Tehostus",
+              "auto": "Automaattinen",
+              "fireplace": "Takka"
+            }
+          }
+        }
+      }
+    },
+    "climate": {
+      "aircon": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "low_heat": "Vähäinen lämmitys"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "auto": "Automaattinen",
+              "min": "Pienin",
+              "norm": "Normaali",
+              "max": "Suurin"
+            }
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "motion": {
+        "name": "Liike"
+      },
+      "open": {
+        "name": "Kosketin"
+      },
+      "alert": {
+        "name": "Savu"
+      },
+      "moisture": {
+        "name": "Kosteus"
+      },
+      "twilight": {
+        "name": "Hämärä"
+      },
+      "low_temp": {
+        "name": "Matala lämpötila"
+      },
+      "co_detected": {
+        "name": "Hiilimonoksidi"
+      },
+      "battery_low": {
+        "name": "Akku vähissä"
+      },
+      "siren_on": {
+        "name": "Sireeni"
+      },
+      "mute": {
+        "name": "Mykistys"
+      },
+      "microphone_mute": {
+        "name": "Mikrofonin mykistys"
+      },
+      "signal": {
+        "name": "Signaali"
+      },
+      "fireplace_function": {
+        "name": "Takkatoiminto"
+      },
+      "rule": {
+        "name": "Sääntö: {name}"
+      }
+    }
+  },
+  "exceptions": {
+    "pick_event": {
+      "message": "Valitse ensin nimettävä tapahtuma."
+    },
+    "enter_name": {
+      "message": "Kirjoita ensin laitteen nimi."
+    },
+    "pick_appliance": {
+      "message": "Valitse ensin laite."
+    },
+    "measured_name": {
+      "message": "Mitattava laite saa nimensä Home Assistantin laitteelta tai anturilta, eikä sitä voi poistaa tässä. Nimeä laite siellä uudelleen tai jätä sen huone pois kohdassa Huoneet."
+    },
+    "nothing_to_confirm": {
+      "message": "Tämä laite on jo vahvistettu: olet nimennyt sen tai laite mittaa sen itse. Vain ?-merkitty arvaus tarvitsee vahvistuksen."
+    },
+    "unknown_cycle": {
+      "message": "Laitetapahtumaa {cycle_id} ei ole."
+    },
+    "not_running": {
+      "message": "Laitteiden oppiminen ei ole käynnissä."
+    },
+    "other_entry": {
+      "message": "Tämän mittarin laitteiden tunnistus ei ole käynnissä; lataa koontinäyttö uudelleen."
+    },
+    "history_running": {
+      "message": "Historiasta oppiminen on jo käynnissä."
+    },
+    "no_power_sensors": {
+      "message": "Mittarin tehoantureita ei löytynyt (L1–L3 tai yksi kokonaisteho)."
+    },
+    "meter_missing": {
+      "message": "Mittarin anturit eivät ole vielä Home Assistantissa."
+    },
+    "han_still_learning": {
+      "message": "Vanha Cozify HAN -merkintä oppii laitteita vielä itse; poista se käytöstä, niin oppiminen siirtyy tänne."
+    },
+    "old_still_loaded": {
+      "message": "Vanhan integraation {title} on yhä käytössä; poista se käytöstä, niin tämä merkintä ottaa sen entiteetit."
+    },
+    "hub_error": {
+      "message": "Cozify HUB ei ottanut komentoa vastaan: {error}"
+    },
+    "hub_key_refused": {
+      "message": "Cozify HUB hylkasi avaimen: {error}"
+    },
+    "hub_read_only": {
+      "message": "Tämä keskitin on vain luku -tilassa, joten siihen ei voi kirjoittaa mitään. Poista vain luku -tila käytöstä integraation asetuksissa, jos haluat sallia sen."
+    },
+    "no_loaded_hub": {
+      "message": "Ladattua Cozify HUB -keskitintä ei löytynyt. Lisää integraatio tai odota, että se on latautunut."
+    },
+    "several_hubs": {
+      "message": "Useita keskittimiä on määritetty. Valitse yksi antamalla config_entry_id."
+    },
+    "not_found": {
+      "message": "\"{ref}\" ei löytynyt keskittimestä."
+    },
+    "ambiguous": {
+      "message": "\"{ref}\" vastaa useampaa kohdetta keskittimessä. Käytä sen sijaan tunnistetta."
+    },
+    "confirm_required": {
+      "message": "Aseta confirm arvoon true poistaaksesi keskittimen säännön."
+    },
+    "path_not_allowed": {
+      "message": "Polku {path} ei ole allowlist_external_dirs-luettelossa."
+    },
+    "no_devices_given": {
+      "message": "Anna Cozify-entiteettien entity_ids tai device_ids."
+    },
+    "rule_invalid": {
+      "message": "Sääntöä ei voitu asentaa."
+    },
+    "rule_source_too_large": {
+      "message": "Säännön lähdekoodi on liian suuri."
+    },
+    "rule_source_no_class": {
+      "message": "Lähdekoodin täytyy määrittää luokka, joka periytyy luokasta Rule."
+    },
+    "rule_source_no_type": {
+      "message": "Sääntöluokalla täytyy olla type-attribuutti, esimerkiksi type = \"MY_RULE\"."
+    },
+    "rule_no_custom_feature": {
+      "message": "Tässä keskittimessä ei ole CUSTOM_RULES-ominaisuutta."
+    },
+    "no_rule_source": {
+      "message": "Anna säännön lähdekoodi tai .py-tiedoston polku."
+    },
+    "name_taken": {
+      "message": "Nimi on jo toisen laitteen käytössä."
+    },
+    "nothing_to_contribute": {
+      "message": "Ei vielä mitään jaettavaa: yhtäkään laitetta ei ole nimetty vähintään viisi kertaa jaettavalla tyypillä."
+    }
+  },
+  "issues": {
+    "unassigned_areas": {
+      "title": "Huoneita ei ole liitetty mihinkään mittariin",
+      "description": "Näissä huoneissa on laitteita, mutta ne eivät kuulu millekään Cozify Energy -mittarille: {rooms}. Avaa oikean mittarin Määritä → Huoneet ja valitse ne, niin oikea mittari oppii niiden kulutuksen."
+    },
+    "household_unanswered": {
+      "title": "Kerro kodistasi: {house}",
+      "description": "Cozify Energy kysyy kohteesta {house} kaksi valinnaista kysymystä (lämmitys ja isot laitteet), joihin ei ole vastattu. Avaa Asetukset → Laitteet ja palvelut → Cozify → Määritä → Kotitalous. Vastaaminen poistaa tämän viestin."
+    },
+    "same_appliance": {
+      "title": "Onko {device} sama kuin {appliance}?",
+      "description": "Mitattu laite {device} kytkeytyy samaan aikaan ja samalla teholla kuin {appliance}. Jos se on pistorasia tämän laitteen edessä: avaa Cozify Energy -kojelaudan laitesivu, valitse {device}, kirjoita uudeksi nimeksi {appliance} ja paina Nimeä uudelleen. Niistä tulee yksi, tarkasti mitattu. Jos ne ovat eri asioita, ohita tämä."
+    },
+    "remote_not_allowed": {
+      "title": "Etäkäyttö ei ole käytettävissä: {hub_name}",
+      "description": "{hub_name} on asetettu käyttämään etäyhteyttä Cozify-pilven kautta, mutta etäkäyttö ei ole käytettävissä tälle HUBille (HUBin maksullinen ominaisuus). Home Assistant yrittää uudelleen harvemmin ja vaihtaa paikalliseen yhteyteen itsestään heti, kun HUB löytyy verkosta. Ota HUBin etäkäyttö käyttöön tai liitä HUB samaan verkkoon Home Assistantin kanssa."
+    },
+    "remote_refused": {
+      "title": "Cozify-pilvi kieltäytyi etäkäytöstä: {hub_name}",
+      "description": "{hub_name} on asetettu käyttämään etäyhteyttä Cozify-pilven kautta, mutta pilvi kieltäytyi: tilillä ei ole oikeuksia HUBiin, tai HUB ei ole aktiivinen. Home Assistant yrittää uudelleen harvemmin ja vaihtaa paikalliseen yhteyteen itsestään heti, kun HUB löytyy verkosta."
+    },
+    "learning_moved": {
+      "title": "Laitteiden tunnistus siirtyi mittariin: {title}",
+      "description": "Laitteiden tunnistus on nyt osa jokaista Cozify HANia ja Cozify HUBin takana olevia 3-vaiheisia mittareita, mittarin omalla laitteella, ja käynnistyy itsestään. Erillinen laitteiden tunnistuksen merkintä {title} poistettiin; sen oppima, nimetyt laitteet entiteetti-id:ineen ja asetukset siirtyivät mittarille. Asetukset ovat mittarin kohdassa Määritä → Laitteiden tunnistus. Tämä ilmoitus poistuu seuraavassa uudelleenkäynnistyksessä."
+    },
+    "learning_ended": {
+      "title": "Laitteiden tunnistuksen merkintä poistettiin: {title}",
+      "description": "Laitteiden tunnistus on nyt osa jokaista Cozify HANia ja Cozify HUBin takana olevia 3-vaiheisia mittareita. Laitteiden tunnistuksen merkintä {title} poistettiin: sen mittari on poissa, tai se on HUBin takana oleva mittari ilman vaihekohtaista tehoa, joka ei opi itsestään. Jos haluat silti tunnistuksen, lisää se kohdassa Lisää integraatio → Cozify → Muun mittarin laitteiden tunnistus. Tämä ilmoitus poistuu seuraavassa uudelleenkäynnistyksessä."
+    },
+    "han_direct": {
+      "title": "Lisää Cozify HAN {serial} suoraan",
+      "description": "{hub} lukee Cozify HANia {serial}. Omana Cozify HANinaan lisättynä HAN antaa nopeammat ja tarkemmat lukemat suoraan verkostasi, ja sen laitteiden tunnistus toimii siinä. Se löytyy yleensä kohdasta Asetukset → Laitteet ja palvelut → Löydetyt; muuten lisää se kohdassa Lisää integraatio → Cozify → Cozify HAN sen IP-osoitteella. Kun se on lisätty, HUBin kopio piilotetaan ja tämä ilmoitus poistuu."
+    }
+  },
+  "selector": {
+    "household_heating": {
+      "options": {
+        "district": "Kaukolämpö",
+        "electric": "Suora sähkölämmitys",
+        "heat_pump": "Lämpöpumppu",
+        "other": "Muu (puu, öljy, kaasu)"
+      }
+    },
+    "household_appliances": {
+      "options": {
+        "ev": "Kotona ladattava sähköauto",
+        "sauna": "Sähkökiuas",
+        "air_heat_pump": "Ilmastointi tai ilmalämpöpumppu",
+        "water_heater": "Sähköinen lämminvesivaraaja",
+        "floor_heating": "Sähköinen lattialämmitys",
+        "car_heater": "Auton lohko- tai sisätilalämmitin",
+        "dishwasher": "Astianpesukone",
+        "washer": "Pyykinpesukone",
+        "dryer": "Kuivausrumpu"
+      }
+    },
+    "report_area": {
+      "options": {
+        "appliances": "Laite tunnistetaan väärin tai ei lainkaan",
+        "values": "Teho, energia tai vaiheet näyttävät vääriä arvoja",
+        "price": "Hinta tai kustannus on väärin",
+        "meter": "Mittarin lukemat",
+        "dashboard": "Kojelauta",
+        "other": "Jokin muu"
+      }
+    },
+    "report_when": {
+      "options": {
+        "hour": "Viimeisen tunnin aikana",
+        "today": "Tänään",
+        "day": "Viimeisen 24 tunnin aikana",
+        "week": "Viimeisen viikon aikana"
+      }
+    },
+    "han_report_area": {
+      "options": {
+        "values": "Teho, energia tai vaiheet näyttävät vääriä arvoja",
+        "price": "Hinta tai kustannus on väärin",
+        "connection": "Yhteys mittariin",
+        "dashboard": "Kojelauta",
+        "other": "Jokin muu"
+      }
+    },
+    "hub_report_area": {
+      "options": {
+        "devices": "Laite puuttuu, on väärin tai ei vastaa",
+        "new_device": "Laitetyyppi, jota ei tueta hyvin",
+        "rules": "Säännöt",
+        "scenes": "Tilanteet",
+        "values": "Väärät arvot",
+        "connection": "Yhteys HUBiin",
+        "dashboard": "Kojelauta",
+        "other": "Jotain muuta"
+      }
+    },
+    "entity_names": {
+      "options": {
+        "english": "Englanti",
+        "language": "Home Assistantin kieli"
+      }
+    },
+    "learning_role": {
+      "options": {
+        "main": "Koko liittymä: päämittari",
+        "group": "Ryhmäkeskus: vähennetään päämittarista",
+        "duplicate": "Koko liittymä uudelleen: verrataan päämittariin"
+      }
+    },
+    "on_off": {
+      "options": {
+        "on": "Päällä",
+        "off": "Pois"
+      }
+    }
+  },
+  "services": {
+    "run_scene": {
+      "name": "Suorita tilanne",
+      "description": "Kytke keskittimen tilanne päälle tai pois.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin (tarvitaan, jos useita on määritetty)."
+        },
+        "scene": {
+          "name": "Tilanne",
+          "description": "Tilanteen nimi tai tunniste."
+        },
+        "state": {
+          "name": "Tila",
+          "description": "Kytke päälle tai pois."
+        }
+      }
+    },
+    "set_rule_state": {
+      "name": "Aseta säännön tila",
+      "description": "Ota keskittimen sääntö käyttöön tai poista se käytöstä.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "rule": {
+          "name": "Sääntö",
+          "description": "Säännön nimi tai tunniste."
+        },
+        "state": {
+          "name": "Tila",
+          "description": "Kytke päälle tai pois."
+        }
+      }
+    },
+    "delete_rule": {
+      "name": "Poista sääntö",
+      "description": "Poista säännön esiintymä keskittimestä.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "rule": {
+          "name": "Sääntö",
+          "description": "Säännön nimi tai tunniste."
+        },
+        "confirm": {
+          "name": "Vahvista",
+          "description": "Täytyy olla true."
+        }
+      }
+    },
+    "deploy_custom_rule": {
+      "name": "Asenna oma sääntö",
+      "description": "Asenna tai päivitä oma Python-sääntö keskittimeen. Olemassa olevat esiintymät luodaan uudelleen asetuksineen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "source": {
+          "name": "Lähdekoodi",
+          "description": "Säännön lähdekoodi."
+        },
+        "file": {
+          "name": "Tiedosto",
+          "description": "Polku .py-tiedostoon (täytyy olla allowlist_external_dirs-luettelossa)."
+        },
+        "preserve_instances": {
+          "name": "Säilytä esiintymät",
+          "description": "Luo olemassa olevat esiintymät uudelleen asennuksen jälkeen."
+        },
+        "turn_on": {
+          "name": "Kytke päälle",
+          "description": "Kytke uudelleen luodut esiintymät päälle."
+        },
+        "instance": {
+          "name": "Uusi esiintymä",
+          "description": "Yhden uuden esiintymän asetukset (inputs/outputs/extras/name)."
+        }
+      }
+    },
+    "get_rule_log": {
+      "name": "Hae sääntöloki",
+      "description": "Lue keskittimen sääntöloki (ajat UTC-aikana).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "rule_type": {
+          "name": "Säännön tyyppi",
+          "description": "Valinnainen säännön tyypin suodatin."
+        }
+      }
+    },
+    "get_rule_proposals": {
+      "name": "Hae sääntöehdotukset",
+      "description": "Kysy keskittimeltä, mitä sääntöjä se ehdottaa laitteille.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "entity_ids": {
+          "name": "Entiteetit",
+          "description": "Cozify-entiteetit."
+        },
+        "device_ids": {
+          "name": "Laitetunnisteet",
+          "description": "Cozify-laitteiden tunnisteet."
+        },
+        "room": {
+          "name": "Huone",
+          "description": "Huoneen tunniste."
+        },
+        "max": {
+          "name": "Enimmäismäärä",
+          "description": "Ehdotusten enimmäismäärä."
+        }
+      }
+    },
+    "create_rule_from_proposal": {
+      "name": "Luo sääntö ehdotuksesta",
+      "description": "Luo keskittimen sääntö ehdotuksesta, jonka get_rule_proposals palautti.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "proposal": {
+          "name": "Ehdotus",
+          "description": "Ehdotusobjekti."
+        },
+        "name": {
+          "name": "Nimi",
+          "description": "Valinnainen uusi säännön nimi."
+        }
+      }
+    },
+    "suggest_workload_split": {
+      "name": "Ehdota työnjakoa",
+      "description": "Analysoi automaatiot ja suosittele, mitkä kannattaa ajaa keskittimessä, Home Assistantissa vai jakaa kahtia.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "notify": {
+          "name": "Ilmoita",
+          "description": "Luo myös pysyvä ilmoitus."
+        }
+      }
+    },
+    "send_command": {
+      "name": "Lähetä raakakomento",
+      "description": "Lähetä raakoja laitekomentoja Cozifyn API-dokumentaation mukaisesti (PUT /devices/command).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "commands": {
+          "name": "Komennot",
+          "description": "Luettelo komentoobjekteista."
+        }
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "scene_activated": "Keskittimen tilanne \"{subtype}\" kytkettiin päälle",
+      "scene_deactivated": "Keskittimen tilanne \"{subtype}\" kytkettiin pois",
+      "rule_enabled": "Keskittimen sääntö \"{subtype}\" otettiin käyttöön",
+      "rule_disabled": "Keskittimen sääntö \"{subtype}\" poistettiin käytöstä"
+    }
+  }
+}

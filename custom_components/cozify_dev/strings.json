@@ -1,0 +1,1364 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Cozify (dev)",
+        "description": "What do you want to add?",
+        "menu_options": {
+          "move": "Move from Cozify HAN (dev) or Cozify Hub (dev)",
+          "han": "Cozify HAN",
+          "hub": "Cozify HUB",
+          "energy": "Appliance learning of another meter"
+        }
+      },
+      "move": {
+        "title": "Move from Cozify HAN (dev) or Cozify Hub (dev)",
+        "description": "Pick an entry of the Cozify HAN (dev) or Cozify Hub (dev) integration. It moves here with its settings, devices and entities; the entity ids stay, so history, dashboards and automations keep working.\n\nFirst **disable** that entry (Settings → Devices & services → the integration → ⋮ → Disable). Do not delete it before it has moved: its entities would go with it. After the move it is empty and can be deleted.",
+        "data": {
+          "old_entry": "Entry"
+        }
+      },
+      "han": {
+        "title": "Cozify HAN",
+        "description": "Enter the IP address of your Cozify HAN. Usually you do not need to: Home Assistant finds the HAN on your network by itself.",
+        "data": {
+          "host": "IP address",
+          "name": "Name (optional)"
+        }
+      },
+      "discovery_confirm": {
+        "title": "Cozify HAN",
+        "description": "Found {name} at {host}. Add it?",
+        "data": {
+          "name": "Name (optional)"
+        }
+      },
+      "han_reconfigure": {
+        "title": "Cozify HAN",
+        "description": "A new IP address for this Cozify HAN. The HAN that answers there must be the same one.",
+        "data": {
+          "host": "IP address"
+        }
+      },
+      "hub": {
+        "title": "Connect a Cozify HUB",
+        "description": "Enter the e-mail address of your Cozify account. A sign-in code is sent to it.",
+        "data": {
+          "email": "E-mail address"
+        }
+      },
+      "hub_account": {
+        "title": "Connect a Cozify HUB",
+        "description": "Choose a Cozify account Home Assistant is signed in to already (no sign-in code needed), or enter the e-mail address of another account.",
+        "data": {
+          "account": "Signed-in account",
+          "email": "Or another account's e-mail address"
+        },
+        "data_description": {
+          "email": "A sign-in code is sent to it."
+        }
+      },
+      "hub_discovery": {
+        "title": "Cozify HUB found",
+        "description": "Found the Cozify HUB {hub_name} at {host}. Enter the e-mail address of the Cozify account the hub belongs to. A sign-in code is sent to it.",
+        "data": {
+          "email": "E-mail address"
+        }
+      },
+      "hub_discovery_account": {
+        "title": "Cozify HUB found",
+        "description": "Found the Cozify HUB {hub_name} at {host}. Choose the Cozify account the hub belongs to, if Home Assistant is signed in to it already (no sign-in code needed), or enter the e-mail address of another account.",
+        "data": {
+          "account": "Signed-in account",
+          "email": "Or another account's e-mail address"
+        },
+        "data_description": {
+          "email": "A sign-in code is sent to it."
+        }
+      },
+      "otp": {
+        "title": "Enter the sign-in code",
+        "description": "A sign-in code was sent to {email}. Enter it below.",
+        "data": {
+          "otp": "Sign-in code"
+        }
+      },
+      "hub_ip": {
+        "title": "The HUB's IP address",
+        "description": "Enter the local IP address of {hub_name}: it is shown in your router or in the Cozify app. Home Assistant checks that this HUB answers at it.",
+        "data": {
+          "hub_ip": "The HUB's IP address (e.g. 192.0.2.75)"
+        }
+      },
+      "hub_remote": {
+        "title": "HUB not found on this network",
+        "description": "{hub_name} did not answer on the network Home Assistant is on, but the Cozify cloud reaches it. Use the remote connection through the Cozify cloud, or enter the HUB's local IP address.",
+        "menu_options": {
+          "hub_remote_use": "Remote connection through the Cozify cloud (a paid feature of the HUB; slower; switches to local automatically as soon as the HUB is found on the network)",
+          "hub_ip": "Enter the HUB's IP address"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to Cozify again",
+        "description": "The hub refused the stored key. Enter the e-mail address of your Cozify account to get a new sign-in code.",
+        "data": {
+          "email": "E-mail address"
+        }
+      },
+      "pick_hub": {
+        "title": "Choose the HUB",
+        "description": "These HUBs on your Cozify account are not set up yet. The address shown is where the HUB was found on your network; for a HUB without one, the remote connection through the Cozify cloud or its address is asked next.",
+        "data": {
+          "hub_id": "HUB",
+          "hub_ip": "Or the HUB's IP address"
+        },
+        "data_description": {
+          "hub_ip": "To update the address of a HUB set up already, enter its IP address here instead of choosing."
+        }
+      },
+      "energy_entities": {
+        "title": "Your meter's sensors",
+        "description": "Pick the power sensors of the whole house: one per phase (L1, L2, L3) when the meter shows them, which gives the best recognition, or one total power in the L1 field. Export and reactive power make it better still. The units are converted (W, kW).",
+        "data": {
+          "power_l1": "Power L1 (or the total power)",
+          "power_l2": "Power L2",
+          "power_l3": "Power L3",
+          "export_l1": "Export L1 (or the total export)",
+          "export_l2": "Export L2",
+          "export_l3": "Export L3",
+          "reactive_l1": "Reactive power L1 (or the total)",
+          "reactive_l2": "Reactive power L2",
+          "reactive_l3": "Reactive power L3",
+          "total_power": "Total power of the house (optional)",
+          "energy": "Energy counter, imported (optional)",
+          "price": "Electricity price per kWh (optional)"
+        }
+      },
+      "home": {
+        "title": "About your home",
+        "description": "Two optional questions. They keep the learning from guessing things your home does not have. Everything can be changed later under Configure.",
+        "data": {
+          "household_heating": "How the home is heated",
+          "household_appliances": "What the home has"
+        }
+      },
+      "household_models": {
+        "title": "Brand and model (optional)",
+        "description": "Write the brand and model of the appliances you know, for example \"Harvia Kivi PI70\". A model the integration knows gets an exact starting point at once. A model it does not know yet is learned in your home as before, and its name follows the exported data so that it can be added to the shared list for everyone. Leave empty what you do not know.",
+        "data": {
+          "model_ev": "Car or charger",
+          "model_sauna": "Sauna heater",
+          "model_air_heat_pump": "Air conditioner or air source heat pump",
+          "model_water_heater": "Water heater",
+          "model_floor_heating": "Floor heating",
+          "model_car_heater": "Engine or cabin heater",
+          "model_dishwasher": "Dishwasher",
+          "model_washer": "Washing machine",
+          "model_dryer": "Tumble dryer"
+        }
+      },
+      "more": {
+        "title": "More you can do",
+        "description": "Cozify Energy is ready. The rest is optional and found under Settings → Devices & services → Cozify → Configure:\n\n- **Tell about an appliance**: describe in your own words what an appliance is, how and when it is used and its brand and model. The learning then guesses it under your name from the first time.\n- **Rooms**: with several meters (a main meter and group circuits), which rooms each one measures.\n- **Household**: heating, big appliances and their brand and model can be changed at any time.\n- **Devices that help**: which devices give hints, which known loads (an EV charger) are masked, and which are left out.\n\n**Ready-made dashboard**: add it under Settings → Dashboards → Add dashboard → Cozify Energy. There you name what the learning asks about, rename or merge appliances, and switch on the advanced layout with the learning page from the dashboard's own settings.\n\nFor the curious: the actions *Learn from history* (reads the recorded days at once) and *Export appliance events* (for training a model outside Home Assistant) are under Developer tools → Actions."
+      },
+      "energy_reconfigure": {
+        "title": "Change the meter's sensors",
+        "description": "The same fields as when the meter was added.",
+        "data": {
+          "power_l1": "Power L1 (or the total power)",
+          "power_l2": "Power L2",
+          "power_l3": "Power L3",
+          "export_l1": "Export L1 (or the total export)",
+          "export_l2": "Export L2",
+          "export_l3": "Export L3",
+          "reactive_l1": "Reactive power L1 (or the total)",
+          "reactive_l2": "Reactive power L2",
+          "reactive_l3": "Reactive power L3",
+          "total_power": "Total power of the house (optional)",
+          "energy": "Energy counter, imported (optional)",
+          "price": "Electricity price per kWh (optional)"
+        }
+      }
+    },
+    "error": {
+      "phases": "Pick one sensor per phase (L1, L2, L3), or only the total power in the L1 field.",
+      "not_power": "This is not a power sensor in W or kW.",
+      "not_reactive": "This is not a reactive power sensor in var or kvar.",
+      "same_phases": "Pick as many of these as power sensors.",
+      "not_energy": "This is not an energy counter in Wh, kWh or MWh.",
+      "not_price": "This is not a price per kWh (for example EUR/kWh or c/kWh).",
+      "meter_missing": "The meter's sensors were not found. Is its integration set up?",
+      "cannot_connect": "Could not connect to the Cozify cloud. Check the network and try again.",
+      "invalid_auth": "Wrong sign-in code.",
+      "no_hubs": "No HUBs were found on the account.",
+      "unknown": "Unexpected error. See the logs.",
+      "invalid_email": "The Cozify cloud did not accept this e-mail address.",
+      "account_signed_out": "The sign-in of this account has expired. A sign-in code is sent to the address below.",
+      "hub_not_on_account": "This HUB answers at this address, but it is not on the Cozify account you signed in with.",
+      "hub_not_found": "Nothing answers at this address. Check the IP address and that the HUB is on the same network as Home Assistant.",
+      "not_a_hub": "Something answers at this address, but it is not a Cozify HUB.",
+      "wrong_hub": "A different HUB answers at this address. Enter the address of the HUB you chose.",
+      "remote_not_allowed": "The HUB was not found on this network, and remote use through the Cozify cloud is not available for this HUB (a paid feature). Enter the HUB's local IP address.",
+      "remote_refused": "The HUB was not found on this network, and the Cozify cloud refused remote use of it (no rights to the HUB, or the HUB is inactive). Enter the HUB's local IP address.",
+      "hub_offline": "The HUB was not found on this network, and it is not connected to the Cozify cloud either (offline). Check that the HUB is on, or enter its local IP address.",
+      "cloud_incomplete": "The Cozify cloud did not list all of the account's HUBs. Try again in a moment.",
+      "no_choice": "Choose a HUB or enter an IP address.",
+      "no_identity": "The device answered, but did not tell which Cozify HAN it is.",
+      "another_han": "A different Cozify HAN answers at this address.",
+      "old_still_loaded": "{title} is still in use. Disable it first (Settings → Devices & services → the integration → ⋮ → Disable), then try again.",
+      "nothing_to_move": "There is no Cozify HAN or Cozify HUB entry to move.",
+      "han_cannot_connect": "Could not connect to the Cozify HAN. Check the address and that it is on the same network."
+    },
+    "abort": {
+      "already_configured": "This is already set up. A changed address has been updated.",
+      "reconfigure_successful": "The meter was changed.",
+      "no_identity": "The device answered, but did not tell which Cozify HAN it is.",
+      "reauth_successful": "Signed in again.",
+      "hub_not_on_account": "This HUB is not on the Cozify account you signed in with.",
+      "cloud_incomplete": "The Cozify cloud did not list all of the account's HUBs. Try again in a moment.",
+      "nothing_to_move": "There is no Cozify HAN (dev) or Cozify Hub (dev) entry to move.",
+      "hub_reconfigure": "To change the address of a Cozify HUB, add the HUB again: its entry takes the new address.",
+      "han_cannot_connect": "Found a Cozify HAN but could not connect to it.",
+      "not_a_hub": "No Cozify HUB answers at the announced address."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cozify",
+        "menu_options": {
+          "general": "Integration: update interval, live stream, entity names",
+          "pricing": "Price and tariffs: margin, transfer, tax, fees",
+          "alarms": "Alarms: fuse overload and effect tariff limits",
+          "han_report": "Report a problem: a finished mail to support",
+          "describe": "Tell about an appliance: what, how, when, brand",
+          "house": "Rooms: which rooms this meter measures",
+          "household": "Household: heating and the big appliances you have",
+          "learning": "Devices that help: hints, known loads, devices to leave out",
+          "report": "Report a problem: a finished mail to support",
+          "learning_role": "Appliance learning: on or off, and the meter's role",
+          "learning_menu": "Appliance learning of this meter",
+          "hub_settings": "Settings: address, read-only, entity names",
+          "hub_report": "Report a problem: a finished mail to support",
+          "names": "Entity names: English or the language of Home Assistant"
+        }
+      },
+      "general": {
+        "title": "Cozify HAN",
+        "data": {
+          "update_interval": "Update interval (s)",
+          "prefer_sse": "Live stream (SSE) when the HAN supports it, polling as fallback (experimental)",
+          "entity_names": "Entity names"
+        },
+        "data_description": {
+          "prefer_sse": "Uses the HAN's server-sent events (GET /sse) for the readings. If the firmware has no /sse or the stream stops, the integration polls as before.",
+          "entity_names": "Names of the sensors and other entities. Entity ids stay the same either way."
+        }
+      },
+      "pricing": {
+        "title": "Price and tariffs (1/4)",
+        "description": "The Cozify HAN reports the energy price (spot or fixed) with VAT. Enter the rest of your bill here, VAT included, to see the real price and cost. Use a comma or a point for decimals; leave a field at 0 if it does not apply.",
+        "data": {
+          "price_margin": "Seller's margin on the spot price (c/kWh)",
+          "fee_energy_month": "Monthly fee of the electricity contract",
+          "electricity_tax": "Electricity tax (c/kWh)",
+          "fee_transfer_month": "Monthly fee of the transfer"
+        },
+        "data_description": {
+          "price_margin": "Added to every spot price. Not used with a fixed price."
+        }
+      },
+      "tariff": {
+        "title": "Transfer tariff (2/4)",
+        "description": "Which kind of transfer price does your grid company use?",
+        "menu_options": {
+          "tariff_flat": "Flat: one price all the time",
+          "tariff_day_night": "Day and night: two prices by the hours",
+          "tariff_season": "Seasonal: winter day and other time"
+        }
+      },
+      "tariff_flat": {
+        "title": "Transfer price (3/4)",
+        "data": {
+          "transfer_price": "Transfer price (c/kWh)"
+        }
+      },
+      "tariff_day_night": {
+        "title": "Day and night transfer (3/4)",
+        "data": {
+          "transfer_price": "Day price (c/kWh)",
+          "transfer_price_other": "Night price (c/kWh)",
+          "transfer_day_start": "Daytime starts (hour)",
+          "transfer_day_end": "Daytime ends (hour)"
+        }
+      },
+      "tariff_season": {
+        "title": "Seasonal transfer (3/4)",
+        "description": "Winter day is the winter season, Monday to Saturday, in the daytime hours. Everything else is other time.",
+        "data": {
+          "transfer_price": "Winter day price (c/kWh)",
+          "transfer_price_other": "Other time price (c/kWh)",
+          "transfer_day_start": "Daytime starts (hour)",
+          "transfer_day_end": "Daytime ends (hour)",
+          "transfer_winter_start": "Winter season starts (day.month)",
+          "transfer_winter_end": "Winter season ends (day.month)"
+        }
+      },
+      "limits": {
+        "title": "Cheap hours and colours (4/4)",
+        "data": {
+          "cheap_hours": "Cheap hours per day",
+          "price_low": "Price is low below (c/kWh)",
+          "price_high": "Price is high from (c/kWh)"
+        },
+        "data_description": {
+          "cheap_hours": "Cheap Electricity Now is on during this many of the day's cheapest hours.",
+          "price_low": "The colours of the price on the dashboard."
+        }
+      },
+      "alarms": {
+        "title": "Alarm limits",
+        "description": "Warns when a phase carries more than this share of the main fuse for 10 seconds. The effect tariff alarm watches the average power of the last 15-minute periods in a row (4 = 60 minutes, as in the Energy Authority regulation, which applies at the latest from 2029) and warns when it is heading above the limit. By law the fee is for the part above 8 kW, so that is the default; with 0 the limit is the highest value of this month. Some grid companies already use another rule: set the number of periods and the limit to match your grid company.",
+        "data": {
+          "warn_pct": "Warn at this share of the main fuse (%)",
+          "effect_limit": "Effect tariff alarm limit (kW, 0 = the highest value this month)",
+          "periods": "Number of 15-minute periods in a row (4 = 60 minutes)"
+        }
+      },
+      "han_report": {
+        "title": "Report a problem",
+        "description": "Tell what is wrong in your own words. The next page gives you a finished mail to {address} with the data needed to find the fault. Nothing is sent from here: your own mail app sends it, and you see everything first.\n\nNever included: serial number, network addresses, Wi-Fi name, passwords or keys, mail addresses, and the names of rooms and other devices.",
+        "data": {
+          "report_area": "What is it about?",
+          "report_when": "When did it happen?",
+          "report_text": "What happened?"
+        },
+        "data_description": {
+          "report_text": "What you did, what you expected and what you saw instead."
+        }
+      },
+      "describe": {
+        "title": "Tell about an appliance",
+        "description": "Write freely, in your own words: what it is and how and when it is used. Everything is optional and nothing technical is needed. Example: name \"Tumble dryer\", brand and model \"Miele TWE720 WP\", description \"Usually an hour in the afternoon after the laundry.\" The integration uses what it understands to guess better, under the name you give, and keeps the rest as written.\n\nTo change a description, write the same name again. To remove one, write only its name.\n\nIf you have picked an AI Task under Devices that help, the words you write here are sent to it once, when you save.\n\nAlready described:\n{list}",
+        "data": {
+          "appliance_name": "Name",
+          "appliance_model": "Brand and model",
+          "appliance_text": "Description"
+        },
+        "data_description": {
+          "appliance_model": "The brand and model make the description exact instead of vague: a model the integration knows gets the right figures at once, and one it does not know can be looked up in the manufacturer's documentation and added for everyone. You find them on the type plate or in the manual."
+        }
+      },
+      "house": {
+        "title": "Rooms",
+        "description": "Tick the rooms this meter measures. Put every device in a room in Home Assistant; a device in a room of a group circuit is then learned by that circuit's meter, and the others leave it alone. A room belongs to one meter only. Leave the list empty to use all rooms.",
+        "data": {
+          "house_name": "Name of this meter",
+          "appliance_areas": "Rooms measured by this meter",
+          "test_device": "Test device: leave out of the dashboard"
+        }
+      },
+      "household": {
+        "title": "Your household",
+        "description": "A few answers help the learning. What you leave unticked is never guessed (with district heating no water heater is suggested), and what you tick is preferred when an event fits several appliances. A name you type yourself always counts, so the heater in the shed can still be named.",
+        "data": {
+          "household_heating": "How the home is heated",
+          "household_appliances": "What the home has"
+        }
+      },
+      "household_models": {
+        "title": "Brand and model (optional)",
+        "description": "Write the brand and model of the appliances you know, for example \"Harvia Kivi PI70\". A model the integration knows gets an exact starting point at once. A model it does not know yet is learned in your home as before, and its name follows the exported data so that it can be added to the shared list for everyone. Leave empty what you do not know.",
+        "data": {
+          "model_ev": "Car or charger",
+          "model_sauna": "Sauna heater",
+          "model_air_heat_pump": "Air conditioner or air source heat pump",
+          "model_water_heater": "Water heater",
+          "model_floor_heating": "Floor heating",
+          "model_car_heater": "Engine or cabin heater",
+          "model_dishwasher": "Dishwasher",
+          "model_washer": "Washing machine",
+          "model_dryer": "Tumble dryer"
+        }
+      },
+      "learning": {
+        "title": "Devices that help",
+        "data": {
+          "appliance_mask_entities": "Known loads to mask (e.g. EV charger status)",
+          "appliance_context_entities": "Devices that give hints (switches, plugs, sensors)",
+          "appliance_auto_hints": "Use devices around the house automatically (switches, plugs, chargers, heat pumps, temperatures)",
+          "appliance_exclude_entities": "Devices to leave out",
+          "ai_task_entity": "Your own AI service (optional)",
+          "appliance_shared_library": "Use the shared appliance library (optional)"
+        },
+        "data_description": {
+          "appliance_auto_hints": "Power sensors are subtracted from the meter readings once it is clear which phases they use, and name cycles directly. Switches, heat pumps and temperature trends become hints, and name cycles automatically once they have matched the same kind of cycle often enough. Everything stays local.",
+          "appliance_exclude_entities": "For example a second whole-house meter, which would hide everything.",
+          "ai_task_entity": "Pick an AI Task from Home Assistant to help understand the appliances you describe. Only the words you write about an appliance (name, brand, model, text) are sent to that service, once, when you save the description; nothing else is sent. With a cloud service they leave your home. Leave empty to keep everything local.",
+          "appliance_shared_library": "When switched on, and once Cozify has published a shared library, a file of appliance signatures from other homes is read from the Cozify repository on GitHub about once a day. Nothing about your home is sent, only the file is requested. Its entries are used after the built-in library and never replace it. Off keeps everything local."
+        }
+      },
+      "report": {
+        "title": "Report a problem",
+        "description": "Tell what is wrong in your own words. The next page gives you a finished mail to {address} with the data needed to find the fault. Nothing is sent from here: your own mail app sends it, and you see everything first.\n\nNever included: serial number, network addresses, Wi-Fi name, passwords or keys, mail addresses, and the names of rooms and other devices.",
+        "data": {
+          "report_area": "What is it about?",
+          "report_when": "When did it happen?",
+          "report_text": "What happened?",
+          "report_names": "Include the names of my appliances"
+        },
+        "data_description": {
+          "report_text": "What you did, what you expected and what you saw instead.",
+          "report_names": "With the names a fault such as the dishwasher being called a washing machine can be found. Turn off to send them as appliance 1, appliance 2."
+        }
+      },
+      "hub_report": {
+        "title": "Report a problem",
+        "description": "Tell what is wrong in your own words. The next page gives you a finished mail to {address} with the data needed to find the fault. Nothing is sent from here: your own mail app sends it, and you see everything first.\n\nSent on purpose: the ID of this HUB, so that support can find it. Never included: other serial numbers, network addresses, MAC addresses, Wi-Fi name, passwords or keys, mail addresses, entity ids, and the names of rooms, devices, rules and scenes (they are written as device 1, rule 1 and so on).",
+        "data": {
+          "report_area": "What is it about?",
+          "report_when": "When did it happen?",
+          "report_text": "What happened?"
+        },
+        "data_description": {
+          "report_text": "What you did, what you expected and what you saw instead."
+        }
+      },
+      "report_fits": {
+        "title": "Send the report",
+        "description": "**1.** [Open the mail to {address}]({mailto})\n\nIt is filled in, and everything in it is plain text you can read: your own words, then what the integration knows about the meter, the appliances and the latest events. Read it, change what you like and send.\n\n**2.** There is more than fits in a mail. If you can, also [download the report file]({file}) and attach it. It is plain text too. The link works for 30 minutes.\n\nDid no mail app open? Write to **{address}** with the subject **{subject}** and attach the file.\n\nTap Submit when you are done."
+      },
+      "learning_menu": {
+        "title": "Appliance learning",
+        "menu_options": {
+          "learning_role": "On or off, and the meter's role",
+          "describe": "Tell about an appliance: what, how, when, brand",
+          "house": "Rooms: which rooms this meter measures",
+          "household": "Household: heating and the big appliances you have",
+          "learning": "Devices that help: hints, known loads, devices to leave out",
+          "report": "Report a problem: a finished mail to support"
+        }
+      },
+      "learning_role": {
+        "title": "Appliance learning of {meter}",
+        "description": "One meter measures the whole connection: the main meter. A group circuit measures part of it; its readings are subtracted from the main meter's, so each load is learned once, by the meter closest to it. A meter that measures the whole connection again is compared with the main meter, not subtracted. Choosing a new main meter makes the old one a group circuit.",
+        "data": {
+          "learning": "Learn appliances from this meter",
+          "learning_role": "What this meter measures"
+        }
+      },
+      "hub_meter": {
+        "title": "Appliance learning",
+        "description": "Which meter behind this hub?",
+        "data": {
+          "meter": "Meter"
+        }
+      },
+      "hub_settings": {
+        "title": "Cozify HUB",
+        "description": "Changing a setting reloads the integration.",
+        "data": {
+          "hub_host": "Hub address (IP address or host name)",
+          "read_only": "Read-only (never write to the hub)",
+          "entity_names": "Entity names",
+          "invert_covers": "Reverse curtain and blind positions"
+        },
+        "data_description": {
+          "hub_host": "The local address of the hub. Change it when the hub has got a new address; it is checked before it is saved.",
+          "read_only": "Nothing is sent to the hub. Lights, switches, thermostats, curtains, valves, fans, air conditioners and scenes are not made while it is on and come back with their history when it is turned off; their state is shown as sensors instead.",
+          "entity_names": "Names of the sensors and other entities. Entity ids stay English and the same either way. Names you gave yourself are never changed.",
+          "invert_covers": "Turn on if your curtains show open when they are closed. Applies to the position, open and close, and the read-only position sensor."
+        }
+      },
+      "names": {
+        "title": "Appliance learning",
+        "data": {
+          "entity_names": "Entity names"
+        },
+        "data_description": {
+          "entity_names": "Names of the sensors, selections and other entities. Entity ids stay English and the same either way. Names you gave yourself are never changed."
+        }
+      }
+    },
+    "error": {
+      "invalid_number": "Write a number, for example 2.5 or 2,5",
+      "invalid_date": "Write the date as day.month, for example 1.11",
+      "low_not_below_high": "Must be higher than the low price",
+      "main_needed": "There is always one main meter. To change this one, choose another meter as the main meter in that meter's options.",
+      "hub_not_found": "Nothing answers at this address. Check the IP address and that the HUB is on the same network as Home Assistant.",
+      "not_a_hub": "Something answers at this address, but it is not a Cozify HUB.",
+      "wrong_hub": "A different HUB answers at this address. Enter the address of this HUB."
+    },
+    "abort": {
+      "alarms_not_ready": "The alarms are not ready yet. Try again in a minute.",
+      "no_meters": "No meter behind this hub learns appliances: only 3-phase meters do. The hub must be connected."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "nilm_unknown": {
+        "name": "Unknown appliance events"
+      },
+      "nilm_last": {
+        "name": "Last appliance event"
+      },
+      "nilm_active": {
+        "name": "Active appliances"
+      },
+      "nilm_today": {
+        "name": "Consumption today"
+      },
+      "nilm_base": {
+        "name": "Always on power"
+      },
+      "nilm_status": {
+        "name": "Appliance learning status"
+      },
+      "tariff": {
+        "state": {
+          "flat": "Flat",
+          "day": "Day",
+          "night": "Night",
+          "winter_day": "Winter day",
+          "other_time": "Other time"
+        }
+      },
+      "hub_temperature": {
+        "name": "Temperature"
+      },
+      "hub_humidity": {
+        "name": "Humidity"
+      },
+      "hub_pressure": {
+        "name": "Pressure"
+      },
+      "hub_lux": {
+        "name": "Illuminance"
+      },
+      "hub_co2_ppm": {
+        "name": "CO₂"
+      },
+      "hub_voc_ppm": {
+        "name": "VOC"
+      },
+      "hub_active_power": {
+        "name": "Power"
+      },
+      "hub_power": {
+        "name": "Power"
+      },
+      "hub_active_current": {
+        "name": "Current"
+      },
+      "hub_total_power": {
+        "name": "Energy"
+      },
+      "hub_power_today": {
+        "name": "Energy Today"
+      },
+      "hub_power_yesterday": {
+        "name": "Energy Yesterday"
+      },
+      "hub_battery": {
+        "name": "Battery"
+      },
+      "hub_battery_v": {
+        "name": "Battery Voltage"
+      },
+      "hub_rssi": {
+        "name": "Signal Strength"
+      },
+      "hub_flow": {
+        "name": "Water Flow"
+      },
+      "hub_flow_volume": {
+        "name": "Water Volume"
+      },
+      "hub_flow_temperature": {
+        "name": "Water Temperature"
+      },
+      "hub_fresh_temperature": {
+        "name": "Fresh Air Temp"
+      },
+      "hub_supply_temperature": {
+        "name": "Supply Air Temp"
+      },
+      "hub_extract_temperature": {
+        "name": "Extract Air Temp"
+      },
+      "hub_heating_demand": {
+        "name": "Heating Demand"
+      },
+      "hub_analog_value": {
+        "name": "Value"
+      },
+      "hub_last_seen": {
+        "name": "Last Seen"
+      },
+      "hub_phase_power_1": {
+        "name": "Power L1"
+      },
+      "hub_phase_current_1": {
+        "name": "Current L1"
+      },
+      "hub_phase_voltage_1": {
+        "name": "Voltage L1"
+      },
+      "hub_phase_power_2": {
+        "name": "Power L2"
+      },
+      "hub_phase_current_2": {
+        "name": "Current L2"
+      },
+      "hub_phase_voltage_2": {
+        "name": "Voltage L2"
+      },
+      "hub_phase_power_3": {
+        "name": "Power L3"
+      },
+      "hub_phase_current_3": {
+        "name": "Current L3"
+      },
+      "hub_phase_voltage_3": {
+        "name": "Voltage L3"
+      },
+      "hub_target_temperature": {
+        "name": "Target temperature"
+      },
+      "hub_cover_position": {
+        "name": "Position"
+      },
+      "hub_valve_opening": {
+        "name": "Opening"
+      },
+      "hub_ventilation_mode": {
+        "name": "Ventilation mode",
+        "state": {
+          "stopped": "Stopped",
+          "traveling": "Traveling",
+          "away": "Away",
+          "home": "Home",
+          "boost": "Boost"
+        }
+      },
+      "hub_fan_speed": {
+        "name": "Fan mode",
+        "state": {
+          "off": "Off",
+          "min": "Minimum",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High",
+          "max": "Maximum",
+          "auto": "Auto"
+        }
+      },
+      "hub_aircon_mode": {
+        "name": "Mode",
+        "state": {
+          "off": "Off",
+          "auto": "Auto",
+          "cool": "Cool",
+          "dry": "Dry",
+          "heat": "Heat",
+          "lowheat": "Low heat"
+        }
+      },
+      "hub_setpoint": {
+        "name": "Setpoint"
+      },
+      "hub_value": {
+        "name": "Value"
+      },
+      "hub_volume": {
+        "name": "Volume"
+      },
+      "hub_microphone_volume": {
+        "name": "Microphone volume"
+      },
+      "connection": {
+        "name": "Connection",
+        "state": {
+          "local": "Local",
+          "remote": "Remote (Cozify cloud)",
+          "offline": "Offline"
+        }
+      },
+      "nilm_compare": {
+        "name": "Difference from main meter"
+      }
+    },
+    "select": {
+      "nilm_pick": {
+        "name": "Event to name"
+      },
+      "nilm_category": {
+        "name": "Appliance category",
+        "state": {
+          "other": "Other",
+          "heating": "Heating",
+          "sauna": "Sauna",
+          "kitchen": "Kitchen",
+          "laundry": "Laundry",
+          "cooling": "Fridge or freezer",
+          "water": "Water heater",
+          "ev": "Electric car"
+        }
+      },
+      "nilm_edit": {
+        "name": "Appliance to change"
+      },
+      "nilm_period": {
+        "name": "Consumption period",
+        "state": {
+          "today": "Today",
+          "week": "7 days",
+          "month": "Month"
+        }
+      },
+      "cost_period": {
+        "name": "Cost period",
+        "state": {
+          "today": "Today",
+          "24h": "24 h",
+          "7d": "7 d",
+          "month": "Month",
+          "year": "Year"
+        }
+      },
+      "nilm_type": {
+        "name": "Event type",
+        "state": {
+          "washing_machine": "Washing machine",
+          "tumble_dryer": "Tumble dryer",
+          "dishwasher": "Dishwasher",
+          "oven": "Oven",
+          "hob": "Hob",
+          "microwave_oven": "Microwave oven",
+          "refrigerator": "Refrigerator",
+          "freezer": "Freezer",
+          "coffee_machine": "Coffee machine",
+          "kettle": "Kettle",
+          "toaster": "Toaster",
+          "sauna_heater": "Sauna heater",
+          "ev_charger": "EV charger",
+          "air_heat_pump": "Air heat pump",
+          "water_heater": "Water heater",
+          "floor_heating": "Floor heating",
+          "electric_heater": "Electric heater",
+          "tv": "TV",
+          "computer": "Computer",
+          "vacuum_cleaner": "Vacuum cleaner",
+          "other": "Other (type it below)"
+        }
+      },
+      "nilm_edit_type": {
+        "name": "Appliance type",
+        "state": {
+          "washing_machine": "Washing machine",
+          "tumble_dryer": "Tumble dryer",
+          "dishwasher": "Dishwasher",
+          "oven": "Oven",
+          "hob": "Hob",
+          "microwave_oven": "Microwave oven",
+          "refrigerator": "Refrigerator",
+          "freezer": "Freezer",
+          "coffee_machine": "Coffee machine",
+          "kettle": "Kettle",
+          "toaster": "Toaster",
+          "sauna_heater": "Sauna heater",
+          "ev_charger": "EV charger",
+          "air_heat_pump": "Air heat pump",
+          "water_heater": "Water heater",
+          "floor_heating": "Floor heating",
+          "electric_heater": "Electric heater",
+          "tv": "TV",
+          "computer": "Computer",
+          "vacuum_cleaner": "Vacuum cleaner",
+          "other": "Other (type it below)"
+        }
+      }
+    },
+    "text": {
+      "nilm_name": {
+        "name": "Appliance name"
+      },
+      "nilm_edit_name": {
+        "name": "New appliance name"
+      },
+      "nilm_make": {
+        "name": "Event make"
+      },
+      "nilm_model": {
+        "name": "Event model"
+      },
+      "nilm_type_custom": {
+        "name": "Event other type"
+      },
+      "nilm_edit_make": {
+        "name": "Appliance make"
+      },
+      "nilm_edit_model": {
+        "name": "Appliance model"
+      },
+      "nilm_edit_type_custom": {
+        "name": "Appliance other type"
+      }
+    },
+    "button": {
+      "nilm_label": {
+        "name": "Name event"
+      },
+      "nilm_ignore": {
+        "name": "Ignore event"
+      },
+      "nilm_skip": {
+        "name": "Skip event"
+      },
+      "nilm_choice_1": {
+        "name": "Suggested name 1"
+      },
+      "nilm_choice_2": {
+        "name": "Suggested name 2"
+      },
+      "nilm_choice_3": {
+        "name": "Suggested name 3"
+      },
+      "nilm_rename": {
+        "name": "Rename appliance"
+      },
+      "nilm_confirm": {
+        "name": "Confirm appliance"
+      },
+      "nilm_forget": {
+        "name": "Remove appliance"
+      }
+    },
+    "number": {
+      "setpoint": {
+        "name": "Setpoint"
+      },
+      "value": {
+        "name": "Value"
+      },
+      "volume": {
+        "name": "Volume"
+      },
+      "microphone_volume": {
+        "name": "Microphone volume"
+      }
+    },
+    "switch": {
+      "mute": {
+        "name": "Mute"
+      },
+      "microphone_mute": {
+        "name": "Microphone mute"
+      },
+      "signal": {
+        "name": "Signal"
+      },
+      "rule": {
+        "name": "Rule: {name}"
+      },
+      "read_only_mode": {
+        "name": "Read-only mode"
+      },
+      "nilm_learning": {
+        "name": "Appliance learning"
+      }
+    },
+    "event": {
+      "alert": {
+        "name": "Alert",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "Pressed"
+            }
+          }
+        }
+      },
+      "doorbell": {
+        "name": "Doorbell",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ring": "Ring"
+            }
+          }
+        }
+      }
+    },
+    "fan": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "traveling": "Traveling",
+              "away": "Away",
+              "home": "Home",
+              "boost": "Boost",
+              "auto": "Auto",
+              "fireplace": "Fireplace"
+            }
+          }
+        }
+      }
+    },
+    "climate": {
+      "aircon": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "low_heat": "Low heat"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "auto": "Auto",
+              "min": "Minimum",
+              "norm": "Normal",
+              "max": "Maximum"
+            }
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "motion": {
+        "name": "Motion"
+      },
+      "open": {
+        "name": "Contact"
+      },
+      "alert": {
+        "name": "Smoke"
+      },
+      "moisture": {
+        "name": "Moisture"
+      },
+      "twilight": {
+        "name": "Twilight"
+      },
+      "low_temp": {
+        "name": "Low Temperature"
+      },
+      "co_detected": {
+        "name": "Carbon Monoxide"
+      },
+      "battery_low": {
+        "name": "Battery Low"
+      },
+      "siren_on": {
+        "name": "Siren"
+      },
+      "mute": {
+        "name": "Mute"
+      },
+      "microphone_mute": {
+        "name": "Microphone mute"
+      },
+      "signal": {
+        "name": "Signal"
+      },
+      "fireplace_function": {
+        "name": "Fireplace function"
+      },
+      "rule": {
+        "name": "Rule: {name}"
+      }
+    }
+  },
+  "exceptions": {
+    "pick_event": {
+      "message": "Pick the event to name first."
+    },
+    "enter_name": {
+      "message": "Write a name for the appliance first."
+    },
+    "pick_appliance": {
+      "message": "Pick an appliance first."
+    },
+    "measured_name": {
+      "message": "A device that is measured takes its name from the device or sensor in Home Assistant, and cannot be removed here. Rename the device there, or leave its room out under Rooms."
+    },
+    "nothing_to_confirm": {
+      "message": "This appliance is already confirmed: it is named by you or measured by a device. Only a guess marked with ? needs confirming."
+    },
+    "unknown_cycle": {
+      "message": "There is no appliance event {cycle_id}."
+    },
+    "not_running": {
+      "message": "Appliance learning is not running."
+    },
+    "other_entry": {
+      "message": "That meter's appliance learning is not running; reload the dashboard."
+    },
+    "history_running": {
+      "message": "Learning from history is already running."
+    },
+    "no_power_sensors": {
+      "message": "The meter's power sensors were not found (L1-L3, or one total)."
+    },
+    "meter_missing": {
+      "message": "The meter's sensors are not in Home Assistant yet."
+    },
+    "han_still_learning": {
+      "message": "The old Cozify HAN entry still runs the appliance learning; disable it, and the learning moves here."
+    },
+    "old_still_loaded": {
+      "message": "{title} of the old integration is still in use; disable it, and this entry takes over its entities."
+    },
+    "hub_error": {
+      "message": "The Cozify HUB did not take the command: {error}"
+    },
+    "hub_key_refused": {
+      "message": "The Cozify HUB refused the key: {error}"
+    },
+    "hub_read_only": {
+      "message": "This HUB is in read-only mode, so nothing can be written to it. Turn off read-only mode in the options to allow it."
+    },
+    "no_loaded_hub": {
+      "message": "No loaded Cozify HUB was found. Add the integration or wait until it has loaded."
+    },
+    "several_hubs": {
+      "message": "Several hubs are configured. Pass config_entry_id to choose one."
+    },
+    "not_found": {
+      "message": "\"{ref}\" was not found on the hub."
+    },
+    "ambiguous": {
+      "message": "\"{ref}\" matches more than one item on the hub. Use the id instead."
+    },
+    "confirm_required": {
+      "message": "Set confirm to true to delete a hub rule."
+    },
+    "path_not_allowed": {
+      "message": "{path} is not in allowlist_external_dirs."
+    },
+    "no_devices_given": {
+      "message": "Give entity_ids of Cozify entities or device_ids."
+    },
+    "rule_invalid": {
+      "message": "The rule could not be deployed."
+    },
+    "rule_source_too_large": {
+      "message": "The rule source code is too large."
+    },
+    "rule_source_no_class": {
+      "message": "The source code must define a class that derives from Rule."
+    },
+    "rule_source_no_type": {
+      "message": "The rule class needs a type attribute, for example type = \"MY_RULE\"."
+    },
+    "rule_no_custom_feature": {
+      "message": "This hub does not have the CUSTOM_RULES feature."
+    },
+    "no_rule_source": {
+      "message": "Give the rule source code, or the path of a .py file."
+    },
+    "name_taken": {
+      "message": "That name is already used by another appliance."
+    },
+    "nothing_to_contribute": {
+      "message": "Nothing to contribute yet: no appliance has been named at least five times, with a type that can be shared."
+    }
+  },
+  "issues": {
+    "unassigned_areas": {
+      "title": "Rooms not assigned to a meter",
+      "description": "These rooms have devices but belong to no Cozify Energy meter: {rooms}. Open Configure → Rooms for the right meter and tick them, so their consumption is learned by the right meter."
+    },
+    "household_unanswered": {
+      "title": "Tell about your home: {house}",
+      "description": "Cozify Energy asks two optional questions about {house} (heating and the big appliances) that have not been answered. Open Settings → Devices & services → Cozify → Configure → Household. Answering removes this message."
+    },
+    "same_appliance": {
+      "title": "Is {device} the same as {appliance}?",
+      "description": "The measured device {device} switches at the same time and at the same power as {appliance}. If it is a plug in front of that appliance: open the appliances page of the Cozify Energy dashboard, pick {device}, type {appliance} as the new name and press Rename. The two become one, measured exactly. If they are different things, ignore this."
+    },
+    "remote_not_allowed": {
+      "title": "Remote use not available for {hub_name}",
+      "description": "{hub_name} is set up to be reached remotely through the Cozify cloud, but remote use is not available for this HUB (a paid feature of the HUB). Home Assistant tries again less often and switches to the local connection by itself as soon as the HUB is found on the network. Turn remote use on for the HUB, or connect it to the same network as Home Assistant."
+    },
+    "remote_refused": {
+      "title": "The Cozify cloud refused remote use of {hub_name}",
+      "description": "{hub_name} is set up to be reached remotely through the Cozify cloud, but the cloud refused: the account has no rights to the HUB, or the HUB is inactive. Home Assistant tries again less often and switches to the local connection by itself as soon as the HUB is found on the network."
+    },
+    "learning_moved": {
+      "title": "Appliance learning moved to the meter: {title}",
+      "description": "Appliance learning is now part of every Cozify HAN and of the 3-phase meters behind a Cozify HUB, on the meter's own device, and starts by itself. The separate appliance learning entry {title} was removed; what it learned, its named appliances with their entity ids and its settings came along to the meter. The settings are under Configure → Appliance learning of the meter. This notice goes away at the next restart."
+    },
+    "learning_ended": {
+      "title": "Appliance learning entry removed: {title}",
+      "description": "Appliance learning is now part of every Cozify HAN and of the 3-phase meters behind a Cozify HUB. The appliance learning entry {title} was removed: its meter is gone, or it is a meter behind a hub without power per phase, which does not learn by itself. To learn it anyway, add it with Add integration → Cozify → Appliance learning of another meter. This notice goes away at the next restart."
+    },
+    "han_direct": {
+      "title": "Add Cozify HAN {serial} directly",
+      "description": "{hub} reads Cozify HAN {serial}. Added as a Cozify HAN of its own, the HAN gives faster and more accurate readings straight from your network, and its appliance learning runs on it. It is usually found under Settings → Devices & services → Discovered; otherwise add it with Add integration → Cozify → Cozify HAN and its IP address. When it is added, the hub's copy is hidden and this notice goes away."
+    }
+  },
+  "selector": {
+    "household_heating": {
+      "options": {
+        "district": "District heating",
+        "electric": "Direct electric heating",
+        "heat_pump": "Heat pump",
+        "other": "Other (wood, oil, gas)"
+      }
+    },
+    "household_appliances": {
+      "options": {
+        "ev": "Electric car charged at home",
+        "sauna": "Electric sauna",
+        "air_heat_pump": "Air conditioning or air source heat pump",
+        "water_heater": "Electric water heater",
+        "floor_heating": "Electric floor heating",
+        "car_heater": "Engine or cabin heater for a car",
+        "dishwasher": "Dishwasher",
+        "washer": "Washing machine",
+        "dryer": "Tumble dryer"
+      }
+    },
+    "report_area": {
+      "options": {
+        "appliances": "An appliance is recognised wrongly or not at all",
+        "values": "Power, energy or phases show wrong values",
+        "price": "Price or cost is wrong",
+        "meter": "The meter readings",
+        "dashboard": "The dashboard",
+        "other": "Something else"
+      }
+    },
+    "report_when": {
+      "options": {
+        "hour": "Within the last hour",
+        "today": "Today",
+        "day": "Within the last 24 hours",
+        "week": "Within the last week"
+      }
+    },
+    "han_report_area": {
+      "options": {
+        "values": "Power, energy or phases show wrong values",
+        "price": "Price or cost is wrong",
+        "connection": "The connection to the meter",
+        "dashboard": "The dashboard",
+        "other": "Something else"
+      }
+    },
+    "hub_report_area": {
+      "options": {
+        "devices": "A device is missing, wrong or does not answer",
+        "new_device": "A device type that is not supported well",
+        "rules": "Rules",
+        "scenes": "Scenes",
+        "values": "Wrong values",
+        "connection": "The connection to the HUB",
+        "dashboard": "The dashboard",
+        "other": "Something else"
+      }
+    },
+    "entity_names": {
+      "options": {
+        "english": "English",
+        "language": "Home Assistant's language"
+      }
+    },
+    "learning_role": {
+      "options": {
+        "main": "The whole connection: the main meter",
+        "group": "A group circuit: subtracted from the main meter",
+        "duplicate": "The whole connection again: compared with the main meter"
+      }
+    },
+    "on_off": {
+      "options": {
+        "on": "On",
+        "off": "Off"
+      }
+    }
+  },
+  "services": {
+    "run_scene": {
+      "name": "Run scene",
+      "description": "Turn a hub scene on or off.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hub",
+          "description": "Hub (needed if several are configured)."
+        },
+        "scene": {
+          "name": "Scene",
+          "description": "Scene name or id."
+        },
+        "state": {
+          "name": "State",
+          "description": "Switch on or off."
+        }
+      }
+    },
+    "set_rule_state": {
+      "name": "Set rule state",
+      "description": "Enable or disable a hub rule.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hub",
+          "description": "Hub."
+        },
+        "rule": {
+          "name": "Rule",
+          "description": "Rule name or id."
+        },
+        "state": {
+          "name": "State",
+          "description": "Switch on or off."
+        }
+      }
+    },
+    "delete_rule": {
+      "name": "Delete rule",
+      "description": "Delete a rule instance from the hub.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hub",
+          "description": "Hub."
+        },
+        "rule": {
+          "name": "Rule",
+          "description": "Rule name or id."
+        },
+        "confirm": {
+          "name": "Confirm",
+          "description": "Must be true."
+        }
+      }
+    },
+    "deploy_custom_rule": {
+      "name": "Deploy custom rule",
+      "description": "Install or upgrade a Python custom rule on the hub. Existing instances are recreated with their settings.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hub",
+          "description": "Hub."
+        },
+        "source": {
+          "name": "Source",
+          "description": "Rule source code."
+        },
+        "file": {
+          "name": "File",
+          "description": "Path to a .py file (must be in allowlist_external_dirs)."
+        },
+        "preserve_instances": {
+          "name": "Preserve instances",
+          "description": "Recreate existing instances after install."
+        },
+        "turn_on": {
+          "name": "Turn on",
+          "description": "Turn recreated instances on."
+        },
+        "instance": {
+          "name": "New instance",
+          "description": "Config for one new instance (inputs/outputs/extras/name)."
+        }
+      }
+    },
+    "get_rule_log": {
+      "name": "Get rule log",
+      "description": "Read the hub rule log (UTC times).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hub",
+          "description": "Hub."
+        },
+        "rule_type": {
+          "name": "Rule type",
+          "description": "Optional rule type filter."
+        }
+      }
+    },
+    "get_rule_proposals": {
+      "name": "Get rule proposals",
+      "description": "Ask the hub which rules it suggests for devices.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hub",
+          "description": "Hub."
+        },
+        "entity_ids": {
+          "name": "Entities",
+          "description": "Cozify entities."
+        },
+        "device_ids": {
+          "name": "Device ids",
+          "description": "Cozify device ids."
+        },
+        "room": {
+          "name": "Room",
+          "description": "Room id."
+        },
+        "max": {
+          "name": "Maximum",
+          "description": "Maximum proposals."
+        }
+      }
+    },
+    "create_rule_from_proposal": {
+      "name": "Create rule from proposal",
+      "description": "Create a hub rule from a proposal returned by get_rule_proposals.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hub",
+          "description": "Hub."
+        },
+        "proposal": {
+          "name": "Proposal",
+          "description": "A proposal object."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Optional new rule name."
+        }
+      }
+    },
+    "suggest_workload_split": {
+      "name": "Suggest workload split",
+      "description": "Analyse automations and recommend which should run on the hub, in Home Assistant, or split.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hub",
+          "description": "Hub."
+        },
+        "notify": {
+          "name": "Notify",
+          "description": "Also create a persistent notification."
+        }
+      }
+    },
+    "send_command": {
+      "name": "Send raw command",
+      "description": "Send raw device commands as documented in the Cozify API (PUT /devices/command).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hub",
+          "description": "Hub."
+        },
+        "commands": {
+          "name": "Commands",
+          "description": "List of command objects."
+        }
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "scene_activated": "Hub scene \"{subtype}\" switched on",
+      "scene_deactivated": "Hub scene \"{subtype}\" switched off",
+      "rule_enabled": "Hub rule \"{subtype}\" enabled",
+      "rule_disabled": "Hub rule \"{subtype}\" disabled"
+    }
+  }
+}

@@ -3,3 +3,4 @@ __pycache__/
 .pytest_cache/
 .coverage
 tests/testing_config/.storage/
+build/

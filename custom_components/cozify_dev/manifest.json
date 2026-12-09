@@ -1,0 +1,23 @@
+{
+  "domain": "cozify_dev",
+  "name": "Cozify (dev)",
+  "after_dependencies": [
+    "frontend",
+    "http",
+    "recorder",
+    "websocket_api"
+  ],
+  "categories": [
+    "energy.meters_monitoring"
+  ],
+  "codeowners": [
+    "@cozify"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/mstendah/cozify-home-assistant-dev/tree/dev-build",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/mstendah/cozify-home-assistant-dev/issues",
+  "version": "1.0.0-rc1.dev1"
+}

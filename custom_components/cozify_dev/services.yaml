@@ -1,0 +1,202 @@
+label_cycle:
+  name: Label an appliance event
+  description: Tell the appliance learning what an unknown event was. The integration learns the signature and recognises it next time.
+  fields:
+    cycle_id:
+      name: Event id
+      description: Id from the unknown appliance event or the Unknown events sensor.
+      required: true
+      example: 42
+      selector:
+        number:
+          min: 1
+          max: 100000000
+          mode: box
+    name:
+      name: Appliance name
+      description: Your name for the appliance, for example "Dehumidifier".
+      required: true
+      example: Dehumidifier
+      selector:
+        text:
+    category:
+      name: Category
+      description: Optional group, for example kitchen, laundry, heating.
+      required: false
+      default: other
+      selector:
+        text:
+    entry_id:
+      name: Meter
+      description: >-
+        Optional. Which meter's appliance learning (its id, shown as learning_id on the learning status
+        sensor; the dashboard sends it). Empty: the main meter's.
+      required: false
+      selector:
+        text:
+ignore_cycle:
+  name: Ignore an appliance event
+  description: Hide an unknown event so it is not asked about again.
+  fields:
+    cycle_id:
+      name: Event id
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 100000000
+          mode: box
+    entry_id:
+      name: Meter
+      description: >-
+        Optional. Which meter's appliance learning (its id, shown as learning_id on the learning status
+        sensor; the dashboard sends it). Empty: the main meter's.
+      required: false
+      selector:
+        text:
+learn_from_history:
+  name: Learn from history
+  description: >-
+    Look through the meter readings Home Assistant has recorded and find past appliance
+    events, so you can name them right away instead of waiting for new ones. Runs in
+    the background and sends no notifications. Events already found are not added twice.
+  fields:
+    days:
+      name: Days
+      description: How many days back to look. Home Assistant usually keeps detailed history for about 10 days.
+      required: false
+      default: 7
+      selector:
+        number:
+          min: 1
+          max: 30
+          unit_of_measurement: days
+    phase_entities:
+      name: Power sensors L1-L3
+      description: >-
+        Optional. Three power sensors (L1, L2, L3 in that order), or one total, to read instead
+        of the meter's own, for example another integration showing the same meter with longer history.
+      required: false
+      selector:
+        entity:
+          multiple: true
+          domain: sensor
+          device_class: power
+    entry_id:
+      name: Meter
+      description: >-
+        Optional. Which meter's appliance learning (its id, shown as learning_id on the learning status
+        sensor; the dashboard sends it). Empty: the main meter's.
+      required: false
+      selector:
+        text:
+export_cycles:
+  name: Export appliance events
+  description: >-
+    Return the appliance events the learning has stored (power steps, times, names and how
+    each got its name), for training a model on another computer. Read only: nothing is
+    changed and nothing leaves Home Assistant except as the answer to this call.
+  fields:
+    days:
+      name: Days
+      description: How many days back to export. Leave empty for everything stored.
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 3650
+          unit_of_measurement: days
+    offset:
+      name: Offset
+      description: Skip this many events, to read a long list in parts.
+      required: false
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 100000000
+          mode: box
+    limit:
+      name: Limit
+      description: At most this many events in one answer.
+      required: false
+      default: 500
+      selector:
+        number:
+          min: 1
+          max: 2000
+          mode: box
+    entry_id:
+      name: Meter
+      description: >-
+        Optional. Which meter's appliance learning (its id, shown as learning_id on the learning status
+        sensor; the dashboard sends it). Empty: the main meter's.
+      required: false
+      selector:
+        text:
+
+# The Cozify HUB's actions: their names and texts are in strings.json (services)
+run_scene:
+  fields:
+    config_entry_id: {required: false, selector: {config_entry: {integration: cozify_dev}}}
+    scene: {required: true, example: "Evening", selector: {text: {}}}
+    state: {required: false, default: "on", selector: {select: {options: ["on", "off"], translation_key: on_off}}}
+set_rule_state:
+  fields:
+    config_entry_id: {required: false, selector: {config_entry: {integration: cozify_dev}}}
+    rule: {required: true, example: "Office lights", selector: {text: {}}}
+    state: {required: true, selector: {select: {options: ["on", "off"], translation_key: on_off}}}
+delete_rule:
+  fields:
+    config_entry_id: {required: false, selector: {config_entry: {integration: cozify_dev}}}
+    rule: {required: true, selector: {text: {}}}
+    confirm: {required: true, selector: {boolean: {}}}
+deploy_custom_rule:
+  fields:
+    config_entry_id: {required: false, selector: {config_entry: {integration: cozify_dev}}}
+    source: {required: false, selector: {text: {multiline: true}}}
+    file: {required: false, example: "/config/cozify/my_rule.py", selector: {text: {}}}
+    preserve_instances: {required: false, default: true, selector: {boolean: {}}}
+    turn_on: {required: false, default: true, selector: {boolean: {}}}
+    instance: {required: false, selector: {object: {}}}
+get_rule_log:
+  fields:
+    config_entry_id: {required: false, selector: {config_entry: {integration: cozify_dev}}}
+    rule_type: {required: false, selector: {text: {}}}
+get_rule_proposals:
+  fields:
+    config_entry_id: {required: false, selector: {config_entry: {integration: cozify_dev}}}
+    entity_ids: {required: false, selector: {entity: {multiple: true, integration: cozify_dev}}}
+    device_ids: {required: false, selector: {object: {}}}
+    room: {required: false, selector: {text: {}}}
+    max: {required: false, default: 5, selector: {number: {min: 1, max: 20}}}
+create_rule_from_proposal:
+  fields:
+    config_entry_id: {required: false, selector: {config_entry: {integration: cozify_dev}}}
+    proposal: {required: true, selector: {object: {}}}
+    name: {required: false, selector: {text: {}}}
+suggest_workload_split:
+  fields:
+    config_entry_id: {required: false, selector: {config_entry: {integration: cozify_dev}}}
+    notify: {required: false, default: false, selector: {boolean: {}}}
+send_command:
+  fields:
+    config_entry_id: {required: false, selector: {config_entry: {integration: cozify_dev}}}
+    commands: {required: true, selector: {object: {}}}
+export_signatures:
+  name: Export signatures for the shared library
+  description: >-
+    Make a file with what the learning has learned about your appliances that may be shared: for each appliance
+    named at least five times its type, its brand and model if you wrote them, and the rounded numbers of its
+    signature (power per phase, run length, reactive share). Never the names you gave, rooms, ids, times or
+    addresses. Nothing is sent: the answer holds a preview and a link to the file, which you can read and attach
+    to a pull request to the Cozify repository.
+  fields:
+    entry_id:
+      name: Meter
+      description: >-
+        Optional. Which meter's appliance learning (its id, shown as learning_id on the learning status
+        sensor; the dashboard sends it). Empty: the main meter's.
+      required: false
+      selector:
+        text:
