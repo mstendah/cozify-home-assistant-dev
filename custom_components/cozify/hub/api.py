@@ -372,7 +372,14 @@ class CozifyHubApi:
                     if not text:
                         return {}
                     try:
-                        return await resp.json(content_type=None)
+                        parsed = await resp.json(content_type=None)
+                        if isinstance(parsed, str):
+                            # the relay may hand the hub's answer on as a JSON text holding the JSON: read it once more
+                            try:
+                                return json.loads(parsed, strict=False)
+                            except ValueError:
+                                pass
+                        return parsed
                     except ValueError as err:
                         try:
                             # raw control characters inside a text (a line break in a name or a rule) are
