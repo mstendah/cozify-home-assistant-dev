@@ -867,6 +867,9 @@
       },
       "nilm_learning": {
         "name": "Apparatinlärning"
+      },
+      "nilm_show_in_dashboard": {
+        "name": "Visa på instrumentpanelen"
       }
     },
     "event": {

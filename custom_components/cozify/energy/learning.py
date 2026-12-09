@@ -42,6 +42,7 @@ from .source import HUB_PHASE_KEYS, LiveSource, Meter, resolve
 _LOGGER = logging.getLogger(__name__)
 
 ENABLED = "learning"            # option: the learning of this meter runs (default on)
+SHOWN = "show_in_dashboard"     # option: the meter has a tab in the Cozify Energy dashboard (default on)
 ROLE = "learning_role"          # option: main, group or duplicate (default: see roles())
 ROLE_MAIN, ROLE_GROUP, ROLE_DUPLICATE = "main", "group", "duplicate"
 ROLES = (ROLE_MAIN, ROLE_GROUP, ROLE_DUPLICATE)
@@ -137,6 +138,10 @@ class Learning:
     @property
     def enabled(self) -> bool:
         return bool(self.options.get(ENABLED, True))
+
+    @property
+    def shown(self) -> bool:
+        return bool(self.options.get(SHOWN, True))
 
     def host_options(self, changes: dict, base: dict | None = None) -> dict:
         """The host entry's options (or `base`) with this learning's options changed; None removes one."""

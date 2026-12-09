@@ -867,6 +867,9 @@
       },
       "nilm_learning": {
         "name": "Appliance learning"
+      },
+      "nilm_show_in_dashboard": {
+        "name": "Show in dashboard"
       }
     },
     "event": {

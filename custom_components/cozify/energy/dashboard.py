@@ -77,8 +77,8 @@ def meters(hass: HomeAssistant) -> list[dict]:
         options = entry.options
         data = getattr(entry, "runtime_data", None)
         meter = getattr(data, "meter", None)
-        if not entry.enabled or meter is None:
-            continue        # off: nothing to show (its switch turns it on)
+        if not entry.enabled or meter is None or not entry.shown:
+            continue        # learning off: nothing to show (its switch turns it on); hidden by the user
         out.append({
             "entry_id": entry.entry_id,
             "title": entry.title,

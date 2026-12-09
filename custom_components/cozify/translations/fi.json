@@ -867,6 +867,9 @@
       },
       "nilm_learning": {
         "name": "Laitteiden tunnistus"
+      },
+      "nilm_show_in_dashboard": {
+        "name": "Näytä kojelaudassa"
       }
     },
     "event": {
