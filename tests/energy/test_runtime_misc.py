@@ -272,6 +272,17 @@ async def test_hint_rows_show_one_row_per_device(hass, mock_meter, tmp_path):
                     {"name": "switch.c", "entity": "switch.c", "phases": None, "power_w": None, "count": 3}]
 
 
+async def test_hint_rows_with_the_same_name_watts_and_phases_are_one_row_with_the_summed_count(hass, mock_meter, tmp_path):
+    mock_meter()
+    entry = await _setup(hass, tmp_path)
+    rt = entry.runtime_data.nilm
+    rt._names.update({"switch.a": "Pump", "switch.b": "Pump"})
+    # buckets 0 and 1 are both about 1 W (1.2 ** b rounded), the same phases: one row
+    rt.store.db.executemany("INSERT INTO assoc VALUES (?,?,?)", [("1:0", "switch.a", 4), ("1:1", "switch.b", 6), ("3:1", "switch.a", 2)])
+    rows = await hass.async_add_executor_job(rt.hint_rows)
+    assert sorted((r["phases"], r["power_w"], r["count"]) for r in rows) == [(1, 1, 10), (3, 1, 2)]
+
+
 async def test_devices_the_meter_never_answers_are_logged_once(hass, mock_meter, tmp_path, caplog):
     mock_meter()
     entry = await _setup(hass, tmp_path)

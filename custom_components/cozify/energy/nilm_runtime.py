@@ -585,8 +585,13 @@ class NilmRuntime:
                 approx = round(1.2 ** int(b))
             except ValueError:
                 approx = None
-            hints.append({"name": self._names.get(entity, entity), "entity": entity,
-                          "phases": int(phases) if phases.isdigit() else None, "power_w": approx, "count": n})
+            row = {"name": self._names.get(entity, entity), "entity": entity,
+                   "phases": int(phases) if phases.isdigit() else None, "power_w": approx, "count": n}
+            same = next((h for h in hints if (h["name"], h["phases"], h["power_w"]) == (row["name"], row["phases"], row["power_w"])), None)
+            if same:
+                same["count"] += n          # neighbouring buckets that round to the same watts are one row
+            else:
+                hints.append(row)
         return hints
 
     # --- what the learning is doing (for the Teknik view) ----------------------
