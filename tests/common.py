@@ -36,3 +36,11 @@ async def process(rt, data):
     except (TypeError, ValueError, IndexError):
         return
     await rt.async_feed(p, q)
+
+
+def device_by_identifier(registry, identifier, entry_id=None):
+    """A device by its identifier and config entry: the registry method of newer Home Assistant, or its older lookup."""
+    if hasattr(registry, "async_get_device_by_identifier"):
+        return registry.async_get_device_by_identifier(identifier, entry_id)
+    device = registry.async_get_device(identifiers={identifier})
+    return device if device is not None and (entry_id is None or entry_id in device.config_entries) else None

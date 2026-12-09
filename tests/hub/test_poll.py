@@ -11,7 +11,7 @@ from homeassistant.util import dt as dt_util
 from custom_components.cozify.hub.api import CozifyHubApiError, CozifyHubAuthError
 from custom_components.cozify.hub.const import EVENT_HUB, SIGNAL_ALERT
 
-from ..common import MockConfigEntry, async_capture_events, async_fire_time_changed
+from ..common import MockConfigEntry, async_capture_events, async_fire_time_changed, device_by_identifier
 from .conftest import DEVICES, HUB_ID, HUB_VERSION, ROOMS, SCENES, entry_data
 
 DOMAIN = "cozify"
@@ -292,14 +292,14 @@ async def test_the_hub_device_carries_the_hubs_mac_address(hass, hub_api):
     await hass.async_block_till_done()
     device = dr.async_get(hass).async_get(entry.runtime_data.hub_device_id)
     assert (dr.CONNECTION_NETWORK_MAC, "02:00:00:00:00:01") in device.connections
-    other = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, f"hub_{HUB_ID}"), entry.entry_id)
+    other = device_by_identifier(dr.async_get(hass), (DOMAIN, f"hub_{HUB_ID}"), entry.entry_id)
     assert other is None
 
 
 # ── areas ──
 
 def _device(hass, entry, device_id):
-    return dr.async_get(hass).async_get_device_by_identifier((DOMAIN, f"hub_{device_id}"), entry.entry_id)
+    return device_by_identifier(dr.async_get(hass), (DOMAIN, f"hub_{device_id}"), entry.entry_id)
 
 
 async def test_a_room_matches_an_area_known_by_an_alias(hass, hub_api):

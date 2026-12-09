@@ -13,7 +13,7 @@ from custom_components.cozify.hub.api import CozifyHubConnectionError
 from custom_components.cozify.hub.binary_sensor import generic_binary_defs
 from custom_components.cozify.hub.sensor import generic_sensor_defs, humanize
 
-from ..common import MockConfigEntry, async_fire_time_changed
+from ..common import MockConfigEntry, async_fire_time_changed, device_by_identifier
 from .conftest import DEVICES, HUB_ID, entry_data
 
 DOMAIN = "cozify"
@@ -63,8 +63,7 @@ async def test_the_coordinator_keeps_what_the_hub_reported(hass, hub_api):
     assert coordinator.data["devices"]["dev-plug"]["active_power"] == 12.5  # normalised view stays
     assert coordinator.capabilities("dev-multi") == ["TEMPERATURE", "HUMIDITY", "MOTION"]
     assert coordinator.capabilities("nope") == []
-    assert coordinator.hub_device_id == dr.async_get(hass).async_get_device_by_identifier(
-        (DOMAIN, f"hub_{HUB_ID}"), entry.entry_id).id
+    assert coordinator.hub_device_id == device_by_identifier(dr.async_get(hass), (DOMAIN, f"hub_{HUB_ID}"), entry.entry_id).id
 
 
 async def test_the_new_readings_are_normalised(hass, hub_api):
@@ -202,7 +201,7 @@ async def test_a_device_paired_later_gets_its_entities_without_a_reload(hass, hu
     # an existing device's entities are not made twice, and another poll adds nothing
     await _poll(hass)
     assert set(_ids(hass, entry)) == set(after)
-    assert dr.async_get(hass).async_get_device_by_identifier((DOMAIN, "hub_dev-new"), entry.entry_id)
+    assert device_by_identifier(dr.async_get(hass), (DOMAIN, "hub_dev-new"), entry.entry_id)
 
 
 async def test_a_device_that_goes_and_returns_keeps_its_entities(hass, hub_api):
@@ -242,6 +241,8 @@ async def test_an_entity_this_release_does_not_make_is_still_removed(hass, hub_a
 
 @pytest.fixture(params=[True, False], ids=["via_device_id", "via_device"])
 def via(request, monkeypatch):
+    if request.param and not entity_module._supports_via_device_id():
+        pytest.skip("this Home Assistant links a device to its parent by identifier only (before 2026.8)")
     monkeypatch.setattr(entity_module, "SUPPORTS_VIA_DEVICE_ID", request.param)
     return request.param
 
@@ -249,8 +250,8 @@ def via(request, monkeypatch):
 async def test_devices_are_connected_to_the_hub_either_way(hass, hub_api, via):
     entry = await _setup(hass)
     dev_reg = dr.async_get(hass)
-    hub = dev_reg.async_get_device_by_identifier((DOMAIN, f"hub_{HUB_ID}"), entry.entry_id)
-    device = dev_reg.async_get_device_by_identifier((DOMAIN, "hub_dev-light"), entry.entry_id)
+    hub = device_by_identifier(dev_reg, (DOMAIN, f"hub_{HUB_ID}"), entry.entry_id)
+    device = device_by_identifier(dev_reg, (DOMAIN, "hub_dev-light"), entry.entry_id)
     assert device.via_device_id == hub.id and hub.via_device_id is None
     assert device.identifiers == {(DOMAIN, "hub_dev-light")}
 

@@ -76,7 +76,8 @@ async def test_a_name_the_user_gave_is_never_touched(hass, hub_http):
     registry.async_update_entity(entity_id, name="My own name")
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
-    assert hass.states.get(entity_id).attributes["friendly_name"] == "Hall sensor My own name"  # device + own name
+    # device + own name, or the own name alone where an older Home Assistant leaves the device out
+    assert hass.states.get(entity_id).attributes["friendly_name"] in ("Hall sensor My own name", "My own name")
     assert registry.async_get(entity_id).entity_id == entity_id
 
 
