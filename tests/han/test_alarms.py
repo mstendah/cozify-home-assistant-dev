@@ -264,6 +264,7 @@ async def test_the_alarms_keep_listening_when_the_platforms_refuse_to_unload(has
         assert not await hass.config_entries.async_unload(entry.entry_id)
     assert rt._unsub is not None
     rt._remove()
+    await entry.runtime_data.coordinator.async_shutdown()  # no refresh timer is left behind
 
 
 async def test_the_settings_entities_are_hidden_in_the_device_view_but_there_for_automations(hass, mock_han):

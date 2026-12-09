@@ -61,7 +61,8 @@ async def test_a_name_the_user_gave_is_never_touched(hass, mock_meter, tmp_path)
     registry.async_update_entity(UNKNOWN, name="My own name")
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
-    assert hass.states.get(UNKNOWN).attributes["friendly_name"] == "Cozify Energy My own name"
+    # the device name and the own name, or the own name alone where an older Home Assistant leaves the device out
+    assert hass.states.get(UNKNOWN).attributes["friendly_name"] in ("Cozify Energy My own name", "My own name")
 
 
 async def test_the_options_menu_offers_the_names_and_saves_the_choice(hass, mock_meter, tmp_path):
