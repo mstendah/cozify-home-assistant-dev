@@ -99,7 +99,18 @@ def meters_without_rooms(hass: HomeAssistant) -> list[str]:
     learning = _learnings(hass)
     if len(learning) < 2:
         return []
-    return sorted(e.title for e in learning if not e.options.get(AREAS))
+    names: list[str] = []
+    for e in learning:
+        if e.options.get(AREAS):
+            continue
+        title = (e.title or "").strip()
+        base = title if title.strip("?") else "Unnamed meter"
+        name, n = base, 1
+        while name in names:  # two meters can share a title: keep them apart
+            n += 1
+            name = f"{base} ({n})"
+        names.append(name)
+    return sorted(names)
 
 
 def unassigned_areas(hass: HomeAssistant) -> list[str]:
