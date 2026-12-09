@@ -419,3 +419,9 @@ async def test_a_refused_session_renewal_is_an_authentication_error(session, aio
     aioclient_mock.get(f"{CLOUD_LEGACY}/user/refreshsession", status=401)
     with pytest.raises(CozifyHubAuthError):
         await CozifyHubAuth(session).refresh_session("old-token")
+
+
+async def test_an_answer_with_a_raw_line_break_inside_a_text_is_still_read(session, aioclient_mock):
+    """A name may hold a raw line break; the strict JSON reader refuses it, the hub's answer is otherwise fine."""
+    aioclient_mock.get(f"{HUB_URL}/rooms", text='{"r1": {"name": "Plant\nroom"}}')
+    assert await local(session).get_rooms() == {"r1": {"name": "Plant\nroom"}}
