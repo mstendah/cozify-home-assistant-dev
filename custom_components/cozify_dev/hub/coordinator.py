@@ -82,11 +82,16 @@ def _capabilities(device: Mapping[str, Any]) -> list[str]:
     return list(caps.get("values", [])) if isinstance(caps, dict) else list(caps)
 
 
+COLLECTION_KEYS = frozenset({"devices", "groups", "scenes", "rules", "rooms", "users", "alarms"})
+
+
 def _is_delta(delta: Any) -> bool:
     """Whether the answer to a poll has the shape of the hub's delta (a list of changes, each a dict of objects)."""
     if not isinstance(delta, dict) or not isinstance(delta.get("polls"), list):
         return False
-    return all(isinstance(item, dict) and all(isinstance(value, dict) for key, value in item.items() if key != "type")
+    # the objects of a kind are a dict, or None/absent when nothing of that kind changed; other fields are left alone
+    return all(isinstance(item, dict) and all(value is None or isinstance(value, dict)
+                                              for key, value in item.items() if key in COLLECTION_KEYS)
                for item in delta["polls"])
 
 
