@@ -241,7 +241,8 @@
           "learning_menu": "Tämän mittarin laitteiden tunnistus",
           "hub_settings": "Asetukset: osoite, vain luku, entiteettien nimet",
           "hub_report": "Ilmoita ongelmasta: valmis sähköposti tukeen",
-          "names": "Entiteettien nimet: englanti tai Home Assistantin kieli"
+          "names": "Entiteettien nimet: englanti tai Home Assistantin kieli",
+          "dashboard": "Kojelauta: näin lisäät sen"
         }
       },
       "general": {
@@ -457,7 +458,7 @@
       },
       "hub_settings": {
         "title": "Cozify HUB",
-        "description": "Asetuksen muuttaminen lataa integraation uudelleen.",
+        "description": "Asetuksen muuttaminen lataa integraation uudelleen. Näyttääksesi kojelaudan lisää se kohdassa Asetukset, Kojelaudat, Lisää kojelauta, Cozify HUB.",
         "data": {
           "hub_host": "Keskittimen osoite (IP-osoite tai isäntänimi)",
           "read_only": "Vain luku (ei kirjoiteta koskaan keskittimeen)",
@@ -479,6 +480,10 @@
         "data_description": {
           "entity_names": "Antureiden, valintojen ja muiden entiteettien nimet. Entiteettien tunnisteet pysyvät englanninkielisinä ja samoina kummallakin valinnalla. Itse antamiasi nimiä ei koskaan muuteta."
         }
+      },
+      "dashboard": {
+        "title": "Kojelaudat",
+        "description": "Näyttääksesi kojelaudan avaa Asetukset, sitten Kojelaudat, valitse Lisää kojelauta ja yksi Cozify-kojelaudoista: Cozify HAN, Cozify HUB tai Cozify Energy. Nimeä se haluamallasi tavalla ja valitse Näytä sivupalkissa. Jokainen noudattaa Home Assistant -profiilisi kieltä."
       }
     },
     "error": {

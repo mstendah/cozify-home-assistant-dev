@@ -217,7 +217,13 @@ class HanOptionsFlow(LearningOptions, config_entries.OptionsFlow):
         """Choose what to change: the integration itself, or price and tariffs."""
         from .report import PROBLEM_REPORT
         return self.async_show_menu(step_id="init", menu_options=[
-            "general", "pricing", "alarms", "learning_menu", *(["han_report"] if PROBLEM_REPORT else [])])
+            "general", "pricing", "alarms", "learning_menu", "dashboard", *(["han_report"] if PROBLEM_REPORT else [])])
+
+    async def async_step_dashboard(self, user_input=None):
+        """How to add the dashboard: nothing to set, the text says where."""
+        if user_input is not None:
+            return self.async_create_entry(title="", data=dict(self.config_entry.options))
+        return self.async_show_form(step_id="dashboard", data_schema=vol.Schema({}))
 
     async def async_step_alarms(self, user_input=None):
         """The limits of the fuse and effect tariff alarms. They live in the alarms' own storage, so nothing reloads."""

@@ -241,7 +241,8 @@
           "learning_menu": "Appliance learning of this meter",
           "hub_settings": "Settings: address, read-only, entity names",
           "hub_report": "Report a problem: a finished mail to support",
-          "names": "Entity names: English or the language of Home Assistant"
+          "names": "Entity names: English or the language of Home Assistant",
+          "dashboard": "Dashboard: how to add it"
         }
       },
       "general": {
@@ -457,7 +458,7 @@
       },
       "hub_settings": {
         "title": "Cozify HUB",
-        "description": "Changing a setting reloads the integration.",
+        "description": "Changing a setting reloads the integration. To show the dashboard, add it under Settings, Dashboards, Add dashboard, Cozify HUB.",
         "data": {
           "hub_host": "Hub address (IP address or host name)",
           "read_only": "Read-only (never write to the hub)",
@@ -479,6 +480,10 @@
         "data_description": {
           "entity_names": "Names of the sensors, selections and other entities. Entity ids stay English and the same either way. Names you gave yourself are never changed."
         }
+      },
+      "dashboard": {
+        "title": "Dashboards",
+        "description": "To show the dashboard, open Settings, then Dashboards, choose Add dashboard and pick one of the Cozify dashboards: Cozify HAN, Cozify HUB or Cozify Energy. Name it as you like and tick Show in sidebar. Each one follows the language of your Home Assistant profile."
       }
     },
     "error": {

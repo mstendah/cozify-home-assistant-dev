@@ -241,7 +241,8 @@
           "learning_menu": "Apparatinlärning för den här mätaren",
           "hub_settings": "Inställningar: adress, skrivskyddat, entitetsnamn",
           "hub_report": "Rapportera ett problem: ett färdigt e-postmeddelande till supporten",
-          "names": "Entitetsnamn: engelska eller Home Assistants språk"
+          "names": "Entitetsnamn: engelska eller Home Assistants språk",
+          "dashboard": "Instrumentpanel: så lägger du till den"
         }
       },
       "general": {
@@ -457,7 +458,7 @@
       },
       "hub_settings": {
         "title": "Cozify HUB",
-        "description": "När en inställning ändras laddas integrationen om.",
+        "description": "När en inställning ändras laddas integrationen om. För att visa instrumentpanelen lägger du till den under Inställningar, Instrumentpaneler, Lägg till instrumentpanel, Cozify HUB.",
         "data": {
           "hub_host": "Hubbens adress (IP-adress eller värdnamn)",
           "read_only": "Skrivskyddad (skriv aldrig till hubben)",
@@ -479,6 +480,10 @@
         "data_description": {
           "entity_names": "Namnen på sensorerna, valen och de andra entiteterna. Entitets-id:n förblir engelska och desamma oavsett val. Namn du själv har gett ändras aldrig."
         }
+      },
+      "dashboard": {
+        "title": "Instrumentpaneler",
+        "description": "För att visa instrumentpanelen öppnar du Inställningar, sedan Instrumentpaneler, väljer Lägg till instrumentpanel och en av Cozify-panelerna: Cozify HAN, Cozify HUB eller Cozify Energy. Namnge den som du vill och kryssa i Visa i sidofältet. Varje panel följer språket i din Home Assistant-profil."
       }
     },
     "error": {
