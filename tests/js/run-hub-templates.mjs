@@ -150,6 +150,51 @@ luxury = true;
   const failed = await strategy.generate({}, { ...hass, callWS: async () => { throw new Error("x"); } });
   if (!JSON.stringify(failed).includes("No Cozify HUB found")) failures.push("websocket failure: text missing");
 }
+
+// Pure helpers, taken from the source: relative last-seen time, scene order, rule names.
+{
+  const fn = (name) => { const at = source.indexOf(`function ${name}(`); return source.slice(at, source.indexOf("\n}\n", at) + 3); };
+  const { relTime, orderScenes, stripRuleWord } = new Function(`${fn("relTime")}\nconst HOME_WORD = ${source.match(/const HOME_WORD = (.*);/)[1]};\n${fn("orderScenes")}\n${fn("stripRuleWord")}\nreturn { relTime, orderScenes, stripRuleWord };`)();
+  const eq = (got, want, what) => { if (got !== want) failures.push(`${what}: "${got}" instead of "${want}"`); };
+  const now = new Date(2026, 11, 10, 12, 0), at = (d, h, m) => new Date(2026, 11, d, h, m).toISOString();
+  eq(relTime(at(10, 3, 0), now, "en"), "today 03:00", "relTime today");
+  eq(relTime(at(9, 22, 10), now, "en"), "yesterday 22:10", "relTime yesterday");
+  eq(relTime(at(8, 22, 10), now, "en"), "2 days ago", "relTime 2 days");
+  eq(relTime(at(1, 22, 10), now, "en"), "9 days ago", "relTime 9 days");
+  eq(relTime(at(8, 22, 10), now, "sv"), "för 2 dagar sedan", "relTime sv");
+  eq(relTime(at(8, 22, 10), now, "fi"), "2 päivää sitten", "relTime fi");
+  eq(relTime(at(10, 13, 0), now, "en"), "today 13:00", "relTime a little ahead");
+  eq(relTime("", now, "en"), "", "relTime empty");
+  eq(relTime("not a time", now, "en"), "", "relTime invalid");
+  const scenes = (names) => orderScenes(names.map((n) => ({ id: `scene.${n.toLowerCase().replace(/\W+/g, "_")}`, name: n })), "en");
+  eq(scenes(["AWAY", "Dimmed", "HOME"]).join(), "scene.home,scene.away,scene.dimmed", "scene order");
+  eq(scenes(["Zeta", "alpha", "Beta"]).join(), "scene.alpha,scene.beta,scene.zeta", "scene order without home");
+  eq(orderScenes([{ id: "scene.x_home", name: "Evening" }, { id: "scene.a", name: "Away" }], "en").join(), "scene.x_home,scene.a", "scene id with home");
+  eq(orderScenes([{ id: "scene.a", name: "Away" }, { id: "scene.k", name: "Koti" }], "fi").join(), "scene.k,scene.a", "scene Finnish home");
+  eq(stripRuleWord("Rule: Damage prevention"), "Damage prevention", "rule word");
+  eq(stripRuleWord("(dev) Rule: Damage prevention off by power current"), "(dev) Damage prevention off by power current", "rule word after (dev)");
+  eq(stripRuleWord("Damage prevention"), "Damage prevention", "rule without the word");
+}
+const STRINGS = (() => { const at = source.indexOf("const STR = {"); return new Function(source.slice(at, source.indexOf("\n};\n", at) + 3) + "\nreturn STR;")(); })();
+// One Report a problem look in Diagnostics and Settings; one rule per line; two sensor tiles per row.
+for (const language of ["en", "sv", "fi"]) {
+  const hass = { language, locale: { language }, states: {}, callWS: async () => ({ hubs: [hub("e1", "Home")], problem_report: true }) };
+  const out = await strategy.generate({ advanced: true, luxury: true }, hass);
+  const reports = [];
+  const find = (v) => { if (Array.isArray(v)) v.forEach(find); else if (v && typeof v === "object") {
+    if (v.type === "custom:button-card" && v.tap_action?.navigation_path === "/config/integrations/integration/cozify" && v.icon === "mdi:email-fast-outline") reports.push(v);
+    Object.values(v).forEach(find); } };
+  find(out);
+  const diagnostics = JSON.stringify(out.views.find((v) => v.path === "diagnostics")), settings = JSON.stringify(out.views.at(-1));
+  const label = STRINGS[language].report_problem;
+  if (!diagnostics.includes(JSON.stringify(label).slice(1, -1)) || !diagnostics.includes("129,199,132")) failures.push(`${language}: Diagnostics report button differs`);
+  if (reports.length !== 2) failures.push(`${language}: ${reports.length} identical report buttons instead of 2`);
+  else if (JSON.stringify(reports[0]) !== JSON.stringify(reports[1])) failures.push(`${language}: report buttons differ`);
+  if (!settings.includes("129,199,132")) failures.push(`${language}: Settings report button missing`);
+  const rules = JSON.stringify(out.views.find((v) => v.path === "rules"));
+  if (!rules.includes('"columns":"full"')) failures.push(`${language}: rules are not full width`);
+  if (JSON.stringify(out.views.find((v) => v.path === "sensors")).includes('"type":"grid","columns":2')) failures.push(`${language}: sensors still in a nested grid`);
+}
 if (failures.length) {
   console.error(`${failures.length} problems in ${templates} templates:\n` + [...new Set(failures)].join("\n"));
   process.exit(1);

@@ -196,10 +196,11 @@ const reportAction = { action: "navigate", navigation_path: REPORT_PATH };
 
 // A device tile that glows while active. rgbJs / onJs / stJs / infoJs are JavaScript
 // expressions evaluated by button-card with `entity` in scope.
-function luxTile({ entity, name, rgbJs, onJs, stJs, infoJs, infoText, tap, compact }) {
+function luxTile({ entity, name, rgbJs, onJs, stJs, infoJs, infoText, tap, compact, row }) {
   const on = `(entity && (${onJs}))`;
   const z = compact
     ? { pad: "10px 10px 9px", minH: "84px", icon: "22px", col: "24px", name: "12px", st: "15px", st_w: "500" }
+    : row ? { pad: "10px 14px", minH: "56px", icon: "24px", col: "30px", name: "14px", st: "15px", st_w: "600" }
     : { pad: "12px 14px", minH: "96px", icon: "26px", col: "30px", name: "13px", st: "22px", st_w: "300" };
   return {
     type: "custom:button-card", entity, name, show_state: false, triggers_update: [entity],
@@ -218,6 +219,8 @@ function luxTile({ entity, name, rgbJs, onJs, stJs, infoJs, infoText, tap, compa
       grid: compact
         ? [{ "grid-template-areas": "\"i\" \"n\" \"st\"" }, { "grid-template-columns": "1fr" },
           { "grid-template-rows": "auto 1fr auto" }, { "row-gap": "4px" }]
+        : row ? [{ "grid-template-areas": "\"i n st\" \"i info st\"" }, { "grid-template-columns": "30px 1fr auto" },
+          { "grid-template-rows": "auto auto" }, { "column-gap": "10px" }, { "align-items": "center" }]
         : [{ "grid-template-areas": "\"i n\" \"st st\" \"info info\"" }, { "grid-template-columns": "30px 1fr" },
           { "grid-template-rows": "auto 1fr auto" }, { "column-gap": "8px" }],
       img_cell: compact ? [{ "justify-self": "start" }, { width: z.col }, { height: z.col }] : [],
@@ -228,8 +231,8 @@ function luxTile({ entity, name, rgbJs, onJs, stJs, infoJs, infoText, tap, compa
         { "font-weight": "600" }, { "line-height": "1.25" }, { "white-space": "normal" }, { overflow: "hidden" },
         { display: "-webkit-box" }, { "-webkit-line-clamp": "2" }, { "-webkit-box-orient": "vertical" }, { "max-width": "100%" }],
       custom_fields: {
-        st: [{ "justify-self": "start" }, { "font-size": z.st }, { "font-weight": z.st_w }, { "line-height": "1.2" },
-          { "margin-top": compact ? "0" : "4px" }, { "white-space": "nowrap" }, { overflow: "hidden" }, { "text-overflow": "ellipsis" },
+        st: [{ "justify-self": row ? "end" : "start" }, { "font-size": z.st }, { "font-weight": z.st_w }, { "line-height": "1.2" },
+          { "margin-top": compact || row ? "0" : "4px" }, { "white-space": "nowrap" }, { overflow: "hidden" }, { "text-overflow": "ellipsis" },
           { "max-width": "100%" },
           { color: `[[[ return ${on} ? 'rgb(' + (${rgbJs}) + ')' : 'var(--primary-text-color)'; ]]]` }],
         info: [{ "justify-self": "start" }, { "font-size": "12px" }, { color: "var(--secondary-text-color)" }, { "white-space": "nowrap" },
@@ -317,19 +320,44 @@ function sensorTile(key, entity, name, l) {
 
 // Hub scenes and rules are named "<hub title> <name>" / "<hub title> <Rule>: <name>" (the word before the colon
 // is the translated "Rule").
+// "Rule: Damage prevention" and "(dev) Rule: Damage prevention" read "Damage prevention" and "(dev) Damage prevention".
+function stripRuleWord(n) {
+  return n.replace(/^((?:\([^)]*\)\s*)?)\p{L}+:\s+/u, "$1");
+}
 function shortName(hass, id, h, isRule) {
   let n = ((hass.states[id] || {}).attributes || {}).friendly_name || id;
   if (h && h.title && n.startsWith(h.title)) n = n.slice(h.title.length);
   n = n.replace(/^[\s,:-]+/, "");
-  if (isRule) n = n.replace(/^\p{L}+:\s+/u, "");
+  if (isRule) n = stripRuleWord(n);
   return n || id;
+}
+
+// When a device was last seen, short and relative: "today 03:00", "yesterday 22:10", "2 days ago", in the language of
+// Home Assistant. Pure and self-contained (it is also pasted into a button-card template; tests/js/run-hub-templates.mjs
+// tests it). `now` is a Date or a timestamp; an unreadable time gives "".
+function relTime(iso, now, language) {
+  const t = new Date(iso), n = new Date(now);
+  if (!iso || Number.isNaN(t.getTime()) || Number.isNaN(n.getTime())) return "";
+  const day = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  const days = Math.round((day(n) - day(t)) / 86400000);
+  const hm = new Intl.DateTimeFormat(language || "en", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(t);
+  const word = new Intl.RelativeTimeFormat(language || "en", { numeric: days <= 1 ? "auto" : "always" }).format(-days, "day");
+  return days <= 1 ? word + " " + hm : word;
+}
+
+// The scene buttons: the home scene first (its name or id has "home", or the word in Swedish and Finnish), the others
+// alphabetically. items: [{ id, name }]; returns the ids.
+const HOME_WORD = /home|\bkoti|\bhem(ma)?\b/i;
+function orderScenes(items, language) {
+  const by = (a, b) => a.name.localeCompare(b.name, language || "en", { sensitivity: "base" });
+  const home = (x) => HOME_WORD.test(x.name) || HOME_WORD.test(x.id);
+  return [...items.filter(home).sort(by), ...items.filter((x) => !home(x)).sort(by)].map((x) => x.id);
 }
 
 const html = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // --- views -------------------------------------------------------------------
 const heading = (text, icon, badges) => ({ type: "heading", heading: text, icon, ...(badges && badges.length ? { badges } : {}) });
-const grid = (cards, columns = 2) => ({ type: "grid", columns, square: false, cards });
 const full = (card) => ({ ...card, grid_options: { columns: "full", rows: "auto" } });
 const AREA_ICON = "mdi:sofa-outline";
 
@@ -437,7 +465,7 @@ function homeView(h, l, lux, hass, advanced) {
   if (h.scenes.length) {
     top.push(heading(T(l, "scenes"), "mdi:palette"));
     const run = (id) => ({ action: "perform-action", perform_action: "scene.turn_on", target: { entity_id: id } });
-    h.scenes.forEach((id) => top.push(sized(lux
+    orderScenes(h.scenes.map((id) => ({ id, name: shortName(hass, id, h) })), l).forEach((id) => top.push(sized(lux
       ? luxButton({ name: shortName(hass, id, h), icon: "mdi:palette", rgb: "171,71,188", tap_action: run(id), entity: id })
       : { type: "tile", entity: id, name: shortName(hass, id, h), tap_action: run(id), hide_state: true }, 6)));
   }
@@ -507,7 +535,7 @@ function sensorsView(h, l, lux) {
     if (!tiles.length) continue;
     sections.push({ type: "grid",
       visibility: [{ condition: "or", conditions: tiles.map(([, id]) => ({ condition: "state", entity: id, state_not: "unavailable" })) }],
-      cards: [heading(area, areaIcon(devices)), grid(tiles.map(([c, id]) => whenAnswers(c, id)), 2)] });
+      cards: [heading(area, areaIcon(devices)), ...tiles.map(([c, id]) => whenAnswers(sized(c, 6), id))] });   // two per row, also on a phone
   }
   if (!sections.length) sections.push({ type: "grid", cards: [{ type: "markdown", content: T(l, "no_sensors") }] });
   return { title: T(l, "sensors"), path: "sensors", type: "sections", max_columns: 3, sections };
@@ -534,11 +562,11 @@ function rulesView(h, l, lux, hass) {
       }
       return found.length ? html(found.slice(0, 2).join(", ") + (found.length > 2 ? ` +${found.length - 2}` : "")) : "";
     };
-    const tiles = h.rules.map((id) => luxTile({ entity: id, name: shortName(hass, id, h, true), infoText: devicesOf(id),
+    const tiles = h.rules.map((id) => luxTile({ row: true, entity: id, name: shortName(hass, id, h, true), infoText: devicesOf(id),
       tap: id.startsWith("switch.") ? { action: "toggle" } : { action: "more-info" },
       rgbJs: "'171,71,188'", onJs: "entity.state === 'on'",
       stJs: `entity.state === 'unavailable' ? ${w}.unavailable : (entity.state === 'on' ? ${w}.on : ${w}.off)` }));
-    cards.push(grid(tiles, 2));
+    cards.push(...tiles.map(full));   // one rule per line: the whole name stays readable
   } else {
     cards.push({ type: "entities", show_header_toggle: false, state_color: true,
       entities: h.rules.map((id) => ({ entity: id, name: shortName(hass, id, h, true) })) });
@@ -623,7 +651,7 @@ function diagnosticsView(h, l, lux, problemReport) {
   return { title: T(l, "diagnostics"), path: "diagnostics", type: "sections", max_columns: 2,
     sections: [
       { type: "grid", cards: [heading(T(l, "problems"), "mdi:alert-circle-outline"), attention,
-        ...(problemReport ? [{ type: "button", name: T(l, "report_problem"), icon: "mdi:email-alert-outline",
+        ...(problemReport ? [{ type: "button", name: T(l, "report_problem"), icon: "mdi:email-fast-outline",
           show_state: false, tap_action: reportAction }] : [])] },
       { type: "grid", cards: [heading(T(l, "devices"), "mdi:format-list-bulleted"), list] }] };
 }
@@ -696,9 +724,10 @@ function luxDiagnosticsView(h, l, problemReport) {
   const devs = h.devices.filter((d) => d.entities.reachable || d.entities.battery_low)
     .map((d) => ({ n: html(d.name), a: html(d.area || T(l, "other")), r: d.entities.reachable || null, b: d.entities.battery_low || null }));
   const update = devs.flatMap((d) => [d.r, d.b]).filter(Boolean);
-  const L = { seen: T(l, "seen"), battery: `${T(l, "battery")} ${T(l, "battery_low")}`, none: T(l, "no_problems") };
+  const L = { battery: `${T(l, "battery")} ${T(l, "battery_low")}`, none: T(l, "no_problems") };
   const common = `${PANEL_JS}
     const D = ${JSON.stringify(devs)}, L = ${JSON.stringify(L)};
+    const relTime = ${relTime.toString()};
     const off = (d) => d.r && (states[d.r] || {}).state === 'off';
     const low = (d) => d.b && (states[d.b] || {}).state === 'on';`;
   const problems = `(() => { ${common} return D.some((d) => off(d) || low(d)); })()`;
@@ -706,7 +735,7 @@ function luxDiagnosticsView(h, l, problemReport) {
     let out = '';
     for (const d of D) {
       if (off(d)) { const t = ((states[d.r] || {}).attributes || {}).last_seen;
-        out += row(RED, '<b>' + d.n + '</b> ' + muted('· ' + d.a + (t ? ' · ' + L.seen + ' ' + when(t) : ''))); }
+        out += row(RED, '<b>' + d.n + '</b> ' + muted('· ' + d.a + (t ? ' · ' + relTime(t, Date.now(), '${l}') : ''))); }
       if (low(d)) out += row(AMBER, '<b>' + d.n + '</b> ' + muted('· ' + d.a + ' · ' + L.battery));
     }
     return out || row(GREEN, L.none);`;
@@ -721,7 +750,7 @@ function luxDiagnosticsView(h, l, problemReport) {
     sections: [
       { type: "grid", cards: [heading(T(l, "problems"), "mdi:alert-circle-outline"),
         luxPanel({ entity: update[0], update, htmlJs: attention, rgbJs: `${problems} ? '239,83,80' : '102,187,106'` }),
-        ...(problemReport ? [luxButton({ name: T(l, "report_problem"), icon: "mdi:email-alert-outline", rgb: "255,179,0",
+        ...(problemReport ? [luxButton({ name: T(l, "report_problem"), desc: T(l, "report_problem_d"), icon: "mdi:email-fast-outline", rgb: "129,199,132",
           tap_action: reportAction })] : [])] },
       { type: "grid", cards: [heading(T(l, "devices"), "mdi:format-list-bulleted"),
         luxPanel({ entity: update[0], update, htmlJs: list, rgbJs: "'144,164,174'" })] }] };
