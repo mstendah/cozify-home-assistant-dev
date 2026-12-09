@@ -404,6 +404,25 @@ class Store:
             " SUM(CASE WHEN cost IS NULL AND kwh >= 0.05 THEN 1 ELSE 0 END) AS missing"
             " FROM usage WHERE day>=? GROUP BY name", (day,))}
 
+    @_locked
+    def unexplained_since(self, day: str, names: set[str]) -> float:
+        """kWh that neither the named appliances nor the always-on load explain, summed day by day.
+
+        Each day is clamped at zero before the days are added: a day on which the appliances add up to more than
+        the meter (estimates from history, a day without a stored total) must not eat the unexplained energy of
+        the other days of the period.
+        """
+        days: dict[str, dict[str, float]] = {}
+        for r in self.db.execute("SELECT day, name, kwh FROM usage WHERE day>=?", (day,)):
+            d = days.setdefault(r["day"], {"total": 0.0, "base": 0.0, "known": 0.0})
+            if r["name"] == "__total__":
+                d["total"] += r["kwh"] or 0.0
+            elif r["name"] == "__base__":
+                d["base"] += r["kwh"] or 0.0
+            elif r["name"] in names:
+                d["known"] += r["kwh"] or 0.0
+        return sum(max(0.0, d["total"] - d["base"] - d["known"]) for d in days.values())
+
     # --- personal signatures -------------------------------------------
     @_locked
     def learn(self, sid: str, name: str, category: str, c: Cycle) -> str:

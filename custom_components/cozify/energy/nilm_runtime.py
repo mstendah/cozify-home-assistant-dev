@@ -902,7 +902,11 @@ class NilmRuntime:
                             for n, (k, c) in got.items() if k >= 0.05), key=lambda r: -r["kwh"])
             rows = [r for r in every if r["name"] in have]
             known = sum(r["kwh"] for r in rows)
-            out[key] = {"total_kwh": round(max(total, known), 1), "base_kwh": round(base, 1), "appliances": rows[:20]}
+            # the unexplained part is summed day by day (see the store), so a day with more appliance energy than
+            # meter energy cannot make "not identified" smaller than the days that did have some
+            unknown = self.store.unexplained_since(since.isoformat(), have)
+            out[key] = {"total_kwh": round(max(total, known + base + unknown), 1), "base_kwh": round(base, 1),
+                        "unknown_kwh": round(unknown, 1), "appliances": rows[:20]}
             self.period_rows[key] = {r["name"]: r for r in every}     # every appliance, for its own details
         return out
 
