@@ -67,7 +67,7 @@ const STR = {
     q_other: "Something else? Write its name", q_save: "Save name", q_later: "Ask me later", q_never: "Never ask about this",
     q_done: "All caught up. New events show up here when something unknown starts.", q_phase1: "one phase", q_phaseN: "{0} phases",
     set_features: "Features", set_on: "On", set_off: "Off", set_learn: "Use for learning", set_learn_d: "Learn the appliances from this meter.",
-    set_show: "Show in dashboard", set_show_d: "Gives this meter its own tab in the Cozify Energy dashboard.", set_hidden: "Hidden meters",
+    set_show: "Show in dashboard", set_show_d: "Gives this meter its own tab in the Cozify Energy dashboard.", set_hidden: "Hidden meters", set_unnamed: "Unnamed meter",
     set_rooms: "Rooms", set_rooms_d: "Which devices are in which room", choose_rooms: "Choose rooms",
     q_else: "Something else…", hints_n: "Hints ({0})",
     settings: "Settings", set_more: "More",
@@ -126,7 +126,7 @@ const STR = {
     q_other: "Något annat? Skriv namnet", q_save: "Spara namn", q_later: "Fråga senare", q_never: "Fråga aldrig om detta",
     q_done: "Allt är besvarat. Nya händelser visas här när något okänt startar.", q_phase1: "en fas", q_phaseN: "{0} faser",
     set_features: "Funktioner", set_on: "På", set_off: "Av", set_learn: "Använd för inlärning", set_learn_d: "Lär sig apparaterna från den här mätaren.",
-    set_show: "Visa på dashboarden", set_show_d: "Ger mätaren en egen flik i dashboarden Cozify Energy.", set_hidden: "Dolda mätare",
+    set_show: "Visa på dashboarden", set_show_d: "Ger mätaren en egen flik i dashboarden Cozify Energy.", set_hidden: "Dolda mätare", set_unnamed: "Namnlös mätare",
     set_rooms: "Rum", set_rooms_d: "Vilka enheter som finns i vilket rum", choose_rooms: "Välj rum",
     q_else: "Något annat…", hints_n: "Ledtrådar ({0})",
     settings: "Inställningar", set_more: "Mer",
@@ -187,7 +187,7 @@ const STR = {
     q_done: "Kaikkeen on vastattu. Uudet tapahtumat näkyvät tässä, kun jotain tuntematonta käynnistyy.", q_phase1: "yksi vaihe",
     q_phaseN: "{0} vaihetta",
     set_features: "Toiminnot", set_on: "Päällä", set_off: "Pois", set_learn: "Käytä oppimiseen", set_learn_d: "Opettele laitteet tästä mittarista.",
-    set_show: "Näytä kojelaudalla", set_show_d: "Antaa mittarille oman välilehden Cozify Energy -kojelaudalla.", set_hidden: "Piilotetut mittarit",
+    set_show: "Näytä kojelaudalla", set_show_d: "Antaa mittarille oman välilehden Cozify Energy -kojelaudalla.", set_hidden: "Piilotetut mittarit", set_unnamed: "Nimetön mittari",
     set_rooms: "Huoneet", set_rooms_d: "Mitkä laitteet ovat missäkin huoneessa", choose_rooms: "Valitse huoneet",
     q_else: "Jokin muu…", hints_n: "Vihjeet ({0})",
     settings: "Asetukset", set_more: "Lisää",
@@ -885,7 +885,8 @@ function hiddenCards(l, lux) {
       ["nilm_learning", "set_learn", "mdi:brain", "186,104,200"]].forEach(([k, label, icon, rgb]) => {
       const ent = (h.entities || {})[k];
       if (!ent) return;
-      const name = `${h.title}: ${T(l, label)}`;
+      const title = String(h.title || "").replace(/[?\s]/g, "") ? h.title : T(l, "set_unnamed");
+      const name = `${title}: ${T(l, label)}`;
       cards.push(lux ? luxButton({ entity: ent, icon, rgb, nameJs: `${JSON.stringify(name + ": ")} + (entity.state === 'on' ? '${on}' : '${off}')`, tap_action: { action: "toggle" } })
         : { type: "button", entity: ent, name, icon, show_state: true, tap_action: { action: "toggle" } });
     });
