@@ -967,6 +967,11 @@ class CozifyEnergyDashboardStrategy extends HTMLElement {
     const picked = meters.find((x) => x.entry_id === config.entry_id);
     // A device marked as a test device is not shown (it can still be picked by its entry).
     if (meters.some((x) => !x.test)) meters = meters.filter((x) => !x.test);
+    // Two meters can share a title (the same Cozify HAN twice): number them so that their tabs can be told apart.
+    const seen = {};
+    meters.forEach((x) => { seen[x.title] = (seen[x.title] || 0) + 1; });
+    const nth = {};
+    meters.forEach((x) => { if (seen[x.title] > 1) { nth[x.title] = (nth[x.title] || 0) + 1; if (nth[x.title] > 1) x.title = `${x.title} (${nth[x.title]})`; } });
     if (picked || meters.length === 1) {
       const m = picked || meters[0];
       return { title: meters.length > 1 ? m.title : TITLE, views: build(m) };

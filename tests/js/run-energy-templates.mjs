@@ -201,6 +201,13 @@ const shortApplianceName = (() => {
     if (!q.includes(t.q_later) || !q.includes(t.q_never)) failures.push(`${language}: Ask me later / Never ask are not visible`);
   }
 }
+// Two meters with the same title get numbered tabs.
+{
+  const same = [meterOf({ entry_id: "e1", title: "Meter" }), meterOf({ entry_id: "e2", title: "Meter" }), meterOf({ entry_id: "e3", title: "Meter" })];
+  const out = await strategy.generate({ advanced: false, luxury: false, language: "en" }, hassOf("en", same));
+  const titles = out.views.filter((v) => !v.subview).map((v) => v.title).join("|");
+  if (titles !== "Meter|Meter (2)|Meter (3)") failures.push(`same titles: ${titles}`);
+}
 // Several meters (a main meter and a group circuit): every navigate action must open a view that exists (the
 // paths carry a per-meter prefix).
 for (const luxury of [true, false]) {
