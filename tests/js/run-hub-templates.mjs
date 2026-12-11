@@ -174,6 +174,12 @@ luxury = true;
   eq(stripRuleWord("Rule: Damage prevention"), "Damage prevention", "rule word");
   eq(stripRuleWord("(dev) Rule: Damage prevention off by power current"), "(dev) Damage prevention off by power current", "rule word after (dev)");
   eq(stripRuleWord("Damage prevention"), "Damage prevention", "rule without the word");
+  {
+    const { shortName } = new Function(`${fn("stripRuleWord")}\n${fn("shortName")}\nreturn { shortName };`)();
+    const hass = { states: { "switch.r": { attributes: { friendly_name: "Cozify Hub Home, Mikael (dev) Rule: Fridge too warm" } } } };
+    eq(shortName(hass, "switch.r", { title: "Cozify Hub Home, Mikael (dev)" }, true), "Fridge too warm", "rule name, hub name stripped");
+    eq(shortName(hass, "switch.r", { title: "Cozify Hub Upstairs, Mikael" }, true), "(dev) Fridge too warm", "rule name after the entry was renamed");
+  }
 }
 const STRINGS = (() => { const at = source.indexOf("const STR = {"); return new Function(source.slice(at, source.indexOf("\n};\n", at) + 3) + "\nreturn STR;")(); })();
 // One Report a problem look in Diagnostics and Settings; one rule per line; two sensor tiles per row.

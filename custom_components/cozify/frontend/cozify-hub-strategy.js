@@ -326,9 +326,15 @@ function stripRuleWord(n) {
 }
 function shortName(hass, id, h, isRule) {
   let n = ((hass.states[id] || {}).attributes || {}).friendly_name || id;
-  if (h && h.title && n.startsWith(h.title)) n = n.slice(h.title.length);
+  const stripped = !!(h && h.title && n.startsWith(h.title));
+  if (stripped) n = n.slice(h.title.length);
   n = n.replace(/^[\s,:-]+/, "");
-  if (isRule) n = stripRuleWord(n);
+  if (isRule) {
+    // The entry can have been renamed since the entities were named: then the hub's old name is still in front.
+    // Cut everything before the "Rule:" word (keeping a "(dev)" in front of it).
+    if (!stripped) n = n.replace(/^.*?((?:\([^)]*\)\s*)?)\p{L}+:\s+/u, "$1");
+    else n = stripRuleWord(n);
+  }
   return n || id;
 }
 
