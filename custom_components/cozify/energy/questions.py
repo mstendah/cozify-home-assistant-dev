@@ -154,7 +154,7 @@ async def async_answer(hass: HomeAssistant, question: dict[str, Any], key: str) 
 
 
 async def _on_action(hass: HomeAssistant, event: Event) -> None:
-    parts = str(event.data.get("action", "")).split("_")
+    parts = str(event.data.get("action", "")).split("_", 2)       # not_sure has an underscore
     if len(parts) != 3 or parts[0] != PREFIX:
         return
     question = _state(hass)["pending"].get(parts[1])

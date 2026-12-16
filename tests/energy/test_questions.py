@@ -131,3 +131,14 @@ async def test_the_repair_answers_same_and_not_sure(hass, mock_meter, tmp_path):
     flow.hass = hass
     assert (await flow.async_step_same())["type"] == "create_entry"
     assert "Coffee machine" in rt.metered_appliances()
+
+
+async def test_the_not_sure_button_has_an_underscore_of_its_own_and_still_works(hass, mock_meter, tmp_path):
+    calls = _phone(hass)
+    entry, rt = await _asked(hass, mock_meter, tmp_path, {"ask_phone": "notify.mobile_app_test_phone"})
+    not_sure = next(a["action"] for a in calls[0].data["data"]["actions"] if a["title"] == "Not sure")
+    assert not_sure.endswith("_not_sure")
+    hass.bus.async_fire(questions.ACTION_EVENT, {"action": not_sure})
+    await hass.async_block_till_done()
+    assert not rt._same.get(("Kaffemaskinen", "Coffee machine")) and not rt.store.not_same()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"same_{entry.entry_id}_kaffemaskinen") is None
