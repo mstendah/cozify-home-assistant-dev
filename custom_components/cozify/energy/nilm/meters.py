@@ -23,7 +23,8 @@ CAL_MIN_OBS = 12            # observations before an estimating device (a heat p
 CAL_RANGE = (0.4, 2.5)      # ... and how far off its own figure may be
 SHARE_MIN_OBS = 6           # minute observations (about three on/off changes) before a device is subtracted
 MATCH_WINDOW_S = 45.0       # a device change this close to a cycle start names it
-CHANGING_WINDOW_S = 60.0    # cycles starting this close to a subtracted device's change are masked
+CHANGING_WINDOW_S = 60.0    # cycles starting this close to a subtracted device's change are masked ...
+CHANGING_SIZE = (0.5, 1.5)  # ... when the step is about as big as that change (this share of it, up to this much)
 MIRROR_MIN_W = 150.0        # a sensor matching the meter itself above this ...
 MIRROR_TOL = (25.0, 0.03)   # ... within max(25 W, 3 %) ...
 MIRROR_HITS = 3             # ... for this many minutes (and mostly so) is the meter itself
@@ -419,11 +420,21 @@ class Meters:
             m.wh, m.cost = 0.0, 0.0
             m.runs, m.run_start, m.run_end, m.run_wh = 0, 0.0, 0.0, 0.0
 
-    def changing(self, ts: float, window: float = CHANGING_WINDOW_S) -> str | None:
-        """Name of a subtracted device that changed power close to ts (its sensor may lag)."""
+    def changing(self, ts: float, window: float = CHANGING_WINDOW_S, step_w: float | None = None) -> str | None:
+        """Name of a subtracted device that changed power close to ts (its sensor may lag).
+
+        With the size of the step given, the change must be about as big: a charger that moved
+        by 0.8 kW does not explain a step of 1.4 kW that a plug in front of the coffee machine
+        measured. A device that stopped reporting while it drew power (no size) always counts.
+        """
+        lo, hi = CHANGING_SIZE
         for m in self.subtracted():
-            if any(abs(ts - t) <= window for t, _ in list(m.changes)):
-                return m.name
+            for t, d in list(m.changes):
+                if abs(ts - t) > window:
+                    continue
+                size = abs(d) * m.scale()
+                if step_w is None or not size or lo * size <= abs(step_w) <= hi * size:
+                    return m.name
         return None
 
     def mark(self, entity_id: str, ts: float) -> None:

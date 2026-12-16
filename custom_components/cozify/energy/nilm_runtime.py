@@ -268,13 +268,13 @@ class NilmRuntime:
         self._skipped: set[int] = set()   # events the user skipped for now
 
     # --- masking of loads we already know (e.g. EV chargers) --------------
-    def _masked(self, ts: float) -> bool | str:
+    def _masked(self, ts: float, step_w: float | None = None) -> bool | str:
         if self._mask_open and min(self._mask_open.values()) <= ts:
             return True
         if any(a <= ts <= b for a, b in self._mask_spans[-200:]):
             return True
         # a subtracted device (e.g. an EV charger) changed power: its sensor may lag the meter
-        return self.meters.changing(ts) or False
+        return self.meters.changing(ts, step_w=step_w) or False
 
     @staticmethod
     def _metered(meters: Meters, cyc) -> str | list[tuple[str, list[float]]] | None:
@@ -2124,7 +2124,7 @@ class NilmRuntime:
 
     def _history_engine(self, spans):
         engine = NilmEngine(self.store, library=self.engine.library,
-                            mask_pred=lambda ts: any(a <= ts <= b for a, b in spans),
+                            mask_pred=lambda ts, _w=None: any(a <= ts <= b for a, b in spans),
                             model=self.engine.model)
         engine.skip_existing = True
         # The measured devices as they were then, from their own recorded power (see _replay_chunk).

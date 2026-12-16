@@ -53,7 +53,7 @@ class NilmEngine:
         self.open: list[Event] = []
         self.offs: list[Event] = []         # recent off-steps that undid nothing by themselves
         self.model = model
-        self.mask_pred = mask_pred          # callable(ts) -> bool, true while a known load runs (EV)
+        self.mask_pred = mask_pred          # callable(ts, step_w) -> bool, true while a known load runs (EV)
         self.local_hour = None              # callable(timestamp) -> hour of the day where the home is
         self.last_end: dict[str, float] = {}    # when each named appliance last ended a cycle
         self.judge = None                   # callable(signature, cycle) -> None (fine), "new" or "masked"
@@ -134,7 +134,7 @@ class NilmEngine:
         if self.skip_existing and self.store.has_cycle_near(cyc.start):
             self.skipped += 1
             return None
-        masked = self.mask_pred(cyc.start) if self.mask_pred else None
+        masked = self.mask_pred(cyc.start, cyc.total_w) if self.mask_pred else None
         if masked:
             # EV charging or a metered device changing: handled elsewhere
             name = masked if isinstance(masked, str) else "masked"

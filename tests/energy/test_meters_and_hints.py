@@ -416,6 +416,30 @@ def test_an_idle_plug_that_drops_off_the_network_masks_nothing():
     assert [t for t, _ in m.meters["sensor.battery"].changes] == [200, 300.0]
 
 
+def _charger(m, eid="sensor.charger", name="Charger"):
+    m.add(eid, name, sxx=1000.0, sxy=[0.0, 1000.0, 0.0], n=12, role="charger")   # phase shares known: subtracted
+    return m.meters[eid]
+
+
+def test_a_step_is_masked_by_a_change_of_about_its_own_size_only():
+    m = Meters()
+    _charger(m)
+    m.set_value("sensor.charger", 1000.0, 0.0)
+    m.set_value("sensor.charger", 1010.0, 800.0)             # the charger moved by 0.8 kW
+    assert m.changing(1030.0) == "Charger"                   # any step masked (the old rule, no size given)
+    assert m.changing(1030.0, step_w=1400.0) is None         # a 1.4 kW step is not the charger's
+    assert m.changing(1030.0, step_w=700.0) == "Charger"     # a step about its size is
+    assert m.changing(1100.0, step_w=700.0) is None          # and only close in time
+
+
+def test_a_charger_that_dropped_out_while_drawing_masks_a_step_of_any_size():
+    m = Meters()
+    _charger(m)
+    m.set_value("sensor.charger", 1000.0, 3000.0)
+    m.mark("sensor.charger", 2000.0)                         # stopped reporting at 3 kW: its change has no size
+    assert m.changing(2020.0, step_w=1400.0) == "Charger"
+
+
 # --- 1.21.6: indoor units of one heat pump report the outdoor unit's power ---------------------
 
 def _split(m, levels, names=("sensor.a_current_power", "sensor.b_current_power", "sensor.c_current_power"), other=None):

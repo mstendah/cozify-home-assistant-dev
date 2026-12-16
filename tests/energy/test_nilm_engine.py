@@ -73,7 +73,7 @@ def test_unknown_cycle_is_learned_after_user_label(eng):
 
 
 def test_mask_predicate_hides_known_loads(tmp_path):
-    e = NilmEngine(Store(tmp_path / "m.db"), mask_pred=lambda ts: True)
+    e = NilmEngine(Store(tmp_path / "m.db"), mask_pred=lambda ts, w=None: True)
     res = run(e, [(300, (200, 100, 100)), (900, (200, 100, 3700)), (300, (200, 100, 100))])
     assert res[0].label == "masked"
     assert e.store.count("new") == 0
