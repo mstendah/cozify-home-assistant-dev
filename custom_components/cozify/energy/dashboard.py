@@ -19,12 +19,14 @@ from homeassistant.helpers import entity_registry as er
 
 from ..web import async_serve
 from .const import DOMAIN, SOURCE
+from .household import HAVE, HEATING, HEATINGS, KINDS, MODELS
 from .household import answered as household_answered
 from .naming import runtime_of
 from .report import PROBLEM_REPORT
 
 JS_FILE = "cozify-energy-strategy.js"
 WS_TYPE = f"{DOMAIN}/energy_dashboard"
+WS_SAVE = f"{DOMAIN}/energy_settings_save"
 _DONE = f"{DOMAIN}_energy_dashboard_ready"
 
 
@@ -34,6 +36,7 @@ async def async_setup_dashboard(hass: HomeAssistant) -> None:
         return
     hass.data[_DONE] = True
     websocket_api.async_register_command(hass, ws_dashboard)
+    websocket_api.async_register_command(hass, ws_save)
     await hass.async_add_executor_job(_seed_names)      # read the file off the event loop
     await async_serve(hass, JS_FILE)
 
@@ -49,6 +52,28 @@ def _seed_names() -> list[dict]:
 
 
 _SEED: list[dict] | None = None
+
+
+def household_of(options) -> dict:
+    """The answers of the household questions as the dashboard's settings card shows them."""
+    return {"heating": options.get(HEATING), "have": list(options.get(HAVE) or []),
+            "models": dict(options.get(MODELS) or {})}
+
+
+_HOUSEHOLD = vol.Schema({
+    vol.Optional("heating"): vol.Any(None, vol.In(HEATINGS)),
+    vol.Optional("have", default=list): [vol.In(KINDS)],
+    vol.Optional("models", default=dict): {vol.In(KINDS): vol.All(str, vol.Length(max=80))},
+}, extra=vol.REMOVE_EXTRA)
+
+
+def household_changes(values: dict) -> dict:
+    """The household answers as options, checked the same way as the Configure steps: only the known heating
+    kinds and appliances, a model only for what the home has, none of it longer than a model name."""
+    clean = _HOUSEHOLD(values)
+    have = list(dict.fromkeys(clean["have"]))
+    models = {k: v.strip() for k, v in clean["models"].items() if k in have and v.strip()}
+    return {HEATING: clean.get("heating"), HAVE: have, MODELS: models}
 
 
 def meters(hass: HomeAssistant) -> list[dict]:
@@ -89,6 +114,8 @@ def meters(hass: HomeAssistant) -> list[dict]:
             "test": bool(options.get("test_device")),
             "report": PROBLEM_REPORT,
             "setup": bool(options.get("setup_done") or options.get("test_device") or household_answered(options)),
+            "household": household_of(options),
+            "choices": {"heating": HEATINGS, "kinds": KINDS},
             # the house meter's own sensors, for the charts: total power (or the phases) and the price
             "meter": {"power": list(meter.power) if meter else [], "total": meter.total if meter else None,
                       "price": meter.price if meter else None},
@@ -124,3 +151,29 @@ def hidden_meters(hass: HomeAssistant) -> list[dict]:
 @websocket_api.websocket_command({vol.Required("type"): WS_TYPE})
 def ws_dashboard(hass, connection, msg) -> None:
     connection.send_result(msg["id"], {"meters": meters(hass), "hidden": hidden_meters(hass)})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({
+    vol.Required("type"): WS_SAVE,
+    vol.Required("entry_id"): str,
+    vol.Required("section"): vol.In(["household"]),
+    vol.Required("values"): dict,
+})
+@callback
+def ws_save(hass, connection, msg) -> None:
+    """Save one group of settings from the dashboard's Settings tab: what Configure saves, by the same rules.
+    The entry reloads as it does after Configure."""
+    from .learning import get
+
+    learning = get(hass, msg["entry_id"])
+    if learning is None:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "No such meter")
+        return
+    try:
+        changes = household_changes(msg["values"])
+    except vol.Invalid as err:
+        connection.send_error(msg["id"], websocket_api.ERR_INVALID_FORMAT, str(err))
+        return
+    hass.config_entries.async_update_entry(learning.host, options=learning.host_options(changes))
+    connection.send_result(msg["id"], {"saved": True})

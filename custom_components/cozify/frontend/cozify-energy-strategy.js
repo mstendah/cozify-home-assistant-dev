@@ -53,6 +53,7 @@ const STR = {
     u_part_morning: "mostly in the morning", u_part_day: "mostly in the daytime", u_part_evening: "mostly in the evening",
     u_last: "Latest starts", u_none: "Not enough runs yet to describe how it is used.", u_min: "min", u_h: "h",
     u_use: "Consumption", setup_hint: "Get started: three questions about your home",
+    hh_title: "Your household", hh_sub: "A few answers help the learning. Leave out what does not apply.", hh_heating: "How the home is heated", hh_have: "What the home has", hh_model: "Brand and model (optional)", hh_save: "Save", hh_saved: "Saved. Reload the page to see it applied.", hh_error: "Could not save. Only an administrator can change settings.", heat_district: "District heating", heat_electric: "Direct electric heating", heat_heat_pump: "Heat pump", heat_other: "Other (wood, oil, gas)", kind_ev: "Electric car", kind_sauna: "Electric sauna", kind_air_heat_pump: "Air heat pump", kind_water_heater: "Electric water heater", kind_floor_heating: "Electric floor heating", kind_car_heater: "Car heater", kind_dishwasher: "Dishwasher", kind_washer: "Washing machine", kind_dryer: "Tumble dryer",
     d_tap: "Tap an appliance for its consumption and cost.", d_now: "Now", d_today: "Today", d_week: "7 days",
     d_month: "This month", d_measured: "Measured by the device itself", d_derived: "Seen in its own temperature",
     d_named: "Named by you", d_guess: "A guess: confirm it if it is right", flow_base: "Always on",
@@ -112,7 +113,8 @@ const STR = {
     u_part_night: "mest på natten", u_part_morning: "mest på morgonen", u_part_day: "mest på dagen",
     u_part_evening: "mest på kvällen", u_last: "Senaste starter",
     u_none: "För få körningar ännu för att beskriva hur den används.", u_min: "min", u_h: "h", u_use: "Förbrukning",
-    setup_hint: "Kom igång: tre frågor om ditt hem", d_tap: "Tryck på en apparat för att se förbrukning och kostnad.", d_now: "Nu",
+    setup_hint: "Kom igång: tre frågor om ditt hem",
+    hh_title: "Ditt hushåll", hh_sub: "Några svar hjälper inlärningen. Hoppa över det som inte gäller.", hh_heating: "Hur hemmet värms upp", hh_have: "Vad hemmet har", hh_model: "Märke och modell (valfritt)", hh_save: "Spara", hh_saved: "Sparat. Ladda om sidan för att se det.", hh_error: "Det gick inte att spara. Bara en administratör kan ändra inställningar.", heat_district: "Fjärrvärme", heat_electric: "Direkt eluppvärmning", heat_heat_pump: "Värmepump", heat_other: "Annat (ved, olja, gas)", kind_ev: "Elbil", kind_sauna: "Elbastu", kind_air_heat_pump: "Luftvärmepump", kind_water_heater: "Elvattenberedare", kind_floor_heating: "Elgolvvärme", kind_car_heater: "Motorvärmare", kind_dishwasher: "Diskmaskin", kind_washer: "Tvättmaskin", kind_dryer: "Torktumlare", d_tap: "Tryck på en apparat för att se förbrukning och kostnad.", d_now: "Nu",
     d_today: "I dag", d_week: "7 dagar", d_month: "Den här månaden", d_measured: "Mäts av enheten själv",
     d_derived: "Syns i sin egen temperatur", d_named: "Namngiven av dig", d_guess: "En gissning: bekräfta om den stämmer",
     flow_base: "Alltid på", period_title: "Senaste 7 dagarna och den här månaden", p_week: "7 dagar", p_month: "Månad",
@@ -171,7 +173,8 @@ const STR = {
     u_motor: "siinä on moottori tai kompressori", u_part_night: "enimmäkseen yöllä", u_part_morning: "enimmäkseen aamulla",
     u_part_day: "enimmäkseen päivällä", u_part_evening: "enimmäkseen illalla", u_last: "Viimeisimmät käynnistykset",
     u_none: "Käyttökertoja on vielä liian vähän käytön kuvaamiseen.", u_min: "min", u_h: "h", u_use: "Kulutus",
-    setup_hint: "Aloita: kolme kysymystä kodistasi", d_tap: "Napauta laitetta nähdäksesi kulutuksen ja kustannuksen.",
+    setup_hint: "Aloita: kolme kysymystä kodistasi",
+    hh_title: "Kotitaloutesi", hh_sub: "Muutama vastaus auttaa oppimista. Jätä pois se, mikä ei koske sinua.", hh_heating: "Miten koti lämmitetään", hh_have: "Mitä kodissa on", hh_model: "Merkki ja malli (valinnainen)", hh_save: "Tallenna", hh_saved: "Tallennettu. Lataa sivu uudelleen nähdäksesi muutoksen.", hh_error: "Tallennus ei onnistunut. Vain ylläpitäjä voi muuttaa asetuksia.", heat_district: "Kaukolämpö", heat_electric: "Suora sähkölämmitys", heat_heat_pump: "Lämpöpumppu", heat_other: "Muu (puu, öljy, kaasu)", kind_ev: "Sähköauto", kind_sauna: "Sähkösauna", kind_air_heat_pump: "Ilmalämpöpumppu", kind_water_heater: "Sähkövaraaja", kind_floor_heating: "Sähkölattialämmitys", kind_car_heater: "Auton lämmitin", kind_dishwasher: "Astianpesukone", kind_washer: "Pyykinpesukone", kind_dryer: "Kuivausrumpu", d_tap: "Napauta laitetta nähdäksesi kulutuksen ja kustannuksen.",
     d_now: "Nyt", d_today: "Tänään", d_week: "7 päivää", d_month: "Tämä kuukausi", d_measured: "Laite mittaa itse",
     d_derived: "Näkyy omassa lämpötilassaan", d_named: "Sinun nimeämäsi", d_guess: "Arvaus: vahvista, jos se on oikein",
     flow_base: "Aina päällä", period_title: "Viimeiset 7 päivää ja tämä kuukausi", p_week: "7 päivää", p_month: "Kuukausi",
@@ -954,12 +957,17 @@ class CozifyEnergyDashboardStrategy extends HTMLElement {
       if (config.advanced) views.push(learningView(m, e, l, lux));
       views.push(settingsView(m, e, l, lux));                // always last
       tabIcons(views);
+      const hh = (collapsed) => ({ type: "custom:cozify-household-card", entry_id: m.entry_id, household: m.household || {},
+        choices: m.choices || {}, collapsed, grid_options: { columns: "full", rows: "auto" } });
       if (!m.setup && views[0].sections) {
-        // The setup guide has not been run: one button at the very top, gone once it has.
-        views[0].sections.unshift({ type: "grid", column_span: 2, cards: [Object.assign(
-          lux ? luxButton({ name: T(l, "setup_hint"), icon: "mdi:rocket-launch-outline", rgb: "255,202,40", tap_action: integrationPage })
-            : { type: "button", name: T(l, "setup_hint"), icon: "mdi:rocket-launch-outline", tap_action: integrationPage },
-          { grid_options: { columns: "full", rows: "auto" } })] });
+        // The setup questions have not been answered: the household card is open at the very top, gone once they are.
+        views[0].sections.unshift({ type: "grid", column_span: 2, cards: [hh(false)] });
+      }
+      const last = views[views.length - 1];
+      if (last.sections && last.sections[0] && m.choices) {
+        // After the features, before "More".
+        const cs = last.sections[0].cards, at = cs.findIndex((c) => c.heading === T(l, "set_more"));
+        cs.splice(at < 0 ? 0 : at, 0, hh(true));
       }
       return views;
     };
@@ -1030,6 +1038,73 @@ class CozifyEnergyStrategyEditor extends HTMLElement {
     this._form.computeLabel = (s) => T(l, `opt_${s.name}`);
   }
 }
+
+// --- the household settings card: the three questions answered inside the dashboard --------------------------
+// Saved over the admin-only websocket command cozify/energy_settings_save (the same checks as Configure).
+const HH_SAVE = `${DOMAIN}/energy_settings_save`;
+const hhEsc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+class CozifyHouseholdCard extends HTMLElement {
+  setConfig(config) {
+    this._config = config;
+    const h = config.household || {};
+    this._s = { heating: h.heating || null, have: new Set(h.have || []), models: { ...(h.models || {}) }, open: !config.collapsed, msg: "" };
+    this._render();
+  }
+  set hass(hass) { this._hass = hass; }
+  getCardSize() { return this._s && this._s.open ? 8 : 1; }
+  _l() { return lang(this._hass); }
+  _render() {
+    if (!this._config) return;
+    const l = this._l(), c = this._config, s = this._s, ch = c.choices || {};
+    const rgb = "255,202,40";
+    const chip = (on, attr, label) => `<div role="button" tabindex="0" ${attr} style="cursor:pointer;padding:9px 14px;border-radius:18px;font-size:14px;` +
+      `border:1px solid rgba(${rgb},${on ? 0.9 : 0.25});background:${on ? `linear-gradient(135deg,rgba(${rgb},0.30),rgba(${rgb},0.08))` : "rgba(255,255,255,0.03)"};` +
+      `box-shadow:${on ? `0 0 12px rgba(${rgb},0.35)` : "none"};color:var(--primary-text-color)">${hhEsc(label)}</div>`;
+    const heat = (ch.heating || []).map((k) => chip(s.heating === k, `data-heat="${hhEsc(k)}"`, T(l, "heat_" + k))).join("");
+    const kinds = (ch.kinds || []).map((k) => chip(s.have.has(k), `data-kind="${hhEsc(k)}"`, T(l, "kind_" + k))).join("");
+    const models = (ch.kinds || []).filter((k) => s.have.has(k)).map((k) =>
+      `<label style="display:block;margin-top:10px;font-size:13px;opacity:.8">${hhEsc(T(l, "kind_" + k))}: ${hhEsc(T(l, "hh_model"))}` +
+      `<input data-model="${hhEsc(k)}" maxlength="80" value="${hhEsc(s.models[k] || "")}" style="display:block;box-sizing:border-box;width:100%;margin-top:4px;` +
+      `padding:10px 12px;border-radius:12px;border:1px solid rgba(${rgb},0.3);background:rgba(255,255,255,0.04);color:var(--primary-text-color);font-size:15px"></label>`).join("");
+    const head = `<div data-toggle role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;cursor:${c.collapsed ? "pointer" : "default"}">` +
+      `<ha-icon icon="mdi:home-heart" style="color:rgb(${rgb});filter:drop-shadow(0 0 6px rgba(${rgb},0.6))"></ha-icon>` +
+      `<div style="flex:1"><div style="font-size:17px;font-weight:500">${hhEsc(T(l, "hh_title"))}</div>` +
+      `<div style="font-size:13px;opacity:.7">${hhEsc(T(l, "hh_sub"))}</div></div>` +
+      (c.collapsed ? `<ha-icon icon="mdi:chevron-${s.open ? "up" : "down"}"></ha-icon>` : "") + `</div>`;
+    const body = s.open ? `<div style="margin-top:16px"><div style="font-size:14px;font-weight:500;margin-bottom:8px">${hhEsc(T(l, "hh_heating"))}</div>` +
+      `<div style="display:flex;flex-wrap:wrap;gap:8px">${heat}</div>` +
+      `<div style="font-size:14px;font-weight:500;margin:16px 0 8px">${hhEsc(T(l, "hh_have"))}</div>` +
+      `<div style="display:flex;flex-wrap:wrap;gap:8px">${kinds}</div>${models}` +
+      `<div style="display:flex;align-items:center;gap:12px;margin-top:18px"><div data-save role="button" tabindex="0" style="cursor:pointer;padding:11px 26px;border-radius:20px;font-weight:500;` +
+      `background:linear-gradient(135deg,rgba(${rgb},0.55),rgba(${rgb},0.2));border:1px solid rgba(${rgb},0.9);box-shadow:0 0 14px rgba(${rgb},0.4);color:var(--primary-text-color)">${hhEsc(T(l, "hh_save"))}</div>` +
+      `<div style="font-size:13px;opacity:.85">${hhEsc(s.msg)}</div></div></div>` : "";
+    this.innerHTML = `<ha-card style="padding:16px;border-radius:18px;border:1px solid rgba(${rgb},0.25);` +
+      `background:linear-gradient(135deg,rgba(${rgb},0.10),rgba(255,255,255,0.02));box-shadow:0 0 18px rgba(${rgb},0.12)">${head}${body}</ha-card>`;
+    this._wire();
+  }
+  _wire() {
+    const s = this._s, q = (sel) => this.querySelectorAll(sel);
+    const act = (el, fn) => { el.addEventListener("click", fn); el.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); fn(); } }); };
+    q("[data-toggle]").forEach((el) => act(el, () => { if (this._config.collapsed) { s.open = !s.open; this._render(); } }));
+    q("[data-heat]").forEach((el) => act(el, () => { const k = el.getAttribute("data-heat"); s.heating = s.heating === k ? null : k; this._render(); }));
+    q("[data-kind]").forEach((el) => act(el, () => { const k = el.getAttribute("data-kind"); if (s.have.has(k)) s.have.delete(k); else s.have.add(k); this._render(); }));
+    q("[data-model]").forEach((el) => el.addEventListener("input", () => { s.models[el.getAttribute("data-model")] = el.value; }));
+    q("[data-save]").forEach((el) => act(el, () => this._save()));
+  }
+  async _save() {
+    const s = this._s, l = this._l();
+    const models = {};
+    for (const k of s.have) if ((s.models[k] || "").trim()) models[k] = s.models[k].trim();
+    s.msg = "…"; this._render();
+    try {
+      await this._hass.callWS({ type: HH_SAVE, entry_id: this._config.entry_id, section: "household",
+        values: { heating: s.heating, have: [...s.have], models } });
+      s.msg = T(l, "hh_saved");
+    } catch (err) { s.msg = T(l, "hh_error"); }
+    this._render();
+  }
+}
+if (!customElements.get("cozify-household-card")) customElements.define("cozify-household-card", CozifyHouseholdCard);
 
 if (!customElements.get(`ll-strategy-dashboard-${TYPE}`)) {
   customElements.define(`ll-strategy-dashboard-${TYPE}`, CozifyEnergyDashboardStrategy);

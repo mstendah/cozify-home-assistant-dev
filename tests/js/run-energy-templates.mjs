@@ -62,6 +62,8 @@ const meterOf = ({ entry_id = "e1", title = "Koti", learning = true, role = "mai
     : { power: ["sensor.power"], total: "sensor.power", price: "sensor.price" },
   entities, appliances: learning ? ["binary_sensor.energy_fridge", "binary_sensor.energy_sauna"] : [],
   seed_names: [{ sv: "Kylskåp", fi: "Jääkaappi", en: "Fridge" }],
+  household: { heating: "district", have: ["sauna"], models: { sauna: "Maker S-1" } },
+  choices: { heating: ["district", "electric", "heat_pump", "other"], kinds: ["ev", "sauna", "washer"] },
 });
 const hassOf = (language, meters) => ({ language, locale: { language }, states, user: { is_admin: true },
   callWS: async () => ({ meters }) });
@@ -108,6 +110,37 @@ for (const [stored, locale, want] of [["fi", "sv", "sv"], ["sv", "fi", "fi"], ["
   const last = out.views[out.views.length - 1];
   if (last.title !== TEXTS[want].settings) failures.push(`stored ${stored} with Home Assistant in ${locale}: Settings is "${last.title}", expected "${TEXTS[want].settings}"`);
   if (out.views[0].title !== TEXTS[want].appliances) failures.push(`stored ${stored} with Home Assistant in ${locale}: first tab "${out.views[0].title}"`);
+}
+// The household card: open at the top while the setup is open, collapsed on Settings; saves over the admin command.
+{
+  const cards = (v) => (v.sections || []).flatMap((x) => x.cards || []).filter((c) => c.type === "custom:cozify-household-card");
+  for (const setup of [false, true]) {
+    const out = await strategy.generate({ luxury: true, language: "en" }, hassOf("en", [meterOf({ setup })]));
+    const top = cards(out.views[0]), set = cards(out.views[out.views.length - 1]);
+    if (top.length !== (setup ? 0 : 1) || (top[0] && top[0].collapsed)) failures.push(`household card at the top wrong (setup ${setup})`);
+    if (set.length !== 1 || !set[0].collapsed) failures.push(`household card missing or open on Settings (setup ${setup})`);
+    if (/Get started: three questions/.test(allText(out)) ) failures.push("the old Get started button is back");
+  }
+  const Card = registry.get("cozify-household-card");
+  if (!Card) failures.push("cozify-household-card is not defined");
+  else {
+    const calls = [];
+    const card = new Card();
+    card.querySelectorAll = () => [];
+    card.hass = { language: "en", locale: { language: "en" }, callWS: async (msg) => { calls.push(msg); } };
+    card.setConfig({ entry_id: "e1", household: { heating: "district", have: ["sauna"], models: { sauna: " Maker S-1 ", ev: "x" } },
+      choices: { heating: ["district", "electric"], kinds: ["ev", "sauna"] }, collapsed: false });
+    for (const t of ["Your household", "District heating", "Electric sauna", "Brand and model", "Save"]) if (!card.innerHTML.includes(t)) failures.push(`household card lacks "${t}"`);
+    await card._save();
+    const want = JSON.stringify({ type: "cozify/energy_settings_save", entry_id: "e1", section: "household", values: { heating: "district", have: ["sauna"], models: { sauna: "Maker S-1" } } });
+    if (JSON.stringify(calls[0]) !== want) failures.push(`household card saved ${JSON.stringify(calls[0])}`);
+    if (!card.innerHTML.includes("Saved")) failures.push("household card shows no saved message");
+    card.hass = { language: "sv", callWS: async () => { throw new Error("no"); } };
+    await card._save();
+    if (!card.innerHTML.includes("Det gick inte att spara")) failures.push("household card shows no error message");
+    card.setConfig({ entry_id: "e1", household: {}, choices: { heating: ["district"], kinds: ["ev"] }, collapsed: true });
+    if (card.innerHTML.includes("District heating")) failures.push("a collapsed household card shows its body");
+  }
 }
 if (/opt_language|config\.language/.test(source)) failures.push("the strategy still has a dashboard language option");
 if (source.includes('name: "language"')) failures.push("the strategy editor still offers a language");

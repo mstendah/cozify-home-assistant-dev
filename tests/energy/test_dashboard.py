@@ -98,6 +98,62 @@ async def test_websocket_lists_the_entities_by_role(hass, mock_meter, tmp_path, 
     assert meter["appliances"] == []
 
 
+def _save(entry_id, **values):
+    return {"type": f"{DOMAIN}/energy_settings_save", "entry_id": entry_id, "section": "household", "values": values}
+
+
+async def test_the_household_questions_are_saved_from_the_dashboard(hass, mock_meter, tmp_path, hass_ws_client):
+    mock_meter()
+    entry = await _setup(hass, {}, tmp_path)
+    client = await hass_ws_client(hass)
+    await client.send_json({"id": 1, "type": f"{DOMAIN}/energy_dashboard"})
+    meter = (await client.receive_json())["result"]["meters"][0]
+    assert meter["setup"] is False and meter["household"] == {"heating": None, "have": [], "models": {}}
+    assert "district" in meter["choices"]["heating"] and "sauna" in meter["choices"]["kinds"]
+
+    await client.send_json({"id": 2, **_save(entry.entry_id, heating="electric", have=["sauna", "ev", "sauna"],
+                                             models={"sauna": "  Harvia Kivi PI70 ", "washer": "Miele", "ev": " "})})
+    assert (await client.receive_json())["success"]
+    await hass.async_block_till_done()
+    options = entry.options
+    assert options["household_heating"] == "electric" and options["household_appliances"] == ["sauna", "ev"]
+    assert options["household_models"] == {"sauna": "Harvia Kivi PI70"}      # only what the home has, trimmed
+
+    await client.send_json({"id": 3, "type": f"{DOMAIN}/energy_dashboard"})
+    meter = (await client.receive_json())["result"]["meters"][0]
+    assert meter["setup"] is True and meter["household"]["have"] == ["sauna", "ev"]
+
+    await client.send_json({"id": 4, **_save(entry.entry_id, have=[])})        # nothing: heating and models cleared
+    assert (await client.receive_json())["success"]
+    await hass.async_block_till_done()
+    assert "household_heating" not in entry.options and entry.options["household_appliances"] == []
+
+
+async def test_the_household_answers_are_checked_like_configure(hass, mock_meter, tmp_path, hass_ws_client):
+    mock_meter()
+    entry = await _setup(hass, {}, tmp_path)
+    client = await hass_ws_client(hass)
+    for n, values in enumerate([{"heating": "coal"}, {"have": ["toaster"]}, {"models": {"sauna": "x" * 81}}], start=1):
+        await client.send_json({"id": n, **_save(entry.entry_id, **values)})
+        msg = await client.receive_json()
+        assert not msg["success"] and msg["error"]["code"] == "invalid_format"
+    await client.send_json({"id": 9, **_save("no-such-meter", heating="district")})
+    msg = await client.receive_json()
+    assert not msg["success"] and msg["error"]["code"] == "not_found"
+    assert "household_heating" not in entry.options
+
+
+async def test_only_an_administrator_can_save_settings_from_the_dashboard(hass, mock_meter, tmp_path, hass_ws_client,
+                                                                          hass_read_only_access_token):
+    mock_meter()
+    entry = await _setup(hass, {}, tmp_path)
+    client = await hass_ws_client(hass, hass_read_only_access_token)
+    await client.send_json({"id": 1, **_save(entry.entry_id, heating="district")})
+    msg = await client.receive_json()
+    assert not msg["success"] and msg["error"]["code"] == "unauthorized"
+    assert "household_heating" not in entry.options
+
+
 def test_strategy_file_is_shipped():
     from pathlib import Path
 
