@@ -405,6 +405,17 @@ def test_standby_is_not_running_and_a_charger_start_is_not_another_appliance():
     assert m.charger_busy(2030.0) and not m.charger_busy(3000.0)
 
 
+def test_an_idle_plug_that_drops_off_the_network_masks_nothing():
+    m = Meters()
+    m.add("sensor.battery", "Battery plug")
+    m.set_value("sensor.battery", 0, 0.0)                    # idle, then it drops off and returns again and again
+    m.mark("sensor.battery", 100.0)
+    assert not m.meters["sensor.battery"].changes            # nothing was drawing: nothing changed in the house
+    m.set_value("sensor.battery", 200, 1200.0)               # drawing, then it drops off: that is a real gap
+    m.mark("sensor.battery", 300.0)
+    assert [t for t, _ in m.meters["sensor.battery"].changes] == [200, 300.0]
+
+
 # --- 1.21.6: indoor units of one heat pump report the outdoor unit's power ---------------------
 
 def _split(m, levels, names=("sensor.a_current_power", "sensor.b_current_power", "sensor.c_current_power"), other=None):

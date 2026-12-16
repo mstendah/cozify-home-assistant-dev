@@ -427,9 +427,14 @@ class Meters:
         return None
 
     def mark(self, entity_id: str, ts: float) -> None:
-        """The device stopped reporting (unavailable): its power is unknown from now on."""
+        """The device stopped reporting (unavailable): its power is unknown from now on.
+
+        Only a device that was drawing power leaves a gap in the house's steps. A plug that was
+        idle and drops off the network (and comes back) changed nothing, so it must not take the
+        credit for whatever the house did in the next minute.
+        """
         m = self.meters.get(entity_id)
-        if m is not None:
+        if m is not None and m.watts >= MIN_CHANGE_W:
             m.changes.append((ts, 0.0))
 
     def charger_busy(self, ts: float, window: float = LATE_WINDOW_S) -> bool:
