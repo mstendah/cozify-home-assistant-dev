@@ -62,7 +62,7 @@ const STR = {
     settings: "Settings", set_on: "On", set_off: "Off", set_features: "Features", set_more: "More",
     set_advanced: "Advanced view", set_advanced_d: "Shows the Technology and Diagnostics tabs.",
     set_sse: "Live stream", set_sse_d: "Readings arrive at once when the HAN supports it.",
-    set_alarms: "Alarms", al_fuse: "Fuse overload", al_effect: "Effect tariff alarm", al_warning: "warning", al_alarm: "alarm", al_of: "of",
+    set_alarms: "Alarms", al_fuse: "Fuse overload", al_effect: "Demand charge alarm", al_warning: "warning", al_alarm: "alarm", al_of: "of",
     al_warns: "Warns at", al_fuse_d: "of the main fuse. Tap to change.", al_limit: "Limit", al_month: "highest of the month",
     al_own: "your own limit", al_proj: "now heading for",
     set_price: "Price", set_margin: "margin", set_tax: "tax", set_fees: "fees",

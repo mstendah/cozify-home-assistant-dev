@@ -58,8 +58,8 @@ The address can be changed later with **Reconfigure** (⋮ on the entry); discov
 
 | Option | Default | What it does |
 |---|---|---|
-| **Warn at this share of the main fuse (%)** | 90 | The warning level, as a share of the main fuse and of the effect tariff limit (50 to 99). |
-| **Effect tariff alarm limit (kW, 0 = the highest value this month)** | 8 | The line for the effect tariff alarm. With 0 the line is the highest value of this month so far. |
+| **Warn at this share of the main fuse (%)** | 90 | The warning level, as a share of the main fuse and of the demand charge limit (50 to 99). |
+| **Demand charge alarm limit (kW, 0 = the highest value this month)** | 8 | The line for the demand charge alarm. With 0 the line is the highest value of this month so far. |
 | **Number of 15-minute periods in a row (4 = 60 minutes)** | 4 | How many periods the average covers (1 to 8). |
 
 **Appliance learning of this meter**: on or off, the meter's role (main meter, group circuit or the whole connection again), rooms, household and devices that help; see [Appliance learning options](APPLIANCE_LEARNING.md#options).
@@ -94,7 +94,7 @@ is on when it is heading for the limit; the month's highest average is kept over
 
 Every change of level fires the event `cozify_alarm` with `entry_id`, `alarm` (`fuse` or `effect`), `level` and the
 numbers behind it (`phase_a`, `fuse_a`, `percent` for the fuse; `projected_w`, `limit_w`, `window_average_w`,
-`periods` for the effect tariff). Use it as the trigger of an automation to send a notification.
+`periods` for the demand charge). Use it as the trigger of an automation to send a notification.
 
 The limits are also numbers (*Alarm Warning Level*, *Demand Charge Limit*, *Demand Charge Periods*). Like the other
 settings entities (*Update Interval*, the four price extras, *Advanced Dashboard*, *Live Stream*) they are hidden in
