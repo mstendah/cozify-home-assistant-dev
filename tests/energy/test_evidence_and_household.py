@@ -1,6 +1,8 @@
 """1.18.0: the evidence decides before the score, and the household says what the home has."""
 import time
 
+import pytest
+
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
@@ -205,8 +207,10 @@ async def test_a_plug_that_switches_with_a_named_appliance_is_asked_about_and_it
     await hass.async_block_till_done()
     key = f"same_{entry.entry_id}_kaffemaskinen"
     issue = ir.async_get(hass).async_get_issue(DOMAIN, key)
-    assert issue is not None and issue.translation_placeholders == {
-        "device": "Kaffemaskinen", "appliance": "Coffee machine"}
+    assert issue is not None and issue.is_fixable
+    assert issue.translation_placeholders["device"] == "Kaffemaskinen"
+    assert issue.translation_placeholders["appliance"] == "Coffee machine" and "/" in issue.translation_placeholders["when"]
+    assert issue.data == {"entry_id": entry.entry_id, "device": "Kaffemaskinen", "appliance": "Coffee machine"}
     old = rt.store.add_cycle(Cycle(now - 60, now - 40, [0.0, 1465.0, 0.0]), None, 1.0, "Kaffemaskinen", "metered", "auto")
     rt.store.add_usage([("2026-12-05", "Kaffemaskinen", 0.2, 0.01), ("2026-12-05", "Coffee machine", 0.1, None)])
     await rt.async_rename("Kaffemaskinen", "Coffee machine")
@@ -367,3 +371,76 @@ def test_unidentified_energy_is_summed_day_by_day():
     assert store.unexplained_since("2026-01-03", {"Oven"}) == 7.0
     assert store.unexplained_since("2026-01-01", {"Oven"}) == 7.0              # the month is not smaller than the week
     assert store.unexplained_since("2026-01-01", set()) == 18.0         # unknown names are not appliances
+
+
+async def _asked(hass, mock_meter, tmp_path, options=None):
+    mock_meter()
+    entry = await _setup(hass, {"appliance_learning": True, **(options or {})}, tmp_path)
+    rt = entry.runtime_data.nilm
+    rt.engine.label(rt.store.add_cycle(Cycle(1000.0, 1050.0, [0.0, 1490.0, 0.0], [0.0, 0.0, 0.0], 0.0)),
+                    "Coffee machine", "kitchen")
+    rt.meters.add("sensor.plug_power", "Kaffemaskinen")
+    rt.meters.meters["sensor.plug_power"].peak = 1450.0
+    now = time.time()
+    for i in range(2):
+        t = now - 600 + i * 120
+        rt.meters.set_value("sensor.plug_power", t - 5, 0.0)
+        rt.meters.set_value("sensor.plug_power", t + 5, 1440.0)
+        rt._namer(Cycle(t, t + 20, [0.0, 1440.0, 0.0], [0.0, 0.0, 0.0], 0.0))
+    await hass.async_block_till_done()
+    return entry, rt
+
+
+async def test_different_is_remembered_and_not_asked_again(hass, mock_meter, tmp_path):
+    from homeassistant.helpers import issue_registry as ir
+    entry, rt = await _asked(hass, mock_meter, tmp_path)
+    key = f"same_{entry.entry_id}_kaffemaskinen"
+    await rt.async_answer_same("Kaffemaskinen", "Coffee machine", "different")
+    assert ir.async_get(hass).async_get_issue(DOMAIN, key) is None
+    assert ("Kaffemaskinen", "Coffee machine") in rt.store.not_same()
+    now = time.time()
+    for i in range(3):                                      # switching together again does not ask
+        t = now + i * 120
+        rt.meters.set_value("sensor.plug_power", t - 5, 0.0)
+        rt.meters.set_value("sensor.plug_power", t + 5, 1440.0)
+        rt._namer(Cycle(t, t + 20, [0.0, 1440.0, 0.0], [0.0, 0.0, 0.0], 0.0))
+    await hass.async_block_till_done()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, key) is None
+
+
+async def test_not_sure_asks_again_after_more_evidence(hass, mock_meter, tmp_path):
+    from homeassistant.helpers import issue_registry as ir
+    entry, rt = await _asked(hass, mock_meter, tmp_path)
+    key = f"same_{entry.entry_id}_kaffemaskinen"
+    await rt.async_answer_same("Kaffemaskinen", "Coffee machine", "not_sure")
+    assert ir.async_get(hass).async_get_issue(DOMAIN, key) is None and not rt.store.not_same()
+    now = time.time()
+    for i in range(2):
+        t = now + i * 120
+        rt.meters.set_value("sensor.plug_power", t - 5, 0.0)
+        rt.meters.set_value("sensor.plug_power", t + 5, 1440.0)
+        rt._namer(Cycle(t, t + 20, [0.0, 1440.0, 0.0], [0.0, 0.0, 0.0], 0.0))
+    await hass.async_block_till_done()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, key) is not None
+
+
+async def test_same_joins_the_two_and_a_wrong_answer_is_refused(hass, mock_meter, tmp_path):
+    from homeassistant.exceptions import ServiceValidationError
+    entry, rt = await _asked(hass, mock_meter, tmp_path)
+    with pytest.raises(ServiceValidationError):
+        await rt.async_answer_same("Kaffemaskinen", "Coffee machine", "maybe")
+    await hass.services.async_call(DOMAIN, "answer_same_appliance", {
+        "device": "Kaffemaskinen", "appliance": "Coffee machine", "answer": "same"}, blocking=True)
+    assert "Kaffemaskinen" not in rt.metered_appliances() and "Coffee machine" in rt.metered_appliances()
+
+
+async def test_the_repair_offers_the_three_answers_and_applies_one(hass, mock_meter, tmp_path):
+    from custom_components.cozify.repairs import async_create_fix_flow
+    entry, rt = await _asked(hass, mock_meter, tmp_path)
+    data = {"entry_id": entry.entry_id, "device": "Kaffemaskinen", "appliance": "Coffee machine"}
+    flow = await async_create_fix_flow(hass, "same", data)
+    flow.hass = hass
+    menu = await flow.async_step_init()
+    assert menu["menu_options"] == ["same", "different", "not_sure"]
+    done = await flow.async_step_different()
+    assert done["type"] == "create_entry" and ("Kaffemaskinen", "Coffee machine") in rt.store.not_same()

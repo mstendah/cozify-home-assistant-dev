@@ -145,6 +145,9 @@ SERVICE_LABEL = vol.Schema({
     vol.Optional("category", default="other"): str,
 })
 SERVICE_IGNORE = vol.Schema({vol.Required("cycle_id"): vol.Coerce(int), vol.Optional("entry_id"): cv.string})
+SERVICE_ANSWER_SAME = vol.Schema({
+    vol.Required("device"): cv.string, vol.Required("appliance"): cv.string,
+    vol.Required("answer"): vol.In(["same", "different", "not_sure"]), vol.Optional("entry_id"): cv.string})
 SERVICE_HISTORY = vol.Schema({
     vol.Optional("days", default=7): vol.All(vol.Coerce(int), vol.Range(min=1, max=30)),
     vol.Optional("entry_id"): cv.string,
@@ -220,6 +223,8 @@ class NilmRuntime:
         self._meter_names: dict[str, str] = store.meter_names()
         self.period_rows: dict[str, dict] = {}
         self._same: dict[tuple[str, str], int] = {}
+        self._same_at: dict[tuple[str, str], list[float]] = {}      # when they switched together (the evidence)
+        self._not_same: set[tuple[str, str]] = store.not_same()     # the user said: different things
         self._ready = False
         self.engine.judge = self._judge
         self.engine.library.skip = household.absent_seeds(entry.options)
@@ -293,18 +298,48 @@ class NilmRuntime:
             if mine is not None and mine[0].name != name and name in self.metered_appliances() \
                     and not self.metered_appliances()[name].role:
                 pair = (name, mine[0].name)
-                self._same[pair] = self._same.get(pair, 0) + 1
-                if self._same[pair] == SAME_HITS:
-                    self.hass.loop.call_soon_threadsafe(self._ask_same, *pair)
+                if pair not in self._not_same:
+                    self._same[pair] = self._same.get(pair, 0) + 1
+                    self._same_at[pair] = (self._same_at.get(pair, []) + [cyc.start])[-SAME_HITS:]
+                    if self._same[pair] == SAME_HITS:
+                        self.hass.loop.call_soon_threadsafe(self._ask_same, *pair)
             return name
         rule = self.series.get(cycle_bucket(cyc.n_phases, cyc.total_w))
         return rule["name"] if rule and rule["name"] not in self._rejected else None
 
     @callback
     def _ask_same(self, device: str, appliance: str) -> None:
-        ir.async_create_issue(self.hass, DOMAIN, f"same_{self.entry.entry_id}_{slugify(device)}", is_fixable=False,
-                              severity=ir.IssueSeverity.WARNING, translation_key="same_appliance",
-                              translation_placeholders={"device": device, "appliance": appliance})
+        """Ask whether a measured device and an appliance the user named are one (a repair, and the phone)."""
+        from .questions import async_ask_same
+        def clock(ts: float) -> str:
+            return dt_util.as_local(dt_util.utc_from_timestamp(ts)).strftime("%d.%m. %H:%M")
+        when = " / ".join(clock(t) for t in self._same_at.get((device, appliance), []))
+        seen = self.seen.get(appliance)
+        async_ask_same(self.hass, self, device, appliance, when, clock(seen["end"]) if seen else "")
+
+    async def async_answer_same(self, device: str, appliance: str, answer: str) -> None:
+        """The user's answer to "is this device the same as this appliance?": same, different or not_sure."""
+        pair = (device, appliance)
+        issue = f"same_{self.entry.entry_id}_{slugify(device)}"
+        if answer == "same":
+            await self.async_rename(device, appliance)         # the two become one, measured exactly
+        elif answer == "different":
+            self._not_same.add(pair)
+            await self.hass.async_add_executor_job(self.store.add_not_same, device, appliance)
+        elif answer == "not_sure":
+            self._same[pair] = 0                                # asked again after more evidence
+            self._same_at.pop(pair, None)
+        else:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_answer")
+        ir.async_delete_issue(self.hass, DOMAIN, issue)
+
+    async def async_name_event(self, cycle_id: int, name: str) -> None:
+        """The user's answer to "what was this?" from a notification: the same as the label_cycle action."""
+        if await self.hass.async_add_executor_job(self.store.get_cycle, cycle_id) is None:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_cycle",
+                                         translation_placeholders={"cycle_id": str(cycle_id)})
+        await self.hass.async_add_executor_job(self.engine.label, cycle_id, name, guess_category(name))
+        await self.async_appliances_changed()
 
     def _sauna_hot(self, cyc) -> bool | None:
         """Whether the sauna is warm or warming as the cycle ends (None: no sauna temperature, or an old cycle)."""
@@ -1453,6 +1488,9 @@ class NilmRuntime:
             known = res.status in ("auto", "labelled")
             if not self._is_duplicate() and (known or self._announce_unknown(payload)):
                 self.hass.bus.async_fire(EVENT_DETECTED if known else EVENT_UNKNOWN, payload)
+                if not known:
+                    from .questions import async_ask_name
+                    async_ask_name(self.hass, self, payload)
         if results or self._energy_day != dt_util.now().date().isoformat():
             await self.hass.async_add_executor_job(self.refresh_energy)
         if results or _now() - self._stats_at > 60:
@@ -2299,6 +2337,8 @@ def async_register_services(hass: HomeAssistant) -> None:
     look it up at call time and refuse when learning is not on. Each meter learns on its own (cycle ids are
     per meter): `entry_id` names the meter's learning (learning.py, its key); without it, the main meter's.
     """
+    from .questions import async_setup as async_setup_questions
+    async_setup_questions(hass)      # the buttons of the notifications are answered here
     def _runtime(call: ServiceCall) -> NilmRuntime:
         from .learning import ROLE_MAIN, get, roles
 
@@ -2363,6 +2403,12 @@ def async_register_services(hass: HomeAssistant) -> None:
         hass.services.async_register(DOMAIN, "export_signatures", _contribute,
                                      vol.Schema({vol.Optional("entry_id"): cv.string}),
                                      supports_response=SupportsResponse.ONLY)
+    async def _answer_same(call: ServiceCall) -> None:
+        cur = _runtime(call)
+        await cur.async_answer_same(call.data["device"], call.data["appliance"], call.data["answer"])
+
+    if not hass.services.has_service(DOMAIN, "answer_same_appliance"):
+        hass.services.async_register(DOMAIN, "answer_same_appliance", _answer_same, SERVICE_ANSWER_SAME)
     if not hass.services.has_service(DOMAIN, "label_cycle"):
         hass.services.async_register(DOMAIN, "label_cycle", _label, SERVICE_LABEL)
         hass.services.async_register(DOMAIN, "ignore_cycle", _ignore, SERVICE_IGNORE)

@@ -395,13 +395,15 @@
           "appliance_auto_hints": "Käytä talon laitteita automaattisesti (kytkimet, pistorasiat, latauslaitteet, lämpöpumput, lämpötilat)",
           "appliance_exclude_entities": "Pois jätettävät laitteet",
           "ai_task_entity": "Oma tekoälypalvelusi (valinnainen)",
-          "appliance_shared_library": "Käytä jaettua laitekirjastoa (valinnainen)"
+          "appliance_shared_library": "Käytä jaettua laitekirjastoa (valinnainen)",
+          "ask_phone": "Kysy minulta puhelimessa (valinnainen)"
         },
         "data_description": {
           "appliance_auto_hints": "Tehoanturit vähennetään mittarin lukemista, kun niiden vaiheet ovat selvillä, ja ne nimeävät tapahtumat suoraan. Kytkimet, lämpöpumput ja lämpötilan muutokset toimivat vihjeinä ja nimeävät tapahtumat itse, kun ne ovat osuneet samanlaiseen tapahtumaan tarpeeksi usein. Kaikki pysyy paikallisena.",
           "appliance_exclude_entities": "Esimerkiksi toinen koko talon mittari, joka peittäisi kaiken.",
           "ai_task_entity": "Valitse Home Assistantin AI Task, joka auttaa ymmärtämään kuvaamasi laitteet. Palvelulle lähtee vain laitteesta kirjoittamasi teksti (nimi, merkki, malli, teksti), kerran, kun tallennat kuvauksen, ei muuta. Pilvipalvelun kanssa ne lähtevät kodistasi. Jätä tyhjäksi, niin kaikki pysyy paikallisena.",
-          "appliance_shared_library": "Kun tämä on päällä ja Cozify on julkaissut jaetun kirjaston, muiden kotien laitteiden tunnisteiden tiedosto luetaan Cozifyn GitHub-arkistosta noin kerran vuorokaudessa. Kotisi tietoja ei lähetetä, vain tiedosto haetaan. Tietoja käytetään sisäänrakennetun kirjaston jälkeen eikä ne koskaan korvaa sitä. Pois päältä kaikki pysyy paikallisena."
+          "appliance_shared_library": "Kun tämä on päällä ja Cozify on julkaissut jaetun kirjaston, muiden kotien laitteiden tunnisteiden tiedosto luetaan Cozifyn GitHub-arkistosta noin kerran vuorokaudessa. Kotisi tietoja ei lähetetä, vain tiedosto haetaan. Tietoja käytetään sisäänrakennetun kirjaston jälkeen eikä ne koskaan korvaa sitä. Pois päältä kaikki pysyy paikallisena.",
+          "ask_phone": "Valitse puhelimesi ilmoituspalvelu. Laitteita koskevat kysymykset tulevat sinne vastauspainikkeineen: onko pistorasiamittari sama laite ja mikä tuntematon tapahtuma oli. Vain itse valitsemasi laitteiden nimet ja kellonajat lähetetään. Jätä tyhjäksi, jos et halua ilmoituksia."
         }
       },
       "report": {
@@ -1079,6 +1081,9 @@
     },
     "hub_key_expired": {
       "message": "Keskuksen avain on vanhentunut, eikä Cozify-pilvi ole vielä uusinut sitä."
+    },
+    "unknown_answer": {
+      "message": "Valitse yksi vastauksista: same, different, not_sure."
     }
   },
   "issues": {
@@ -1092,7 +1097,20 @@
     },
     "same_appliance": {
       "title": "Onko {device} sama kuin {appliance}?",
-      "description": "Mitattu laite {device} kytkeytyy samaan aikaan ja samalla teholla kuin {appliance}. Jos se on pistorasia tämän laitteen edessä: avaa Cozify Energy -kojelaudan laitesivu, valitse {device}, kirjoita uudeksi nimeksi {appliance} ja paina Nimeä uudelleen. Niistä tulee yksi, tarkasti mitattu. Jos ne ovat eri asioita, ohita tämä."
+      "description": "Mitattu laite {device} kytkeytyi yhtä aikaa laitteen {appliance} kanssa ({when}). {appliance} nähtiin viimeksi {last}. Jos {device} on pistorasiamittari kyseisen laitteen edessä, vastaa Sama laite: ne yhdistyvät yhdeksi, mitattuna tarkasti. Jos ne ovat eri asioita, vastaa Eri laitteet, niin sitä ei kysytä uudelleen.",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Onko {device} sama kuin {appliance}?",
+            "description": "Sama laite yhdistää ne. Eri laitteet muistetaan eikä kysytä uudelleen. En ole varma kysyy uudelleen, kun näyttöä on enemmän.",
+            "menu_options": {
+              "same": "Sama laite",
+              "different": "Eri laitteet",
+              "not_sure": "En ole varma"
+            }
+          }
+        }
+      }
     },
     "remote_not_allowed": {
       "title": "Etäkäyttö ei ole käytettävissä: {hub_name}",
@@ -1121,6 +1139,21 @@
     "meters_without_rooms": {
       "title": "Valitse kunkin mittarin huoneet",
       "description": "Kun mittareita on useita, jokainen seuraa laitteita kaikissa huoneissa: {meters}. Avaa Määritä → Huoneet kullekin mittarille ja valitse oman rakennuksensa huoneet, jotta yhden rakennuksen laite ei vaikuta toisen oppimiseen. Samassa kerroksessa olevat huoneet ehdotetaan."
+    },
+    "name_event": {
+      "title": "Mikä tämä oli?",
+      "description": "{power} kW:n tapahtuma kesti {seconds} s. Valitse paras arvaus tai Muu nimetäksesi sen itse.",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Mikä tämä oli?",
+            "description": "{power} kW:n tapahtuma kesti {seconds} s. Valitse paras arvaus tai Muu nimetäksesi sen itse.",
+            "menu_options": {
+              "other": "Muu"
+            }
+          }
+        }
+      }
     }
   },
   "selector": {
@@ -1201,6 +1234,13 @@
       "options": {
         "on": "Päällä",
         "off": "Pois"
+      }
+    },
+    "same_answer": {
+      "options": {
+        "same": "Sama laite",
+        "different": "Eri laitteet",
+        "not_sure": "En ole varma"
       }
     }
   },

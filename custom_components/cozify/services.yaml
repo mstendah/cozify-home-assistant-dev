@@ -34,6 +34,40 @@ label_cycle:
       required: false
       selector:
         text:
+answer_same_appliance:
+  name: Answer whether a device is the same as an appliance
+  description: Answer the question "Is this measured device the same as this appliance?" Same joins the two, different is remembered and not asked again, not sure asks again after more evidence.
+  fields:
+    device:
+      name: Measured device
+      description: The name of the measured device (for example a plug).
+      required: true
+      selector:
+        text:
+    appliance:
+      name: Appliance
+      description: The name of the appliance it may be the same as.
+      required: true
+      selector:
+        text:
+    answer:
+      name: Answer
+      required: true
+      selector:
+        select:
+          options:
+            - same
+            - different
+            - not_sure
+          translation_key: same_answer
+    entry_id:
+      name: Meter
+      description: >-
+        Optional. Which meter's appliance learning (its id, shown as learning_id on the learning status
+        sensor). Empty: the main meter's.
+      required: false
+      selector:
+        text:
 ignore_cycle:
   name: Ignore an appliance event
   description: Hide an unknown event so it is not asked about again.

@@ -395,13 +395,15 @@
           "appliance_auto_hints": "Use devices around the house automatically (switches, plugs, chargers, heat pumps, temperatures)",
           "appliance_exclude_entities": "Devices to leave out",
           "ai_task_entity": "Your own AI service (optional)",
-          "appliance_shared_library": "Use the shared appliance library (optional)"
+          "appliance_shared_library": "Use the shared appliance library (optional)",
+          "ask_phone": "Ask me on my phone (optional)"
         },
         "data_description": {
           "appliance_auto_hints": "Power sensors are subtracted from the meter readings once it is clear which phases they use, and name cycles directly. Switches, heat pumps and temperature trends become hints, and name cycles automatically once they have matched the same kind of cycle often enough. Everything stays local.",
           "appliance_exclude_entities": "For example a second whole-house meter, which would hide everything.",
           "ai_task_entity": "Pick an AI Task from Home Assistant to help understand the appliances you describe. Only the words you write about an appliance (name, brand, model, text) are sent to that service, once, when you save the description; nothing else is sent. With a cloud service they leave your home. Leave empty to keep everything local.",
-          "appliance_shared_library": "When switched on, and once Cozify has published a shared library, a file of appliance signatures from other homes is read from the Cozify repository on GitHub about once a day. Nothing about your home is sent, only the file is requested. Its entries are used after the built-in library and never replace it. Off keeps everything local."
+          "appliance_shared_library": "When switched on, and once Cozify has published a shared library, a file of appliance signatures from other homes is read from the Cozify repository on GitHub about once a day. Nothing about your home is sent, only the file is requested. Its entries are used after the built-in library and never replace it. Off keeps everything local.",
+          "ask_phone": "Pick the notification service of your phone. Questions about appliances arrive there with answer buttons: whether a plug is the same as an appliance, and what an unknown event was. Only appliance names you chose and times are sent. Leave empty for no notifications."
         }
       },
       "report": {
@@ -1079,6 +1081,9 @@
     },
     "hub_key_expired": {
       "message": "The hub key has expired and the Cozify cloud did not renew it yet."
+    },
+    "unknown_answer": {
+      "message": "Answer with same, different or not_sure."
     }
   },
   "issues": {
@@ -1092,7 +1097,20 @@
     },
     "same_appliance": {
       "title": "Is {device} the same as {appliance}?",
-      "description": "The measured device {device} switches at the same time and at the same power as {appliance}. If it is a plug in front of that appliance: open the appliances page of the Cozify Energy dashboard, pick {device}, type {appliance} as the new name and press Rename. The two become one, measured exactly. If they are different things, ignore this."
+      "description": "The measured device {device} switched together with {appliance} ({when}). {appliance} was last seen {last}. If {device} is a plug in front of that appliance, answer Same appliance: the two become one, measured exactly. If they are different things, answer Different and you will not be asked again.",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Is {device} the same as {appliance}?",
+            "description": "Same appliance joins the two. Different is remembered and not asked again. Not sure asks again after more evidence.",
+            "menu_options": {
+              "same": "Same appliance",
+              "different": "Different",
+              "not_sure": "Not sure"
+            }
+          }
+        }
+      }
     },
     "remote_not_allowed": {
       "title": "Remote use not available for {hub_name}",
@@ -1121,6 +1139,21 @@
     "meters_without_rooms": {
       "title": "Choose the rooms of each meter",
       "description": "With several meters, devices in every room are followed by each of them: {meters}. Open Configure → Rooms for each meter and tick the rooms of its own building, so a device in one building does not affect the learning of another. Rooms on the same floor as the meter are suggested."
+    },
+    "name_event": {
+      "title": "What was this?",
+      "description": "An event of {power} kW lasted {seconds} s. Pick the best guess, or Other to name it yourself.",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "What was this?",
+            "description": "An event of {power} kW lasted {seconds} s. Pick the best guess, or Other to name it yourself.",
+            "menu_options": {
+              "other": "Other"
+            }
+          }
+        }
+      }
     }
   },
   "selector": {
@@ -1201,6 +1234,13 @@
       "options": {
         "on": "On",
         "off": "Off"
+      }
+    },
+    "same_answer": {
+      "options": {
+        "same": "Same appliance",
+        "different": "Different",
+        "not_sure": "Not sure"
       }
     }
   },

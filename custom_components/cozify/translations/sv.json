@@ -395,13 +395,15 @@
           "appliance_auto_hints": "Använd husets enheter automatiskt (brytare, uttag, laddare, värmepumpar, temperaturer)",
           "appliance_exclude_entities": "Enheter att utesluta",
           "ai_task_entity": "Din egen AI-tjänst (valfritt)",
-          "appliance_shared_library": "Använd det delade apparatbiblioteket (valfritt)"
+          "appliance_shared_library": "Använd det delade apparatbiblioteket (valfritt)",
+          "ask_phone": "Fråga mig på telefonen (valfritt)"
         },
         "data_description": {
           "appliance_auto_hints": "Effektsensorer dras av från mätarens värden när det är klart vilka faser de använder, och namnger cykler direkt. Brytare, värmepumpar och temperaturtrender blir ledtrådar och namnger cykler själva när de har sammanfallit med samma slags cykel tillräckligt ofta. Allt stannar lokalt.",
           "appliance_exclude_entities": "Till exempel en andra mätare för hela huset, som annars skulle dölja allt.",
           "ai_task_entity": "Välj en AI Task från Home Assistant som hjälper till att förstå apparaterna du beskriver. Bara orden du skriver om en apparat (namn, märke, modell, text) skickas till tjänsten, en gång när du sparar beskrivningen, inget annat. Med en molntjänst lämnar de ditt hem. Lämna tomt för att hålla allt lokalt.",
-          "appliance_shared_library": "När det är påslaget, och så snart Cozify har publicerat ett delat bibliotek, läser integrationen en fil med apparatsignaturer från andra hem från Cozifys arkiv på GitHub ungefär en gång per dygn. Inget om ditt hem skickas, filen hämtas bara. Posterna används efter det inbyggda biblioteket och ersätter det aldrig. Av håller allt lokalt."
+          "appliance_shared_library": "När det är påslaget, och så snart Cozify har publicerat ett delat bibliotek, läser integrationen en fil med apparatsignaturer från andra hem från Cozifys arkiv på GitHub ungefär en gång per dygn. Inget om ditt hem skickas, filen hämtas bara. Posterna används efter det inbyggda biblioteket och ersätter det aldrig. Av håller allt lokalt.",
+          "ask_phone": "Välj meddelandetjänsten för din telefon. Frågor om apparater kommer dit med svarsknappar: om en plugg är samma apparat och vad en okänd händelse var. Bara apparatnamn du själv valt och tider skickas. Lämna tomt för inga meddelanden."
         }
       },
       "report": {
@@ -1079,6 +1081,9 @@
     },
     "hub_key_expired": {
       "message": "Hubbens nyckel har gått ut och Cozify-molnet har inte förnyat den än."
+    },
+    "unknown_answer": {
+      "message": "Svara med same, different eller not_sure."
     }
   },
   "issues": {
@@ -1092,7 +1097,20 @@
     },
     "same_appliance": {
       "title": "Är {device} samma som {appliance}?",
-      "description": "Den mätta enheten {device} slår till och från samtidigt och med samma effekt som {appliance}. Om det är en plugg framför den apparaten: öppna apparatsidan i Cozify Energy-dashboarden, välj {device}, skriv {appliance} som nytt namn och tryck Byt namn. De två blir en, exakt mätt. Är det olika saker kan du ignorera detta."
+      "description": "Den mätta enheten {device} slogs till samtidigt som {appliance} ({when}). {appliance} sågs senast {last}. Om {device} är en plugg framför den apparaten, svara Samma apparat: de två blir en, mätt exakt. Om det är olika saker, svara Olika, så frågar jag inte igen.",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Är {device} samma som {appliance}?",
+            "description": "Samma apparat slår ihop de två. Olika kommer ihåg och frågas inte igen. Osäker frågar igen när det finns mer att gå på.",
+            "menu_options": {
+              "same": "Samma apparat",
+              "different": "Olika",
+              "not_sure": "Osäker"
+            }
+          }
+        }
+      }
     },
     "remote_not_allowed": {
       "title": "Fjärranvändning är inte tillgänglig för {hub_name}",
@@ -1121,6 +1139,21 @@
     "meters_without_rooms": {
       "title": "Välj rum för varje mätare",
       "description": "Med flera mätare följs enheter i alla rum av var och en av dem: {meters}. Öppna Konfigurera → Rum för varje mätare och kryssa i rummen i dess egen byggnad, så att en enhet i en byggnad inte påverkar inlärningen i en annan. Rum på samma våning som mätaren föreslås."
+    },
+    "name_event": {
+      "title": "Vad var det här?",
+      "description": "En händelse på {power} kW varade {seconds} s. Välj bästa gissningen, eller Annat för att namnge den själv.",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Vad var det här?",
+            "description": "En händelse på {power} kW varade {seconds} s. Välj bästa gissningen, eller Annat för att namnge den själv.",
+            "menu_options": {
+              "other": "Annat"
+            }
+          }
+        }
+      }
     }
   },
   "selector": {
@@ -1201,6 +1234,13 @@
       "options": {
         "on": "På",
         "off": "Av"
+      }
+    },
+    "same_answer": {
+      "options": {
+        "same": "Samma apparat",
+        "different": "Olika",
+        "not_sure": "Osäker"
       }
     }
   },
