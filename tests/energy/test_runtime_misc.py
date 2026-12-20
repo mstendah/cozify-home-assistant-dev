@@ -505,6 +505,43 @@ async def test_a_replayed_cycle_with_a_hint_counts_as_suggested(hass, mock_meter
     assert summary["cycles"] == 1 and summary["suggested"] == 1 and summary["new"] == 1
 
 
+async def test_a_load_that_came_on_before_a_restart_is_found_again(hass, mock_meter, tmp_path):
+    mock_meter()
+    entry = await _setup(hass, tmp_path)
+    rt = entry.runtime_data.nilm
+    hass.config.components.add("recorder")
+    now = time.time()
+    t0 = now - 1800
+    power = list(rt.meter.power)
+    rows = {eid: [{"state": "250", "last_changed": t0},
+                  {"state": "2050", "last_changed": t0 + 600},
+                  {"state": "2560", "last_changed": t0 + 610}] for eid in power}
+
+    async def states(_start, _end, ids):
+        return {eid: rows.get(eid, []) for eid in ids}
+
+    rt.engine.open.clear()
+    with patch.object(rt, "_async_states", states):
+        taken = await rt.async_restore_open()
+        again = await rt.async_restore_open()           # already there: not taken twice
+    assert taken == 1 and again == 0
+    assert len(rt.engine.open) == 1 and 6500 < rt.engine.open[0].total < 7100
+
+
+async def test_nothing_is_replayed_without_the_recorder(hass, mock_meter, tmp_path):
+    mock_meter()
+    entry = await _setup(hass, tmp_path)
+    rt = entry.runtime_data.nilm
+    assert await rt.async_restore_open() == 0
+
+
+async def test_a_failing_look_for_loads_already_on_does_not_stop_the_start(hass, mock_meter, tmp_path):
+    mock_meter()
+    with patch.object(NilmRuntime, "async_restore_open", side_effect=RuntimeError("recorder busy")):
+        entry = await _setup(hass, tmp_path)
+    assert entry.runtime_data.nilm is not None and entry.state is ConfigEntryState.LOADED
+
+
 # --- lifecycle and actions ----------------------------------------------------------------------------------
 
 async def test_a_start_that_fails_late_stops_what_it_started(hass, mock_meter, tmp_path, caplog):

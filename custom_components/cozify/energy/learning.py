@@ -24,6 +24,7 @@ learning meter learns its own loads, whatever its role.
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from dataclasses import dataclass, field
@@ -427,6 +428,11 @@ async def async_start(hass: HomeAssistant, learning: Learning, meter: Meter | No
                     await _rt.async_feed(p, q)
                     _twin_sample(hass, _learning, p)
 
+                try:        # the loads already on (a heater that came on before a restart) are not lost
+                    async with asyncio.timeout(60):
+                        await rt.async_restore_open()
+                except Exception as err:  # noqa: BLE001 - the recorder may be busy; live detection still works
+                    _LOGGER.debug("Could not look for loads already on: %r", err)
                 live = LiveSource(hass, data.meter, feed, adjust=adjust)
                 rt.live = data.live = live
                 live.start()

@@ -104,3 +104,21 @@ def test_a_11_kw_load_is_asked_about_not_guessed_because_a_10_5_kw_sauna_looks_t
     res = run(eng, [(300, (200, 200, 200)), (3600, (3800, 3800, 3800)), (300, (200, 200, 200))])
     names = [s.name for s, _ in res[0].alternatives]
     assert res[0].label is None and any("16 A" in n for n in names) and any("10.5" in n for n in names)
+
+
+def test_a_heater_start_split_over_two_readings_is_one_start(eng):
+    # 739 -> 6160 -> 7694 W at 10 s spacing, split over the three phases: one start of about 6.9 kW
+    sp = [(w / 3,) * 3 for w in (739, 739, 739, 739, 6160, 7694, 7690, 7665, 7650, 7640, 7630, 7620, 7610)]
+    t, out = 1_700_000_000.0, []
+    for p in sp:
+        out += eng.feed(t, list(p))
+        t += 10
+    assert len(eng.open) == 1 and 6800 < eng.open[0].total < 7100
+    assert eng.open[0].ts == 1_700_000_000.0 + 40
+
+
+def test_a_dip_and_back_in_a_steady_heater_load_is_not_a_second_start(eng):
+    run(eng, [(300, (240, 240, 240)), (600, (2440, 2440, 2440))])
+    assert len(eng.open) == 1
+    run(eng, [(10, (190, 190, 190)), (600, (2440, 2440, 2440))], t0=1_700_000_900.0)
+    assert [round(e.total) for e in eng.open].count(6600) <= 1

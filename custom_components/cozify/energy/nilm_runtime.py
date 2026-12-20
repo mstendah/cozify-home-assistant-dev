@@ -45,6 +45,7 @@ CHARGING_STATES = {"charging", "on", "true"}
 PROGRAM_HOLD_S = 1200   # the steps of a wash or dish program this close together are one run
 PROGRAM_WORDS = re.compile(r"disk|dish|astianpesu|tvätt|wash|pesukone|tork|dryer|kuivaus", re.I)
 RHYTHM_S = 1800         # an appliance that ran this recently is believed sooner when it starts again
+RESTORE_S = 4 * 3600   # at start, the last hours of the meter are replayed to find the loads already on
 HOLD_S = 300   # a named appliance counts as running this long after its last cycle
 # Sensors that are not real devices of their own (estimates, sums, this meter itself)
 EXCLUDED_PLATFORMS = {
@@ -2112,6 +2113,48 @@ class NilmRuntime:
             out.append((ts, state))
         return out
 
+    async def async_restore_open(self, window_s: float = RESTORE_S) -> int:
+        """Find the loads that are already on when the learning starts (after a restart or a reload).
+
+        The engine sees a load only as a step, and a step it has not seen cannot be undone later, so a heater
+        that came on before the restart would stay unknown until it was switched off and on again. The last
+        hours of the meter are replayed through a second engine (silently, nothing is announced) and the
+        on-steps still open at the end are handed to the live engine. Returns how many were taken over.
+        """
+        if "recorder" not in self.hass.config.components:
+            return 0
+        power, export, reactive = list(self.meter.power), list(self.meter.export), list(self.meter.reactive)
+        if len(power) not in (1, 3) or not all(power):
+            return 0
+        groups = self.history_groups() if self.history_groups is not None else []
+        scales = {}
+        for eid in (e for group in groups for e in (*group["power"], *(group.get("export") or []))):
+            state = self.hass.states.get(eid)
+            unit = str((state.attributes.get("unit_of_measurement") if state else None) or "W").lower()
+            scales[eid] = 1000.0 if unit == "kw" else 1.0
+        end = dt_util.utcnow()
+        start = end - timedelta(seconds=window_s)
+        step = float(self.entry.options.get(HISTORY_STEP, DEFAULT_HISTORY_STEP))
+        # a scratch database: what closes in the replay is found, not stored (history learning does that)
+        scratch = Store(":memory:")
+        engine = await self.hass.async_add_executor_job(self._history_engine, [], scratch)
+        states = await self._async_states(start, end + timedelta(seconds=MATCH_WINDOW_S),
+                                          power + export + reactive + list(scales) + self._history_meter_ids())
+        await self.hass.async_add_executor_job(
+            self._replay_chunk, engine, states, power, export, reactive, start.timestamp(), end.timestamp(),
+            step, Counter(), groups, scales)
+        scratch.close()
+        taken = 0
+        for ev in engine.open:
+            if any(abs(o.ts - ev.ts) < 1 and abs(o.total - ev.total) < 1 for o in self.engine.open):
+                continue
+            self.engine.open.append(ev)
+            taken += 1
+        self.engine.open.sort(key=lambda e: e.ts)
+        if taken:
+            _LOGGER.info("Appliance learning found %s load(s) already on at start", taken)
+        return taken
+
     def _prepare_small(self, states, mask, ctx, end_ts):
         spans: list[tuple[float, float]] = []
         for eid in mask:
@@ -2122,8 +2165,8 @@ class NilmRuntime:
         added = self.store.add_context_many(rows) if rows else 0
         return spans, added
 
-    def _history_engine(self, spans):
-        engine = NilmEngine(self.store, library=self.engine.library,
+    def _history_engine(self, spans, store=None):
+        engine = NilmEngine(store or self.store, library=self.engine.library,
                             mask_pred=lambda ts, _w=None: any(a <= ts <= b for a, b in spans),
                             model=self.engine.model)
         engine.skip_existing = True
