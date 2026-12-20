@@ -233,6 +233,21 @@ import_teaching:
       required: false
       selector:
         text:
+teaching_status:
+  name: Show the shared teaching
+  description: >-
+    List what this meter's learning, the teaching shared by the Cozify entries of this home and the production
+    Cozify HAN each hold: the named appliances with their power and how often each was taught, and the names
+    that are not guessed any more. Read only: nothing is changed.
+  fields:
+    entry_id:
+      name: Meter
+      description: >-
+        Optional. Which meter's appliance learning (its id, shown as learning_id on the learning status
+        sensor). Empty: the main meter's.
+      required: false
+      selector:
+        text:
 teach_production:
   name: Teach the production integration
   description: >-

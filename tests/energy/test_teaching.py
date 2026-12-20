@@ -325,3 +325,29 @@ async def test_the_production_databases_are_those_of_the_same_home(hass):
     MockConfigEntry(domain="cozify_han", unique_id="uuid-1", entry_id="p1").add_to_hass(hass)
     MockConfigEntry(domain="cozify_han", unique_id="uuid-2", entry_id="p2").add_to_hass(hass)
     assert teaching.production_databases(hass, "uuid-1") == [hass.config.path(".storage/cozify_han_appliances_p1.db")]
+
+
+async def test_the_status_action_lists_what_each_holds_and_changes_nothing(hass, mock_meter, tmp_path):
+    mock_meter()
+    entry = await _setup(hass, tmp_path)
+    rt = entry.runtime_data.nilm
+    assert await rt.async_teaching_status() == {"shared": False}
+    prod = tmp_path / ".storage" / "cozify_han_appliances_p1.db"
+    store = Store(prod)
+    teach(store, "Sauna heater", 6900, times=4)
+    store.close()
+    before = prod.read_bytes()
+    broken = tmp_path / ".storage" / "broken.db"
+    broken.mkdir()
+    await hass.async_add_executor_job(teach, rt.store, "Jura", 1400, 2)
+    with patch.object(teaching, "home_key", return_value="uuid-1"), \
+            patch.object(teaching, "production_databases", return_value=[str(prod), str(broken)]):
+        first = await hass.services.async_call("cozify", "teaching_status", {}, blocking=True, return_response=True)
+        assert first["shared_file"] is None and first["here"][0]["name"] == "Jura"
+        assert first["production"][0]["appliances"] == [
+            {"name": "Sauna heater", "phases": 3, "power_w": 6900, "times_taught": 4}]
+        assert "error" in first["production"][1]
+        await rt.async_share_teaching()
+        second = await rt.async_teaching_status()
+    assert [r["name"] for r in second["shared_file"]["appliances"]] == ["Jura", "Sauna heater"]
+    assert prod.read_bytes() == before

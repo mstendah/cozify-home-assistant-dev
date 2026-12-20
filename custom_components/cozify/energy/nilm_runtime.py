@@ -1180,6 +1180,39 @@ class NilmRuntime:
             async_dispatcher_send(self.hass, teaching.SIGNAL, key, id(self))
         return result
 
+    async def async_teaching_status(self) -> dict:
+        """What this learning, the home's shared teaching and the production Cozify HAN each hold (read only)."""
+        key = teaching.home_key(self.entry)
+        if key is None:
+            return {"shared": False}
+        path = teaching.shared_path(self.hass, key)
+        production = teaching.production_databases(self.hass, key)
+
+        def brief(rows) -> list[dict]:
+            return sorted(({"name": r.get("name"), "phases": r.get("phases"), "power_w": round(r.get("power_w") or 0),
+                            "times_taught": r.get("n")} for r in rows), key=lambda r: (str(r["name"]), r["power_w"]))
+
+        def run() -> dict:
+            out = {"shared": True, "here": brief(self.store.personal_rows()),
+                   "here_rejected": sorted(self.store.rejected()), "shared_file": None, "production": []}
+            if os.path.exists(path):
+                shared = Store(path)
+                try:
+                    out["shared_file"] = {"appliances": brief(shared.personal_rows()),
+                                          "rejected": sorted(shared.rejected()), "changes": len(shared.teaching_ops())}
+                finally:
+                    shared.close()
+            for db in production:
+                try:
+                    data = teaching.read_database(db)
+                    out["production"].append({"database": os.path.basename(db), "found": os.path.exists(db),
+                                              "appliances": brief(data["personal"]), "rejected": sorted(data["rejected"])})
+                except Exception as err:  # noqa: BLE001 - shown, not raised: this action only looks
+                    out["production"].append({"database": os.path.basename(db), "error": repr(err)})
+            return out
+
+        return await self.hass.async_add_executor_job(run)
+
     async def async_teach_production(self) -> dict:
         """Add the home's shared teaching to the production Cozify HAN's own database (a backup copy first). The
         production integration is not changed, only its data; it reads it when it next starts or reloads."""
@@ -2536,6 +2569,13 @@ def async_register_services(hass: HomeAssistant) -> None:
     async def _teach_production(call: ServiceCall) -> ServiceResponse:
         return await _runtime(call).async_teach_production()
 
+    async def _teaching_status(call: ServiceCall) -> ServiceResponse:
+        return await _runtime(call).async_teaching_status()
+
+    if not hass.services.has_service(DOMAIN, "teaching_status"):
+        hass.services.async_register(DOMAIN, "teaching_status", _teaching_status,
+                                     vol.Schema({vol.Optional("entry_id"): cv.string}),
+                                     supports_response=SupportsResponse.ONLY)
     if not hass.services.has_service(DOMAIN, "teach_production"):
         hass.services.async_register(DOMAIN, "teach_production", _teach_production,
                                      vol.Schema({vol.Optional("entry_id"): cv.string}),
