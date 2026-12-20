@@ -36,6 +36,10 @@ CREATE TABLE IF NOT EXISTS usage (
   day TEXT, name TEXT, kwh REAL, cost REAL, PRIMARY KEY (day, name)
 );
 CREATE TABLE IF NOT EXISTS rejected (name TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS synced_rejected (name TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS teaching_pending (id INTEGER PRIMARY KEY AUTOINCREMENT, op TEXT, a TEXT, b TEXT);
+CREATE TABLE IF NOT EXISTS teaching_ops (seq INTEGER PRIMARY KEY AUTOINCREMENT, op TEXT, a TEXT, b TEXT);
+CREATE TABLE IF NOT EXISTS teaching_meta (key TEXT PRIMARY KEY, value INTEGER);
 CREATE TABLE IF NOT EXISTS series (
   bucket TEXT PRIMARY KEY, entity TEXT, name TEXT, direction TEXT, share REAL, margin REAL, runs INTEGER
 );
@@ -433,6 +437,130 @@ class Store:
             elif r["name"] in names:
                 d["known"] += r["kwh"] or 0.0
         return sum(max(0.0, d["total"] - d["base"] - d["known"]) for d in days.values())
+
+    # --- teaching shared between the learnings of one home (see teaching.py) -------------------------------
+    PERSONAL_COLS = ("name", "category", "phases", "power_w", "power_var", "dur_min", "dur_max", "n",
+                     "rise", "q_ratio", "s1", "s2", "s3")
+
+    @_locked
+    def teaching_export(self) -> dict:
+        """What the user taught: the personal signatures, the guesses marked wrong and the devices said to be different
+        appliances. Never cycles, times or hints: those belong to one meter."""
+        return {"personal": [dict(r) for r in self.db.execute("SELECT * FROM personal")],
+                "wrong": [[r["sig_id"], r["bucket"]] for r in self.db.execute("SELECT sig_id, bucket FROM wrong")],
+                "not_same": [[r["device"], r["appliance"]] for r in self.db.execute("SELECT device, appliance FROM not_same")]}
+
+    @_locked
+    def teaching_apply(self, data: dict) -> bool:
+        """Take over teaching from another learning. Only adds: a signature of a power level not known yet is
+        added; one that is known is replaced only by a version taught more often (so passing it back and forth
+        never counts an example twice). Returns whether anything changed."""
+        changed = False
+        for row in data.get("personal") or []:
+            name, phases, power = row.get("name"), row.get("phases"), row.get("power_w")
+            if not name or phases is None or not power:
+                continue
+            best, best_rel = None, None
+            for r in self.db.execute("SELECT * FROM personal WHERE name=? AND phases=?", (name, phases)):
+                rel = abs(power - r["power_w"]) / max(r["power_w"], 1.0)
+                if rel <= SAME_MODE_TOL and (best_rel is None or rel < best_rel):
+                    best, best_rel = r, rel
+            values = [row.get(c) for c in self.PERSONAL_COLS]
+            values[self.PERSONAL_COLS.index("n")] = int(row.get("n") or 1)
+            values[self.PERSONAL_COLS.index("category")] = row.get("category") or "other"
+            if best is None:
+                base, new_id, k = row.get("id") or signature_id(name), None, 2
+                new_id = base
+                while self.db.execute("SELECT 1 FROM personal WHERE id=?", (new_id,)).fetchone():
+                    new_id, k = f"{base}_{k}", k + 1
+                self.db.execute(f"INSERT INTO personal(id,{','.join(self.PERSONAL_COLS)}) VALUES (?{',?' * len(values)})",
+                                (new_id, *values))
+                changed = True
+            elif values[self.PERSONAL_COLS.index("n")] > best["n"]:
+                cols = [c for c in self.PERSONAL_COLS if c not in ("name", "phases")]
+                self.db.execute(f"UPDATE personal SET {','.join(c + '=?' for c in cols)} WHERE id=?",
+                                (*[values[self.PERSONAL_COLS.index(c)] for c in cols], best["id"]))
+                changed = True
+        for sig_id, bucket in data.get("wrong") or []:
+            changed |= self.db.execute("INSERT OR IGNORE INTO wrong VALUES (?,?)", (sig_id, bucket)).rowcount > 0
+        for device, appliance in data.get("not_same") or []:
+            changed |= self.db.execute("INSERT OR IGNORE INTO not_same VALUES (?,?)", (device, appliance)).rowcount > 0
+        if changed:
+            self.db.commit()
+        return changed
+
+    # A rename, a removal and a new group are not additions: they are noted here and passed on in order, so that
+    # the shared copy does not bring the old name back (teaching.sync).
+    @_locked
+    def teaching_note(self, op: str, a: str, b: str | None = None) -> None:
+        """This learning renamed (a -> b), forgot (a) or regrouped (a to group b) an appliance: to be passed on."""
+        self.db.execute("INSERT INTO teaching_pending(op, a, b) VALUES (?,?,?)", (op, a, b))
+        self.db.commit()
+
+    @_locked
+    def teaching_pending(self) -> list[tuple[str, str, str | None]]:
+        return [(r["op"], r["a"], r["b"]) for r in self.db.execute("SELECT op, a, b FROM teaching_pending ORDER BY id")]
+
+    @_locked
+    def teaching_passed_on(self, seq: int) -> None:
+        """Everything noted has been passed on, and the shared changes up to seq are known here."""
+        self.db.execute("DELETE FROM teaching_pending")
+        self.db.execute("INSERT OR REPLACE INTO teaching_meta VALUES ('seq', ?)", (seq,))
+        self.db.commit()
+
+    @_locked
+    def teaching_seq(self) -> int:
+        row = self.db.execute("SELECT value FROM teaching_meta WHERE key='seq'").fetchone()
+        return int(row["value"]) if row else 0
+
+    @_locked
+    def teaching_log(self, op: str, a: str, b: str | None = None) -> int:
+        """The shared copy: add a change to its list. Returns its number."""
+        seq = self.db.execute("INSERT INTO teaching_ops(op, a, b) VALUES (?,?,?)", (op, a, b)).lastrowid
+        self.db.commit()
+        return seq
+
+    @_locked
+    def teaching_ops(self, after: int = 0) -> list[tuple[int, str, str, str | None]]:
+        return [(r["seq"], r["op"], r["a"], r["b"])
+                for r in self.db.execute("SELECT seq, op, a, b FROM teaching_ops WHERE seq > ? ORDER BY seq", (after,))]
+
+    @_locked
+    def teaching_do(self, op: str, a: str, b: str | None = None) -> None:
+        """Apply a rename, a removal or a new group to the signatures (the events are the caller's)."""
+        if op == "rename" and b:
+            self.db.execute("UPDATE personal SET name=? WHERE name=?", (b, a))
+            # two signatures of one power level under one name now: the one taught more often stays
+            rows = self.db.execute("SELECT id, phases, power_w, n FROM personal WHERE name=? ORDER BY n DESC, id", (b,)).fetchall()
+            kept: list = []
+            for r in rows:
+                if any(k["phases"] == r["phases"] and abs(k["power_w"] - r["power_w"]) / max(k["power_w"], 1.0) <= SAME_MODE_TOL
+                       for k in kept):
+                    self.db.execute("DELETE FROM personal WHERE id=?", (r["id"],))
+                else:
+                    kept.append(r)
+        elif op == "forget":
+            self.db.execute("DELETE FROM personal WHERE name=?", (a,))
+        elif op == "category" and b:
+            self.db.execute("UPDATE personal SET category=? WHERE name=?", (b, a))
+        self.db.commit()
+
+    @_locked
+    def set_rejected(self, names: set[str]) -> None:
+        self.db.execute("DELETE FROM rejected")
+        self.db.executemany("INSERT INTO rejected VALUES (?)", [(n,) for n in sorted(names)])
+        self.db.commit()
+
+    @_locked
+    def synced_rejected(self) -> set[str]:
+        """The rejected names as they were when this learning last compared with the shared teaching."""
+        return {r["name"] for r in self.db.execute("SELECT name FROM synced_rejected")}
+
+    @_locked
+    def set_synced_rejected(self, names: set[str]) -> None:
+        self.db.execute("DELETE FROM synced_rejected")
+        self.db.executemany("INSERT INTO synced_rejected VALUES (?)", [(n,) for n in sorted(names)])
+        self.db.commit()
 
     # --- personal signatures -------------------------------------------
     @_locked

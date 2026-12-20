@@ -428,6 +428,10 @@ async def async_start(hass: HomeAssistant, learning: Learning, meter: Meter | No
                     await _rt.async_feed(p, q)
                     _twin_sample(hass, _learning, p)
 
+                try:        # what was taught in the other learnings of this home (production, dev copies)
+                    await rt.async_share_teaching(announce=False)
+                except Exception as err:  # noqa: BLE001 - sharing is a help; the learning starts without it
+                    _LOGGER.debug("Could not share the teaching: %r", err)
                 try:        # the loads already on (a heater that came on before a restart) are not lost
                     async with asyncio.timeout(60):
                         await rt.async_restore_open()

@@ -217,6 +217,38 @@ send_command:
   fields:
     config_entry_id: {required: false, selector: {config_entry: {integration: cozify}}}
     commands: {required: true, selector: {object: {}}}
+import_teaching:
+  name: Read the production teaching again
+  description: >-
+    Read what the production Cozify HAN of this home has been taught (its named appliances and the guesses you
+    marked wrong) into the teaching shared by the Cozify entries of this home, then bring this learning up to
+    date with it. The production integration is only read, never changed. This happens once by itself when the
+    shared teaching is made; run it again after you have taught the production integration more.
+  fields:
+    entry_id:
+      name: Meter
+      description: >-
+        Optional. Which meter's appliance learning (its id, shown as learning_id on the learning status
+        sensor). Empty: the main meter's.
+      required: false
+      selector:
+        text:
+teach_production:
+  name: Teach the production integration
+  description: >-
+    Add what the Cozify entries of this home have been taught (named appliances, guesses marked wrong) to the
+    database of the production Cozify HAN of the same home, after a backup copy of that file beside it. Only
+    adds, never deletes. The production integration is not changed; it reads its database when Home Assistant
+    or that integration next restarts. The answer lists what was added and where the backup is.
+  fields:
+    entry_id:
+      name: Meter
+      description: >-
+        Optional. Which meter's appliance learning (its id, shown as learning_id on the learning status
+        sensor). Empty: the main meter's.
+      required: false
+      selector:
+        text:
 export_signatures:
   name: Export signatures for the shared library
   description: >-

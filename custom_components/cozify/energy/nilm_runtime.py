@@ -15,6 +15,7 @@ import voluptuous as vol
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
@@ -27,7 +28,7 @@ from .nilm import Library, Model, NilmEngine, Store
 from .naming import KIND_TYPE, TYPE_KIND, category_of_type, guess_type
 from .nilm.categories import guess_category
 from .nilm.engine import BIG_W
-from . import describe, household
+from . import describe, household, teaching
 from .nilm.history import context_changes, context_state, on_spans, resample, to_float
 from .nilm import series as series_mod
 from .nilm.meters import LATE_WINDOW_S, MATCH_WINDOW_S, Meter as DeviceMeter, Meters, TrendTracker, cycle_bucket
@@ -1093,6 +1094,7 @@ class NilmRuntime:
                 self.store.confirm_label(old)        # your name for it: it is yours from now on
             self.store.rename_label(old, new)
             self.store.rebuild_personal()
+            self.store.teaching_note("rename", old, new)
             self.engine.refresh_personal()
         await self.hass.async_add_executor_job(work)
         await self.async_appliances_changed()
@@ -1116,6 +1118,7 @@ class NilmRuntime:
         def work():
             self.store.forget_label(name)
             self.store.rebuild_personal()
+            self.store.teaching_note("forget", name)
             self._apply_rejected()
             self.engine.refresh_personal()
         await self.hass.async_add_executor_job(work)
@@ -1142,8 +1145,87 @@ class NilmRuntime:
         gone = self._rejected = self.store.rejected()
         self.engine.library.sigs = [s for s in self.engine.library.sigs if s.source == "personal" or s.name not in gone]
 
-    async def async_appliances_changed(self) -> None:
+    # --- teaching shared with the other learnings of this home ----------------------------------------------
+    async def async_share_teaching(self, announce: bool = True, import_production: bool = False) -> dict:
+        """Bring this learning and the home's shared teaching to the same state (see teaching.py). The shared file
+        is made on the first call of a home, with what the production Cozify HAN taught (read only); it can be read
+        again on request. Returns what happened."""
+        key = teaching.home_key(self.entry)
+        if key is None:
+            return {"shared": False}
+        path = teaching.shared_path(self.hass, key)
+        production = teaching.production_databases(self.hass, key)
+
+        def run() -> dict:
+            first = not os.path.exists(path)
+            shared = Store(path)
+            try:
+                adopted = False
+                if first or import_production:
+                    for db in production:
+                        try:
+                            adopted |= teaching.adopt(shared, teaching.read_database(db))
+                        except Exception as err:  # noqa: BLE001 - a database that is busy or damaged is left alone
+                            _LOGGER.warning("Could not read the production teaching in %s: %r", db, err)
+                local, other = teaching.sync(self.store, shared)
+            finally:
+                shared.close()
+            return {"shared": True, "imported": adopted, "changed_here": local, "changed_shared": other or adopted}
+
+        result = await self.hass.async_add_executor_job(run)
+        if result["changed_here"]:
+            self.engine.refresh_personal()
+            self._apply_rejected()
+        if announce and result["changed_shared"]:
+            async_dispatcher_send(self.hass, teaching.SIGNAL, key, id(self))
+        return result
+
+    async def async_teach_production(self) -> dict:
+        """Add the home's shared teaching to the production Cozify HAN's own database (a backup copy first). The
+        production integration is not changed, only its data; it reads it when it next starts or reloads."""
+        key = teaching.home_key(self.entry)
+        if key is None:
+            return {"shared": False}
+        await self.async_share_teaching()
+        path = teaching.shared_path(self.hass, key)
+        targets = teaching.production_databases(self.hass, key)
+
+        def run() -> list[dict]:
+            shared = Store(path)
+            try:
+                data = shared.teaching_export()
+                data["rejected"] = sorted(shared.rejected())
+            finally:
+                shared.close()
+            return [{"database": os.path.basename(t), **teaching.write_database(t, data)} for t in targets]
+
+        return {"shared": True, "production": await self.hass.async_add_executor_job(run)}
+
+    @callback
+    def _watch_teaching(self) -> None:
+        key = teaching.home_key(self.entry)
+        if key is None:
+            return
+
+        async def look() -> None:
+            got = await self.async_share_teaching(announce=False)
+            if got.get("changed_here"):
+                await self.async_appliances_changed(share=False)
+
+        @callback
+        def heard(home: str, sender: int) -> None:
+            if home == key and sender != id(self):
+                self.hass.async_create_task(look())
+
+        self._unsub.append(async_dispatcher_connect(self.hass, teaching.SIGNAL, heard))
+
+    async def async_appliances_changed(self, share: bool = True) -> None:
         """After labelling: refresh entities and add one for a new name."""
+        if share:
+            try:        # what was just taught goes to the other learnings of this home
+                await self.async_share_teaching()
+            except Exception as err:  # noqa: BLE001 - sharing is a help; labelling must not fail for it
+                _LOGGER.debug("Could not share the teaching: %r", err)
         self.seen = await self.hass.async_add_executor_job(self.store.last_by_label)
         await self.hass.async_add_executor_job(self.refresh_energy)
         await self.hass.async_add_executor_job(self.refresh_stats)
@@ -1260,6 +1342,7 @@ class NilmRuntime:
     def _set_category(self, name: str, group: str) -> None:
         self.store.set_category(name, group)
         self.store.rebuild_personal()
+        self.store.teaching_note("category", name, group)
         self.engine.refresh_personal()
 
     def details_of(self, name: str) -> dict:
@@ -2261,6 +2344,7 @@ class NilmRuntime:
     # --- lifecycle -----------------------------------------------------
     def start(self) -> None:
         self.price.start()
+        self._watch_teaching()
         mask = list(self.entry.options.get("appliance_mask_entities") or [])
         ctx = list(self.entry.options.get("appliance_context_entities") or [])
         if mask:
@@ -2442,6 +2526,20 @@ def async_register_services(hass: HomeAssistant) -> None:
     async def _contribute(call: ServiceCall) -> ServiceResponse:
         return await async_export(hass, _runtime(call))
 
+    async def _import_teaching(call: ServiceCall) -> ServiceResponse:
+        return await _runtime(call).async_share_teaching(import_production=True)
+
+    if not hass.services.has_service(DOMAIN, "import_teaching"):
+        hass.services.async_register(DOMAIN, "import_teaching", _import_teaching,
+                                     vol.Schema({vol.Optional("entry_id"): cv.string}),
+                                     supports_response=SupportsResponse.ONLY)
+    async def _teach_production(call: ServiceCall) -> ServiceResponse:
+        return await _runtime(call).async_teach_production()
+
+    if not hass.services.has_service(DOMAIN, "teach_production"):
+        hass.services.async_register(DOMAIN, "teach_production", _teach_production,
+                                     vol.Schema({vol.Optional("entry_id"): cv.string}),
+                                     supports_response=SupportsResponse.ONLY)
     if not hass.services.has_service(DOMAIN, "export_signatures"):
         hass.services.async_register(DOMAIN, "export_signatures", _contribute,
                                      vol.Schema({vol.Optional("entry_id"): cv.string}),
