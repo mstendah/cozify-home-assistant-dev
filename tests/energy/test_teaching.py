@@ -3,6 +3,7 @@ import sqlite3
 from unittest.mock import patch
 
 import pytest
+from homeassistant.exceptions import ServiceValidationError
 
 from custom_components.cozify.energy import teaching
 from custom_components.cozify.energy.const import HAN_DOMAIN
@@ -370,3 +371,32 @@ def test_the_survey_counts_the_teaching_in_every_appliance_database(tmp_path):
     assert (one["signatures"], one["names"], one["events"], one["events_named_by_user"]) == (2, 1, 1, 1)
     assert got["other_appliances.db"]["signatures"] == 0 and "not readable" in got["other_appliances.db"]["events"]
     assert "not readable" in str(got["broken_appliances_x.db"].get("signatures", "")) or "error" in got["broken_appliances_x.db"]
+
+
+async def test_a_taught_name_the_list_does_not_show_can_be_removed_by_name(hass, mock_meter, tmp_path):
+    mock_meter()
+    entry = await _setup(hass, tmp_path)
+    rt = entry.runtime_data.nilm
+    other = Store(tmp_path / "other.db")
+    teach(other, "Garage charger", 10500, times=1)
+    await hass.async_add_executor_job(teach, rt.store, "Sauna heater", 6900, 2)
+    with patch.object(teaching, "home_key", return_value="uuid-1"), \
+            patch.object(teaching, "production_databases", return_value=[]):
+        shared = Store(teaching.shared_path(hass, "uuid-1"))
+        teaching.sync(other, shared)
+        await rt.async_share_teaching()
+        assert ("Garage charger", 10500, 1) in names(rt.store)
+        with pytest.raises(ServiceValidationError):
+            await hass.services.async_call("cozify", "forget_teaching", {"name": "Nothing"}, blocking=True,
+                                           return_response=True)
+        got = await hass.services.async_call("cozify", "forget_teaching", {"name": "Garage charger"}, blocking=True,
+                                             return_response=True)
+        assert got == {"removed": "Garage charger", "signatures": 1}
+        assert names(rt.store) == [("Sauna heater", 6900, 2)]
+        # the entry that taught it loses it too, and it does not come back
+        teaching.sync(other, shared)
+        await rt.async_share_teaching()
+        assert names(other) == names(shared) == names(rt.store) == [("Sauna heater", 6900, 2)]
+        assert "Garage charger" in other.rejected()
+        shared.close()
+    other.close()

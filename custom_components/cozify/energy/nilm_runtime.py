@@ -1180,6 +1180,27 @@ class NilmRuntime:
             async_dispatcher_send(self.hass, teaching.SIGNAL, key, id(self))
         return result
 
+    async def async_forget_teaching(self, name: str) -> dict:
+        """Remove what was taught under a name, also when the appliance list does not show it (a charger you
+        named is hidden once the charger measures itself; a name taught in another entry has no events here).
+        The removal is passed on to the other learnings of the home like one made in the dashboard."""
+        def work() -> int:
+            rows = sum(1 for r in self.store.personal_rows() if r.get("name") == name)
+            if not rows:
+                return 0
+            self.store.forget_label(name)
+            self.store.teaching_do("forget", name)
+            self.store.teaching_note("forget", name)
+            self._apply_rejected()
+            self.engine.refresh_personal()
+            return rows
+        removed = await self.hass.async_add_executor_job(work)
+        if not removed:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="pick_appliance")
+        self.seen.pop(name, None)
+        await self.async_appliances_changed()
+        return {"removed": name, "signatures": removed}
+
     async def async_teaching_status(self) -> dict:
         """What this learning, the home's shared teaching and the production Cozify HAN each hold (read only)."""
         key = teaching.home_key(self.entry)
@@ -2576,6 +2597,13 @@ def async_register_services(hass: HomeAssistant) -> None:
     if not hass.services.has_service(DOMAIN, "teaching_status"):
         hass.services.async_register(DOMAIN, "teaching_status", _teaching_status,
                                      vol.Schema({vol.Optional("entry_id"): cv.string}),
+                                     supports_response=SupportsResponse.ONLY)
+    async def _forget_teaching(call: ServiceCall) -> ServiceResponse:
+        return await _runtime(call).async_forget_teaching(call.data["name"].strip())
+
+    if not hass.services.has_service(DOMAIN, "forget_teaching"):
+        hass.services.async_register(DOMAIN, "forget_teaching", _forget_teaching,
+                                     vol.Schema({vol.Required("name"): cv.string, vol.Optional("entry_id"): cv.string}),
                                      supports_response=SupportsResponse.ONLY)
     if not hass.services.has_service(DOMAIN, "teach_production"):
         hass.services.async_register(DOMAIN, "teach_production", _teach_production,

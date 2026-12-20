@@ -233,6 +233,27 @@ import_teaching:
       required: false
       selector:
         text:
+forget_teaching:
+  name: Remove a taught appliance by name
+  description: >-
+    Remove what was taught under a name, also when the appliance list does not show that name (for example a
+    charger that now measures itself, or a name taught in another Cozify entry of this home). Its events are
+    asked about again, and the removal is passed on to the other Cozify entries of the home.
+  fields:
+    name:
+      name: Appliance name
+      description: The name exactly as it was taught (see the action Show the shared teaching).
+      required: true
+      selector:
+        text:
+    entry_id:
+      name: Meter
+      description: >-
+        Optional. Which meter's appliance learning (its id, shown as learning_id on the learning status
+        sensor). Empty: the main meter's.
+      required: false
+      selector:
+        text:
 teaching_status:
   name: Show the shared teaching
   description: >-
