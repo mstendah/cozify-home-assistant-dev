@@ -1209,6 +1209,7 @@ class NilmRuntime:
                                               "appliances": brief(data["personal"]), "rejected": sorted(data["rejected"])})
                 except Exception as err:  # noqa: BLE001 - shown, not raised: this action only looks
                     out["production"].append({"database": os.path.basename(db), "error": repr(err)})
+            out["databases"] = teaching.survey(self.hass.config.path(".storage"))
             return out
 
         return await self.hass.async_add_executor_job(run)

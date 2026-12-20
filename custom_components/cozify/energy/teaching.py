@@ -183,3 +183,30 @@ def write_database(path: str, data: dict) -> dict:
     finally:
         db.close()
     return done
+
+
+def survey(storage: str) -> list[dict]:
+    """Every appliance database in Home Assistant's storage folder, whichever Cozify integration or copy made it
+    (also ones left behind by an integration that is gone): its size, when it was last written and how much
+    teaching it holds. Read only."""
+    out = []
+    for path in sorted(Path(storage).glob("*appliances*.db")) + sorted(Path(storage).glob("cozify_teaching_*.db")):
+        row: dict = {"database": path.name, "bytes": path.stat().st_size,
+                     "changed": time.strftime("%Y-%m-%d %H:%M", time.localtime(path.stat().st_mtime))}
+        try:
+            db = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=5)
+            try:
+                for key, sql in (("signatures", "SELECT COUNT(*) FROM personal"),
+                                 ("names", "SELECT COUNT(DISTINCT name) FROM personal"),
+                                 ("events", "SELECT COUNT(*) FROM cycles"),
+                                 ("events_named_by_user", "SELECT COUNT(*) FROM cycles WHERE label_src='user'")):
+                    try:
+                        row[key] = db.execute(sql).fetchone()[0]
+                    except sqlite3.Error as err:
+                        row[key] = f"not readable: {err}"
+            finally:
+                db.close()
+        except sqlite3.Error as err:
+            row["error"] = str(err)
+        out.append(row)
+    return out

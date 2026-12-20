@@ -351,3 +351,22 @@ async def test_the_status_action_lists_what_each_holds_and_changes_nothing(hass,
         second = await rt.async_teaching_status()
     assert [r["name"] for r in second["shared_file"]["appliances"]] == ["Jura", "Sauna heater"]
     assert prod.read_bytes() == before
+
+
+def test_the_survey_counts_the_teaching_in_every_appliance_database(tmp_path):
+    a = Store(tmp_path / "cozify_appliances_one.db")
+    teach(a, "Sauna heater", 6900, times=2)
+    teach(a, "Sauna heater", 3400, times=1)
+    a.add_cycle(cycle(2000.0), label="Kettle", label_src="user", status="labelled")
+    a.close()
+    old = sqlite3.connect(tmp_path / "other_appliances.db")          # left behind, with another layout
+    old.executescript("CREATE TABLE personal (id TEXT PRIMARY KEY, name TEXT);")
+    old.close()
+    (tmp_path / "broken_appliances_x.db").write_bytes(b"not a database")
+    (tmp_path / "unrelated.db").write_bytes(b"")
+    got = {r["database"]: r for r in teaching.survey(str(tmp_path))}
+    assert set(got) == {"cozify_appliances_one.db", "other_appliances.db", "broken_appliances_x.db"}
+    one = got["cozify_appliances_one.db"]
+    assert (one["signatures"], one["names"], one["events"], one["events_named_by_user"]) == (2, 1, 1, 1)
+    assert got["other_appliances.db"]["signatures"] == 0 and "not readable" in got["other_appliances.db"]["events"]
+    assert "not readable" in str(got["broken_appliances_x.db"].get("signatures", "")) or "error" in got["broken_appliances_x.db"]
