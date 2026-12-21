@@ -1,5 +1,8 @@
 # Test dependencies (pytest-homeassistant-custom-component brings Home Assistant and pytest).
 pytest-homeassistant-custom-component==0.13.348
+# Home Assistant asks only for habluetooth>=4.0; release 10.0.0 dropped util.recover_adapter, which the test
+# plugin patches in every test. Remove this line once the pinned plugins no longer patch it.
+habluetooth<10
 # Used by tools/train.py, which tests/test_appliance_model.py runs.
 scikit-learn
 numpy

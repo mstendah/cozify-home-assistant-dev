@@ -35,7 +35,8 @@ jobs:
       - name: "Install test dependencies"
         run: |
           if [ -n "${{ matrix.package }}" ]; then
-            python -m pip install "${{ matrix.package }}" scikit-learn numpy
+            # habluetooth 10 dropped a function the Home Assistant test plugin patches (see requirements_test.txt)
+            python -m pip install "${{ matrix.package }}" "habluetooth<10" scikit-learn numpy
           else
             python -m pip install -r requirements_test.txt
           fi
