@@ -283,6 +283,6 @@ class Library:
         r.sort(key=lambda x: -x[1])
         if any(s.source != "community" and v >= COMMUNITY_YIELD for s, v in r):
             r = [(s, v) for s, v in r if s.source != "community"]       # what is built in decides
-        else:
-            r = [x for x in r if x[0].source != "community"] + [x for x in r if x[0].source == "community"]
+        # else nothing built in fits well: the best fit leads, shared or not (weak built-in fits must not
+        # push a good shared one off the list)
         return [(s, min(v, 1.0)) for s, v in r[:top]]

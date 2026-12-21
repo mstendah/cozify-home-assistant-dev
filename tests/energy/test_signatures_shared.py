@@ -1,4 +1,5 @@
 """Shared signatures in the engine: after everything built in, never above it, phase independent."""
+from unittest.mock import patch
 from custom_components.cozify.energy import library_core as core
 from custom_components.cozify.energy.nilm import Library
 from custom_components.cozify.energy.nilm.signatures import COMMUNITY_YIELD, Cycle, score
@@ -88,3 +89,19 @@ def test_a_shared_signature_of_an_appliance_the_home_does_not_have_is_not_offere
     assert "sauna" in lib.absent_kinds and "ev" not in lib.absent_kinds
     assert not any(s.source == "community" for s, _ in lib.match(cyc, top=20))
     assert household.absent_kinds({}) == set()
+
+
+def test_weak_built_in_fits_do_not_push_a_good_shared_fit_off_the_list():
+    from custom_components.cozify.energy.nilm import signatures as sg
+    lib = sg.Library.__new__(sg.Library)
+    lib.__dict__.update(skip=set(), wrong=set(), absent_kinds=set(), blind=False)
+    weak = [sg.Signature(id=f"seed:{i}", name=f"Weak {i}", category="other", phases=1, power_w=2000.0, power_tol=0.2,
+                         dur_min_s=60.0, dur_max_s=600.0, source="seed", confidence=0.5, n=1) for i in range(3)]
+    shared = sg.Signature(id="community:x", name="Shared", category="other", phases=1, power_w=2000.0, power_tol=0.2,
+                          dur_min_s=60.0, dur_max_s=600.0, source="community", confidence=0.5, n=9)
+    lib.sigs = weak + [shared]
+    fits = {s.id: 0.3 for s in weak} | {shared.id: 0.9}
+    cyc = Cycle(start=0.0, end=300.0, dp=[2000.0, 0.0, 0.0])
+    with patch.object(sg, "score", lambda s, c, blind=False: fits[s.id]):
+        got = lib.match(cyc)
+    assert got[0][0].id == "community:x" and len(got) == 3
